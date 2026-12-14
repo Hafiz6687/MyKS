@@ -1,0 +1,3415 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Kertas Siasatan (e-KS) - JTKSM</title>
+  <!-- SheetJS untuk baca fail KS.xlsx secara langsung -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 290px;
+      min-width: 290px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-brand {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .sidebar-brand p {
+      font-size: 11.5px;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      padding: 8px 10px 4px;
+    }
+
+    .nav-tab-btn {
+      width: 100%;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.8px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab-btn:hover {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    .nav-tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .tab-badge {
+      font-size: 10.5px;
+      background: rgba(255,255,255,0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .sidebar-actions {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-y: auto;
+    }
+
+    .top-bar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .top-bar-left h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .top-bar-left p {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .top-bar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* HORIZONTAL STEP TABS */
+    .horizontal-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .h-tab {
+      flex: 1;
+      min-width: 135px;
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .h-tab:hover {
+      color: #0f172a;
+      background: rgba(255,255,255,0.5);
+    }
+
+    .h-tab.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* CARDS & FORMS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    .grid-2 .card {
+      margin-bottom: 0;
+    }
+
+    .card-header {
+      background: #f8fafc;
+      padding: 13px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: #2563eb;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+
+    textarea.form-control {
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .req { color: #ef4444; }
+    .helper { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-purple { background: #7c3aed; color: #fff; }
+    .btn-purple:hover { background: #6d28d9; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-outline {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 6px; }
+
+    /* TABLES */
+    .ks-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .ks-table th, .ks-table td {
+      border: 1px solid #e2e8f0;
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ks-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .empty-cell {
+      text-align: center !important;
+      color: #64748b;
+      font-style: italic;
+      padding: 18px !important;
+    }
+
+    /* ==========================================================
+       SISTEM POP-UP LEVEL 1 & POP-UP DALAM POP-UP (LEVEL 2 & 3)
+       ========================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Z-Index Bertingkat untuk Nested Pop-up */
+    .modal-level-1 { z-index: 1000; }
+    .modal-level-2 { z-index: 1200; background: rgba(15, 23, 42, 0.72); }
+    .modal-level-3 { z-index: 1400; background: rgba(15, 23, 42, 0.85); }
+
+    .modal-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      border: 1px solid #e2e8f0;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-header h3 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* PREVIEW OVERLAY & KERTAS A4 WORD */
+    .preview-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      z-index: 2000;
+      flex-direction: column;
+    }
+
+    .preview-toolbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 16px;
+      background: #475569;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 1.5cm 1.8cm;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.35;
+    }
+
+    .ks-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 10pt;
+    }
+
+    .ks-doc-table td, .ks-doc-table th {
+      border: 1px solid #000000;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+
+    .ks-no-border td {
+      border: none !important;
+      padding: 3px 4px;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 1.5cm 1.8cm;
+      }
+      body { background: #ffffff; }
+      body > *:not(#printAreaKS) { display: none !important; }
+      #printAreaKS { display: block !important; width: 100%; }
+      .a4-sheet {
+        box-shadow: none !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body spellcheck="false">
+  <div id="printAreaKS" style="display: none;"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>⚖️ SISTEM e-KS JTKSM</h2>
+      <p>Generator Kertas Siasatan (Excel ➔ Word)</p>
+    </div>
+
+    <div class="sidebar-title">Modul Kertas Siasatan</div>
+
+    <button type="button" class="nav-tab-btn active" onclick="bukaTab('tab-induk')">
+      <span>1. Maklumat Induk & OKS</span>
+      <span class="tab-badge">Muka 1</span>
+    </button>
+
+    <button type="button" class="nav-tab-btn" onclick="bukaTab('tab-pertuduhan')">
+      <span>2. Pertuduhan, Fakta & Minit</span>
+      <span class="tab-badge" id="badgeBilTuduh">1</span>
+    </button>
+
+    <button type="button" class="nav-tab-btn" onclick="bukaTab('tab-folio-ab')">
+      <span>3. Folio A & B (RP S.67)</span>
+      <span class="tab-badge" id="badgeBilRP">3</span>
+    </button>
+
+    <button type="button" class="nav-tab-btn" onclick="bukaTab('tab-folio-c')">
+      <span>4. Folio C (Diari IO)</span>
+      <span class="tab-badge" id="badgeBilDiari">4</span>
+    </button>
+
+    <button type="button" class="nav-tab-btn" onclick="bukaTab('tab-folio-dey')">
+      <span>5. Folio D, E, Y & Bongkar</span>
+      <span class="tab-badge" id="badgeBilDok">5</span>
+    </button>
+
+    <button type="button" class="nav-tab-btn" onclick="bukaTab('tab-senarai-ks')">
+      <span>6. Arkib / Senarai KS</span>
+      <span class="tab-badge" id="badgeArkib">0</span>
+    </button>
+
+    <div class="sidebar-actions">
+      <button type="button" class="btn btn-warning" style="width:100%; justify-content:center;" onclick="bukaModalImportData()">
+        📥 Import KS (Excel) / MyAduan
+      </button>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="janaPreviewKSWord()">
+        📄 Preview & Jana KS (Word)
+      </button>
+      <button type="button" class="btn btn-success" style="width:100%; justify-content:center;" onclick="simpanRekodKSKeArkib()">
+        💾 Simpan Kertas Siasatan
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1 id="paparanNoKS">KERTAS SIASATAN: KKS/10103/2026/0029</h1>
+        <p id="paparanSubKS">OKS: ALPHA GUARD SECURITY SERVICES SDN. BHD. | Seksyen: subseksyen 60A(3)(a) Akta Kerja 1955</p>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" class="btn btn-outline" onclick="muatContohAlphaGuard()">🔄 Muat Contoh Kes (KS.docx)</button>
+        <button type="button" class="btn btn-outline" onclick="resetKSBaharu()">➕ KS Kosong Baharu</button>
+        <button type="button" class="btn btn-purple" onclick="bukaModalPilihSeksyen('utama')">⚖️ Cari Seksyen Akta</button>
+        <button type="button" class="btn btn-success" onclick="janaPreviewKSWord()">📥 Jana KS (Word)</button>
+      </div>
+    </div>
+
+    <!-- HORIZONTAL NAVIGATION TABS -->
+    <div class="horizontal-tabs">
+      <button type="button" class="h-tab active" data-target="tab-induk" onclick="bukaTab('tab-induk')">1. Muka Hadapan & Pihak</button>
+      <button type="button" class="h-tab" data-target="tab-pertuduhan" onclick="bukaTab('tab-pertuduhan')">2. Folio X & Minit IO/TPR</button>
+      <button type="button" class="h-tab" data-target="tab-folio-ab" onclick="bukaTab('tab-folio-ab')">3. Folio A & B (Percakapan)</button>
+      <button type="button" class="h-tab" data-target="tab-folio-c" onclick="bukaTab('tab-folio-c')">4. Folio C (Diari Siasatan)</button>
+      <button type="button" class="h-tab" data-target="tab-folio-dey" onclick="bukaTab('tab-folio-dey')">5. Folio D/E/Y & Bongkar</button>
+      <button type="button" class="h-tab" data-target="tab-senarai-ks" onclick="bukaTab('tab-senarai-ks')">6. Senarai KS Tersimpan</button>
+    </div>
+
+    <!-- ===================================================================
+         TAB 1: MAKLUMAT INDUK, PENGADU, OKS & PEKERJA TERLIBAT
+         =================================================================== -->
+    <section id="tab-induk" class="tab-pane active">
+      <div class="grid-2">
+        <!-- KAD 1: RUJUKAN KS & PEGAWAI PENYIASAT -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">1–3 & 5. Rujukan Kertas Siasatan & Mahkamah</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Kertas Siasatan Bil. <span class="req">*</span></label>
+                <input type="text" id="ksNoFail" class="form-control" oninput="kemaskiniHeaderAtas()" />
+              </div>
+              <div class="form-group">
+                <label>Pejabat Tenaga Kerja</label>
+                <input type="text" id="ksPejabat" class="form-control" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Negeri</label>
+                <input type="text" id="ksNegeri" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Daerah</label>
+                <input type="text" id="ksDaerah" class="form-control" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>1. Pegawai Penyiasat (IO)</label>
+                <input type="text" id="ksNamaIO" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Jawatan Pegawai Penyiasat</label>
+                <input type="text" id="ksJawatanIO" class="form-control" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>No. K/P Pegawai Penyiasat (Borang Aduan)</label>
+                <input type="text" id="ksKpIO" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Alamat Rumah IO (Borang Pengaduan)</label>
+                <input type="text" id="ksAlamatRumahIO" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Alamat Pejabat JTK</label>
+              <input type="text" id="ksAlamatPejabat" class="form-control" />
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>3. No. Ruj. TPR</label>
+                <input type="text" id="ksRujTPR" class="form-control" placeholder="Kosongkan jika belum ada" />
+              </div>
+              <div class="form-group">
+                <label>5. Ruj. Mahkamah (Majistret)</label>
+                <input type="text" id="ksMahkamahMajistret" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Ruj. Mahkamah (Sesyen)</label>
+                <input type="text" id="ksMahkamahSesyen" class="form-control" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Tarikh Sebutan</label>
+                <input type="text" id="ksTarikhSebutan" class="form-control" placeholder="dd/mm/yyyy" />
+              </div>
+              <div class="form-group">
+                <label>Tarikh Perbicaraan</label>
+                <input type="text" id="ksTarikhBicara" class="form-control" placeholder="dd/mm/yyyy" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KAD 2: BUTIR-BUTIR PENGADU -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">4 & 7. Butir-butir Pengadu & Tarikh Aduan</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Nama Pengadu <span class="req">*</span></label>
+                <input type="text" id="ksNamaPengadu" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>No. Kad Pengenalan / Pasport</label>
+                <input type="text" id="ksKpPengadu" class="form-control" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Jantina</label>
+                <select id="ksJantinaPengadu" class="form-control">
+                  <option value="Lelaki">Lelaki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Umur (Tahun)</label>
+                <input type="text" id="ksUmurPengadu" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Kewarganegaraan</label>
+                <input type="text" id="ksWargaPengadu" class="form-control" value="Malaysia" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Jawatan Pengadu</label>
+                <input type="text" id="ksJawatanPengadu" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>E-mel Pengadu</label>
+                <input type="text" id="ksEmelPengadu" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Alamat Rumah Pengadu</label>
+              <input type="text" id="ksAlamatRumahPengadu" class="form-control" />
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>No. Tel. Pengadu (H/P)</label>
+                <input type="text" id="ksTelRumahPengadu" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>No. Tel. Tempat Bekerja</label>
+                <input type="text" id="ksTelPejabatPengadu" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Alamat Tempat Bekerja Pengadu</label>
+              <input type="text" id="ksAlamatKerjaPengadu" class="form-control" />
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>7. Tarikh & Masa Aduan Diterima</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="ksTarikhAduan" class="form-control" placeholder="07/10/2026" />
+                  <input type="text" id="ksMasaAduan" class="form-control" placeholder="8.00 pagi" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tarikh & Masa Siasatan</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="ksTarikhSiasatan" class="form-control" placeholder="07/10/2026" />
+                  <input type="text" id="ksMasaSiasatan" class="form-control" placeholder="10.00 pagi" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- KAD 3: BUTIR-BUTIR OKS -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">6 & 8. Butir-butir Orang Kena Saman (OKS)</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Nama Majikan / Syarikat (OKS) <span class="req">*</span></label>
+                <input type="text" id="ksNamaOKS" class="form-control" oninput="kemaskiniHeaderAtas()" />
+              </div>
+              <div class="form-group">
+                <label>No. Pendaftaran Syarikat / Perniagaan / KP</label>
+                <input type="text" id="ksNoDaftarOKS" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Alamat Berdaftar OKS</label>
+              <textarea id="ksAlamatOKS" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Alamat Tempat Pekerjaan / Premis Operasi (Jika berbeza)</label>
+              <textarea id="ksTempatKerjaOKS" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>No. Telefon OKS</label>
+                <input type="text" id="ksTelOKS" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>8. Rekod Kesalahan Lepas</label>
+                <input type="text" id="ksRekodLepas" class="form-control" placeholder="Tiada" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KAD 4: SUBJEK PEKERJA & TIMBALAN PENDAKWA RAYA -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">Subjek Pekerja Terlibat & Maklumat TPR</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Nama Pekerja Terlibat (Subjek Pertuduhan)</label>
+                <input type="text" id="ksNamaPekerjaSubjek" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>No. K/P / Pasport Pekerja</label>
+                <input type="text" id="ksKpPekerjaSubjek" class="form-control" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Jawatan Pekerja</label>
+                <input type="text" id="ksJawatanPekerjaSubjek" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Tarikh Mula Bekerja</label>
+                <input type="text" id="ksTarikhMulaPekerja" class="form-control" placeholder="14 Julai 2026" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Tempoh Upah / Tarikh Kesalahan Berlaku</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="ksTempohUpahKesalahan" class="form-control" placeholder="1 September 2026 hingga 30 September 2026" />
+                <input type="text" id="ksTarikhKesalahan" class="form-control" style="max-width:170px;" placeholder="19 Oktober 2026" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div class="form-group">
+                <label>Nama Timbalan Pendakwa Raya (TPR)</label>
+                <input type="text" id="ksNamaTPR" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Tarikh Izin Dakwa / Kompaun</label>
+                <input type="text" id="ksTarikhIzinTPR" class="form-control" placeholder="23 haribulan Oktober 2026" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Syor Kertas Siasatan</label>
+              <select id="ksJenisIzin" class="form-control">
+                <option value="Izin Kompaun">Izin Mengkompaun (Seksyen 101A)</option>
+                <option value="Izin Dakwa">Izin Mendakwa (Seksyen 85)</option>
+                <option value="Kedua-dua">Jana Kedua-dua (Izin Dakwa & Izin Mengkompaun)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: PERTUDUHAN, FAKTA KES, KETERANGAN RINGKAS & MINIT IO/TPR
+         =================================================================== -->
+    <section id="tab-pertuduhan" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-header-title">Peruntukan Seksyen Kesalahan & Hukuman</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-purple btn-sm" onclick="bukaModalPilihSeksyen('utama')">⚖️ Pilih Seksyen dari Pangkalan Data Akta</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="janaAutoTeksPertuduhanDanMinit()">⚡ Auto-Jana Fakta, Pertuduhan & Minit</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Pertuduhan Di Bawah Seksyen / Peraturan <span class="req">*</span></label>
+              <input type="text" id="ksSeksyenPertuduhan" class="form-control" oninput="kemaskiniHeaderAtas()" />
+            </div>
+            <div class="form-group">
+              <label>Seksyen Hukuman (Dibaca Bersama)</label>
+              <input type="text" id="ksSeksyenHukuman" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Bil. Pertuduhan & Kadar Denda Maksimum</label>
+              <div style="display:flex; gap:6px;">
+                <input type="number" id="ksBilPertuduhan" class="form-control" style="max-width:80px;" value="1" min="1" />
+                <input type="text" id="ksDendaTeks" class="form-control" placeholder="lima puluh ribu ringgit (RM50,000.00)" />
+              </div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Butiran / Perihal Kesalahan (Digunakan dalam Keterangan Ringkas, Minit & Pertuduhan)</label>
+            <textarea id="ksPerihalKesalahan" rows="2" class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">9. Keterangan Ringkas (Muka Hadapan) & Fakta Kes (Folio X)</span>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>9.5 Fakta-fakta (Keterangan Ringkas Muka Hadapan)</label>
+              <textarea id="ksFaktaRingkas" rows="6" class="form-control"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Fakta Kes Penuh (Folio X)</label>
+              <textarea id="ksFaktaKesFolioX" rows="6" class="form-control"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">Minit IO & OC / Minit TPR & Draf Pertuduhan</span>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>Minit IO kepada KPTK (MINIT IO & OC)</label>
+              <textarea id="ksMinitOC" rows="4" class="form-control"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Minit IO kepada Y.A. TPR (MINIT IO & TPR)</label>
+              <textarea id="ksMinitTPR" rows="4" class="form-control"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Teks Pertuduhan (Folio X)</label>
+              <textarea id="ksTeksPertuduhan" rows="5" class="form-control"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: FOLIO A & FOLIO B (BORANG PENGADUAN & RAKAMAN PERCAKAPAN)
+         =================================================================== -->
+    <section id="tab-folio-ab" class="tab-pane">
+      <!-- BORANG PENGADUAN JTK (FOLIO A) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-header-title">Folio A: Borang Pengaduan Jabatan Tenaga Kerja</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="autoJanaButirPengaduan()">⚡ Auto-Isi Aduan Kata</button>
+        </div>
+        <div class="card-body">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Butir-butir Pengaduan ("Aduan kata—")</label>
+            <textarea id="ksAduanKata" rows="4" class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- SENARAI RAKAMAN PERCAKAPAN S.67 (FOLIO A & B) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-header-title">Senarai Pernyataan Dalam Pemeriksaan S.67(1) (Folio A: Saksi/Pengadu | Folio B: Wakil OKS)</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalRP(-1, 'A')">➕ Tambah RP Saksi/Pengadu (Folio A)</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="bukaModalRP(-1, 'B')">➕ Tambah RP Wakil OKS (Folio B)</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <table class="ks-table">
+            <thead>
+              <tr>
+                <th style="width:85px; text-align:center;">Kod Folio</th>
+                <th style="width:24%;">Nama Orang Diperiksa</th>
+                <th style="width:18%;">No. KP / Jawatan</th>
+                <th style="width:18%;">Tarikh & Masa Rakaman</th>
+                <th>Bil. Soal Jawab (S & J)</th>
+                <th style="width:150px; text-align:center;">Tindakan (Pop-up)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySenaraiRP"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: FOLIO C (DIARI SIASATAN PEGAWAI PENYIASAT)
+         =================================================================== -->
+    <section id="tab-folio-c" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-header-title">Folio C (C1): Diari Siasatan Pegawai Penyiasat</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="autoJanaDiariDariRP()">⚡ Auto-Selaras dari Rakaman Percakapan</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalDiari(-1)">➕ Tambah Catatan Diari</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <table class="ks-table">
+            <thead>
+              <tr>
+                <th style="width:55px; text-align:center;">Bil.</th>
+                <th style="width:130px;">Tarikh</th>
+                <th style="width:130px;">Masa</th>
+                <th style="width:210px;">Tajuk Tindakan</th>
+                <th>Butiran Diari Siasatan</th>
+                <th style="width:120px; text-align:center;">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDiari"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 5: FOLIO D, E, Y & BORANG BONGKAR
+         =================================================================== -->
+    <section id="tab-folio-dey" class="tab-pane">
+      <div class="grid-2">
+        <!-- FOLIO D: DOKUMEN EKSIBIT -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">Folio D: Senarai Dokumen / Eksibit (D1, D2...)</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="tambahItemFolioD()">➕ Tambah Dokumen</button>
+          </div>
+          <div class="card-body">
+            <table class="ks-table">
+              <thead>
+                <tr>
+                  <th style="width:65px; text-align:center;">Folio</th>
+                  <th>Tajuk Dokumen</th>
+                  <th style="width:65px; text-align:center;">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyFolioD"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BORANG BONGKAR -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">Borang Bongkar (Barang / Dokumen Diambil Milik)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="salinFolioDKeBongkar()">⚡ Salin dari Folio D</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="tambahItemBongkar()">➕ Tambah</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <table class="ks-table">
+              <thead>
+                <tr>
+                  <th style="width:45px; text-align:center;">Bil</th>
+                  <th>Barang / Dokumen Diambil Milik</th>
+                  <th style="width:65px; text-align:center;">Bil.</th>
+                  <th style="width:140px;">Catatan</th>
+                  <th style="width:55px; text-align:center;">🗑️</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBongkar"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- FOLIO E: GAMBAR / NEGATIF -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">Folio E: Gambar / Negatif (Muka Belakang 13(ii))</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="tambahItemFolioE()">➕ Tambah Gambar (E)</button>
+          </div>
+          <div class="card-body">
+            <table class="ks-table">
+              <thead>
+                <tr>
+                  <th style="width:70px; text-align:center;">Folio</th>
+                  <th>Keterangan Gambar / Rajah Kasar</th>
+                  <th style="width:60px; text-align:center;">🗑️</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyFolioE"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- FOLIO Y -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-header-title">Folio Y: Dokumen Lain / Surat-menyurat</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="tambahItemFolioY()">➕ Tambah Folio Y</button>
+          </div>
+          <div class="card-body">
+            <table class="ks-table">
+              <thead>
+                <tr>
+                  <th style="width:70px; text-align:center;">Folio</th>
+                  <th>Tajuk Kandungan Folio Y</th>
+                  <th style="width:60px; text-align:center;">🗑️</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyFolioY"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 6: SENARAI / ARKIB KERTAS SIASATAN
+         =================================================================== -->
+    <section id="tab-senarai-ks" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-header-title">Senarai Kertas Siasatan Tersimpan (LocalStorage & Eksport JSON)</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="eksportSemuaKSJson()">📤 Eksport Backup (.json)</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <table class="ks-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">No. Kertas Siasatan</th>
+                <th style="width:26%;">Orang Kena Saman (OKS)</th>
+                <th>Seksyen Pertuduhan</th>
+                <th style="width:14%;">Tarikh Kemaskini</th>
+                <th style="width:190px; text-align:center;">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyArkibKS"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       POP-UP LEVEL 1: MODAL IMPORT EXCEL (KS.xlsx) & INTEGRASI MYADUAN
+       ===================================================================== -->
+  <div class="modal-backdrop modal-level-1" id="modalImportData">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>📥 Ekstrak Maklumat KS (Excel / CSV) atau MyAduan</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupModal('modalImportData')">✖</button>
+      </div>
+
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:14px; margin-bottom:16px;">
+        <div style="font-weight:700; font-size:13.5px; color:#1e40af; margin-bottom:6px;">1. Muat Naik Fail KS (Excel - .xlsx / .xls / .csv)</div>
+        <p style="font-size:12px; color:#334155; margin-bottom:10px;">
+          Pilih fail <strong>KS.xlsx</strong> anda. Sistem akan mengekstrak pasangan medan (Label/Nilai atau Lajur Jadual) secara pintar dan memetakan terus ke dalam Kertas Siasatan (Word).
+        </p>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="file" id="inputFailExcelKS" accept=".xlsx,.xls,.csv" class="form-control" style="max-width:360px; background:#fff;" onchange="prosesFailExcelKS(this)" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="muatTurunTemplatExcelKS()">📄 Muat Turun Templat KS.xlsx</button>
+        </div>
+        <div id="statusImportExcel" style="margin-top:8px; font-size:12px; font-weight:600; color:#059669;"></div>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px;">
+        <div style="font-weight:700; font-size:13.5px; color:#0f172a; margin-bottom:6px;">2. Atau Tarik Terus Rekod Kes daripada Sistem MyAduan</div>
+        <p style="font-size:12px; color:#475569; margin-bottom:10px;">
+          Jika anda membuka sistem ini pada pelayar yang sama dengan <strong>MyAduan</strong>, pilih kes di bawah untuk menukar aduan kepada Kertas Siasatan:
+        </p>
+        <div id="senaraiKesMyAduanImport" style="max-height:200px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="tutupModal('modalImportData')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP LEVEL 1: EDITOR RAKAMAN PERCAKAPAN S.67 (FOLIO A / FOLIO B)
+       (Mempunyai butang yang membuka POP-UP LEVEL 2 di atasnya!)
+       ===================================================================== -->
+  <div class="modal-backdrop modal-level-1" id="modalEditorRP">
+    <div class="modal-dialog" style="max-width: 880px;">
+      <div class="modal-header">
+        <h3 id="tajukModalRP">🎙️ Pernyataan Dalam Pemeriksaan S.67(1) Akta Kerja 1955</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupModal('modalEditorRP')">✖</button>
+      </div>
+      <input type="hidden" id="rpEditIndex" value="-1" />
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Kategori Folio & Kod <span class="req">*</span></label>
+          <div style="display:flex; gap:6px;">
+            <select id="rpFolioJenis" class="form-control">
+              <option value="A">Folio A (Saksi/Pengadu)</option>
+              <option value="B">Folio B (Wakil OKS)</option>
+            </select>
+            <input type="text" id="rpKodFolio" class="form-control" style="max-width:75px;" placeholder="A1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Peranan Saksi</label>
+          <select id="rpPeranan" class="form-control">
+            <option value="Pengadu / Pegawai JTK">Pengadu / Pegawai JTK</option>
+            <option value="Pekerja">Pekerja (Mangsa/Saksi)</option>
+            <option value="Wakil OKS">Wakil Majikan / OKS</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nama Orang Diperiksa <span class="req">*</span></label>
+          <input type="text" id="rpNama" class="form-control" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>No. Kad Pengenalan / Pasport</label>
+          <input type="text" id="rpNoKP" class="form-control" oninput="autoKiraTarikhLahirRP(this.value)" />
+        </div>
+        <div class="form-group">
+          <label>Jantina / Bangsa / Warganegara</label>
+          <div style="display:flex; gap:4px;">
+            <input type="text" id="rpJantina" class="form-control" placeholder="Lelaki" />
+            <input type="text" id="rpBangsa" class="form-control" placeholder="Melayu" />
+            <input type="text" id="rpWarga" class="form-control" placeholder="Malaysia" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tarikh Lahir / Umur / Tempat Lahir</label>
+          <div style="display:flex; gap:4px;">
+            <input type="text" id="rpTarikhLahir" class="form-control" placeholder="08/06/1982" />
+            <input type="text" id="rpUmur" class="form-control" style="max-width:65px;" placeholder="44" />
+            <input type="text" id="rpTempatLahir" class="form-control" placeholder="Johor" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:0; gap:12px;">
+        <div class="form-group">
+          <label>Pekerjaan & Nama Majikan</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="rpPekerjaan" class="form-control" placeholder="Jawatan" />
+            <input type="text" id="rpMajikan" class="form-control" placeholder="Nama Majikan" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tempat Rakaman & Bahasa Digunakan</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="rpTempatRakaman" class="form-control" placeholder="PEJABAT TENAGA KERJA KLUANG" />
+            <input type="text" id="rpBahasa" class="form-control" style="max-width:155px;" value="Bahasa Malaysia" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:0; gap:12px;">
+        <div class="form-group">
+          <label>Alamat Majikan & Tel. Majikan</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="rpAlamatMajikan" class="form-control" />
+            <input type="text" id="rpTelMajikan" class="form-control" style="max-width:130px;" placeholder="No. Tel" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Alamat Kediaman & Tel. Saksi</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="rpAlamatKediaman" class="form-control" />
+            <input type="text" id="rpTelKediaman" class="form-control" style="max-width:130px;" placeholder="No. H/P" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Tarikh Rakaman</label>
+          <input type="text" id="rpTarikh" class="form-control" placeholder="19/10/2026" />
+        </div>
+        <div class="form-group">
+          <label>Masa Mula</label>
+          <input type="text" id="rpMasaMula" class="form-control" placeholder="9.30 pagi" />
+        </div>
+        <div class="form-group">
+          <label>Masa Tamat</label>
+          <input type="text" id="rpMasaTamat" class="form-control" placeholder="11.00 pagi" />
+        </div>
+      </div>
+
+      <!-- BAHAGIAN SOAL JAWAB (S & J) DENGAN POP-UP DALAM POP-UP -->
+      <div style="border:1px solid #cbd5e1; border-radius:10px; padding:12px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="font-size:13px; color:#0f172a;">💬 Senarai Soal Jawab (S: & J:)</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <!-- BUTANG MEMBUKA POP-UP DALAM POP-UP (LEVEL 2) -->
+            <button type="button" class="btn btn-purple btn-sm" onclick="bukaModalBankSoalanRP()">
+              ✨ Bank Templat Soalan (Pop-up L2)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="bukaModalPilihSeksyen('rp')">
+              ⚖️ Rujuk Seksyen Akta (Pop-up L2)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisQA('', '')">
+              ➕ Tambah S & J
+            </button>
+          </div>
+        </div>
+        <div id="senaraiBarisQA" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="tutupModal('modalEditorRP')">Batal</button>
+        <button type="button" class="btn btn-success" onclick="simpanRP()">✔ Simpan Rakaman Percakapan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP LEVEL 1: MODAL CATATAN DIARI SIASATAN (FOLIO C)
+       ===================================================================== -->
+  <div class="modal-backdrop modal-level-1" id="modalEditorDiari">
+    <div class="modal-dialog" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3>📓 Catatan Diari Siasatan (Folio C)</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupModal('modalEditorDiari')">✖</button>
+      </div>
+      <input type="hidden" id="diariEditIndex" value="-1" />
+      <div class="grid-2" style="margin-bottom:0; gap:12px;">
+        <div class="form-group">
+          <label>Tarikh <span class="req">*</span></label>
+          <input type="text" id="diariTarikh" class="form-control" placeholder="07/10/2026" />
+        </div>
+        <div class="form-group">
+          <label>Masa <span class="req">*</span></label>
+          <input type="text" id="diariMasa" class="form-control" placeholder="10.00 pagi" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tajuk Tindakan</label>
+        <input type="text" id="diariTajuk" class="form-control" placeholder="ARAHAN KETUA PEJABAT / MEREKOD PERCAKAPAN" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Butiran Diari <span class="req">*</span></label>
+        <textarea id="diariButiran" rows="4" class="form-control"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="tutupModal('modalEditorDiari')">Batal</button>
+        <button type="button" class="btn btn-success" onclick="simpanDiari()">✔ Simpan Catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP DALAM POP-UP (LEVEL 2): CARIAN SEKSYEN AKTA LENGKAP
+       ===================================================================== -->
+  <div class="modal-backdrop modal-level-2" id="modalPilihSeksyen">
+    <div class="modal-dialog" style="max-width: 760px;">
+      <div class="modal-header">
+        <h3>⚖️ Pangkalan Data Peruntukan Seksyen & Kesalahan Akta</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupModal('modalPilihSeksyen')">✖</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 240px; gap:10px; margin-bottom:12px;">
+        <div>
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">🔍 Cari Kata Kunci / Seksyen</label>
+          <input type="text" id="cariSeksyenKw" class="form-control" placeholder="Taip cth: 60A(3), lebih masa, kontrak, 25A, slip gaji, 446, 732, gig..." oninput="renderSenaraiSeksyenModal()" />
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Kategori Akta</label>
+          <select id="tapisKategoriAkta" class="form-control" onchange="renderSenaraiSeksyenModal()">
+            <option value="">Semua Kategori Akta</option>
+            <option value="Kontrak & Penamatan">Kontrak & Penamatan (Bhg. II & XIIA)</option>
+            <option value="Upah & Potongan Gaji">Upah & Potongan Gaji (Bhg. III - VII)</option>
+            <option value="Kehamilan, Bersalin & Paterniti">Kehamilan, Bersalin & Paterniti (Bhg. IX & XII)</option>
+            <option value="Waktu Kerja, Cuti & OT">Waktu Kerja, Cuti & OT (Bhg. XII)</option>
+            <option value="Pekerja Domestik & Pekerja Asing">Pekerja Domestik & Pekerja Asing (Bhg. XI & XIIB)</option>
+            <option value="Daftar, Penyata Gaji & Notis">Daftar, Penyata Gaji & Notis (Bhg. XIII & Peraturan)</option>
+            <option value="Gangguan Seksual, Buruh Paksa & Pemeriksaan">Gangguan Seksual, Buruh Paksa & Pemeriksaan</option>
+            <option value="Pekerja Separa Masa">Pekerja Separa Masa (Peraturan 2010)</option>
+            <option value="Akta 446 - Perumahan & Penginapan">Akta 446 - Perumahan & Penginapan</option>
+            <option value="Peraturan Akta 446 - Penginapan & Sewa">Peraturan Akta 446 - Penginapan & Sewa</option>
+            <option value="Peraturan Akta 446 - Kediaman & TASKA">Peraturan Akta 446 - Kediaman & TASKA</option>
+            <option value="Akta 732 - Gaji Minimum">Akta 732 - Gaji Minimum</option>
+            <option value="Akta 753 - Umur Persaraan Minimum">Akta 753 - Umur Persaraan Minimum</option>
+            <option value="Akta 246 - Agensi Pekerjaan Swasta">Akta 246 - Agensi Pekerjaan Swasta</option>
+            <option value="Akta 350 - Kanak-Kanak & Orang Muda">Akta 350 - Kanak-Kanak & Orang Muda</option>
+            <option value="Akta 872 - Pekerja Gig">Akta 872 - Pekerja Gig 2025</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bekasSenaraiSeksyen" style="max-height:360px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; padding:6px; background:#f8fafc;"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="tutupModal('modalPilihSeksyen')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POP-UP DALAM POP-UP (LEVEL 2): BANK TEMPLAT SOALAN S.67
+       ===================================================================== -->
+  <div class="modal-backdrop modal-level-2" id="modalBankSoalanRP">
+    <div class="modal-dialog" style="max-width: 660px;">
+      <div class="modal-header">
+        <h3>✨ Bank Templat Soal Jawab S.67 (Suntik ke Editor RP)</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupModal('modalBankSoalanRP')">✖</button>
+      </div>
+      <p style="font-size:12.5px; color:#475569; margin-bottom:12px;">
+        Pilih set soalan standard di bawah untuk dimasukkan terus ke dalam senarai Soal Jawab saksi:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:13px; color:#1e3a8a;">1. Set Soalan Pengadu / Ketua Pejabat (Folio A1)</strong>
+            <div style="font-size:11.5px; color:#475569;">7 soalan standard penerimaan aduan, pembukaan fail & pelantikan Pegawai Penyiasat.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="suntikSetSoalan('pengadu')">Suntik Set</button>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:13px; color:#1e3a8a;">2. Set Soalan Pekerja / Mangsa (Folio A2)</strong>
+            <div style="font-size:11.5px; color:#475569;">11 soalan standard tarikh mula kerja, kontrak, penyata gaji, waktu bekerja, hari rehat & OT.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="suntikSetSoalan('pekerja')">Suntik Set</button>
+        </div>
+
+        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:13px; color:#1e3a8a;">3. Set Soalan Wakil Majikan / OKS (Folio B1)</strong>
+            <div style="font-size:11.5px; color:#475569;">12 soalan standard pengesahan penggajian, kontrak, pengiraan gaji/OT & penjelasan majikan.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="suntikSetSoalan('oks')">Suntik Set</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="tutupModal('modalBankSoalanRP')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       OVERLAY PREVIEW PENUH KERTAS SIASATAN & MUAT TURUN WORD (.doc)
+       ===================================================================== -->
+  <div class="preview-overlay" id="overlayPreviewKS">
+    <div class="preview-toolbar">
+      <div style="font-weight:800; font-size:15px;">📄 Pratonton Penuh Kertas Siasatan (Format Rasmi KS.docx)</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" onclick="muatTurunFailWordKS()">📥 Muat Turun KS (Word .doc)</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('overlayPreviewKS').style.display='none'">✖ Tutup Preview</button>
+      </div>
+    </div>
+    <div class="preview-scroll" id="bekasHelaianKS"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PANGKALAN DATA LENGKAP SEKSYEN AKTA & HUKUMAN AUTOMATIK
+    // =========================================================================
+    const SENARAI_KESALAHAN_AKTA = [
+      // 1. KONTRAK & PENAMATAN
+      { kategori: "Kontrak & Penamatan", seksyen: "Seksyen 7 Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "memasukkan terma atau syarat kontrak perkhidmatan yang kurang memberi faedah kepada pekerja daripada peruntukan Akta Kerja 1955" },
+      { kategori: "Kontrak & Penamatan", seksyen: "Seksyen 8 Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "menghadkan hak pekerja dalam kontrak perkhidmatan untuk memasuki, menyertai atau menubuhkan kesatuan sekerja berdaftar" },
+      { kategori: "Kontrak & Penamatan", seksyen: "subseksyen 10(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal menyediakan kontrak perkhidmatan secara bertulis bagi tempoh masa tertentu melebihi satu (1) bulan" },
+      { kategori: "Kontrak & Penamatan", seksyen: "subseksyen 10(2) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal memasukkan suatu fasal dalam kontrak perkhidmatan bertulis yang memperuntukkan cara-cara kontrak tersebut boleh ditamatkan" },
+      { kategori: "Kontrak & Penamatan", seksyen: "subseksyen 12(2) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "memberikan notis penamatan kontrak perkhidmatan kurang daripada tempoh minimum yang ditetapkan" },
+      { kategori: "Kontrak & Penamatan", seksyen: "subseksyen 13(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "menamatkan kontrak perkhidmatan tanpa notis dan gagal membayar indemniti ganti notis yang mencukupi kepada pekerja" },
+      { kategori: "Kontrak & Penamatan", seksyen: "subseksyen 14(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "memecat, menurunkan pangkat atau menghukum pekerja atas alasan salah laku tanpa menjalankan siasatan wajar (due inquiry)" },
+      { kategori: "Kontrak & Penamatan", seksyen: "Peraturan 6 Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membayar amaun faedah penamatan atau pemberhentian kerja sementara kurang daripada kadar minimum yang ditetapkan" },
+      { kategori: "Kontrak & Penamatan", seksyen: "Peraturan 11(1) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar faedah penamatan atau pemberhentian kerja sementara tidak lewat daripada tujuh (7) hari selepas tarikh berkaitan" },
+
+      // 2. UPAH & POTONGAN GAJI
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 18(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "menetapkan tempoh upah dalam kontrak perkhidmatan melebihi satu (1) bulan" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "Seksyen 18A Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal mengira dan membayar upah bagi kerja bulan yang tidak lengkap mengikut formula yang ditetapkan di bawah Akta" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 19(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar upah pekerja tidak lewat daripada hari ketujuh (7) selepas hari terakhir bagi mana-mana tempoh upah" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 19(2) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar upah kerja pada hari rehat, hari kelepasan am dan kerja lebih masa selewat-lewatnya pada hari terakhir tempoh upah berikutnya" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "Seksyen 20 Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar upah terakru kepada pekerja tidak lewat daripada hari di mana kontrak perkhidmatan tamat" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 21(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar upah terakru dan indemniti tidak lewat daripada hari di mana kontrak ditamatkan tanpa notis oleh majikan" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 21(2) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar upah terakru tidak lewat daripada hari ketiga (3) selepas hari pekerja menamatkan kontrak tanpa notis" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 22(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(b) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membuat pendahuluan upah melebihi agregat jumlah upah bulan sebelumnya tanpa kelulusan bertulis Ketua Pengarah Tenaga Kerja" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 24(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(c) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membuat potongan daripada upah pekerja selain daripada potongan-potongan yang dibenarkan di bawah Akta Kerja 1955" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 24(8) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 91(c) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membuat potongan daripada upah pekerja dalam mana-mana satu bulan melebihi had maksimum lima puluh peratus (50%) daripada upah yang diperoleh" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 25(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 92(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar upah pekerja melalui pembayaran ke dalam akaun bank atau institusi kewangan yang diluluskan" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 25A(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 92(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membuat bayaran upah secara tunai atau cek tanpa permintaan bertulis daripada pekerja" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 25A(2) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 92(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membuat bayaran upah secara tunai atau cek tanpa mendapatkan kebenaran bertulis terlebih dahulu daripada Ketua Pengarah Tenaga Kerja" },
+      { kategori: "Upah & Potongan Gaji", seksyen: "subseksyen 33A(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "kontraktor untuk buruh membekalkan pekerja tanpa mendaftar dengan Ketua Pengarah sekurang-kurangnya 14 hari sebelum membekalkan pekerja" },
+
+      // 3. KEHAMILAN, BERSALIN & PATERNITI
+      { kategori: "Kehamilan, Bersalin & Paterniti", seksyen: "perenggan 37(1)(a)(i) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 94(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan cuti bersalin bagi tempoh kelayakan tidak kurang daripada sembilan puluh lapan (98) hari berturut-turut kepada pekerja wanita" },
+      { kategori: "Kehamilan, Bersalin & Paterniti", seksyen: "perenggan 37(1)(a)(ii) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 94(b) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar elaun bersalin yang berhak diterima oleh pekerja wanita sepanjang tempoh kelayakan bersalin" },
+      { kategori: "Kehamilan, Bersalin & Paterniti", seksyen: "subseksyen 41A(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "menamatkan perkhidmatan atau memberi notis penamatan kepada pekerja wanita yang mengandung atau mengalami penyakit akibat kehamilan" },
+      { kategori: "Kehamilan, Bersalin & Paterniti", seksyen: "subseksyen 60FA(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan cuti paterniti berbayar selama tujuh (7) hari berturut-turut kepada pekerja lelaki yang berkahwin" },
+
+      // 4. WAKTU KERJA, CUTI & OT
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 59(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal membenarkan satu (1) hari rehat sehari penuh dalam setiap minggu kepada pekerja" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 59(2) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal menyediakan jadual hari rehat sebelum permulaan bulan atau gagal mempamerkan notis hari rehat tetap di tempat pekerjaan" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60(3)(b) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(1) Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar kadar upah kerja pada hari rehat mingguan bagi pekerja bergaji bulanan mengikut kadar yang ditetapkan" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60(3)(c) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(1) Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar kadar kerja lebih masa pada hari rehat mingguan pada kadar tidak kurang daripada dua (2) kali ganda kadar upah ikut jam" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60A(1)(a) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "mengarahkan pekerja bekerja lebih daripada lima (5) jam berturut-turut tanpa tempoh kelapangan tidak kurang daripada tiga puluh (30) minit" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60A(1)(b) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "mengarahkan pekerja bekerja melebihi had waktu kerja normal lapan (8) jam dalam satu hari" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60A(1)(d) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "mengarahkan pekerja bekerja melebihi had waktu kerja normal empat puluh lima (45) jam dalam satu minggu" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 60A(3)(a), Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A. yang dibaca bersama subseksyen 100(2). Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar bagi mana-mana kerja lebih masa yang dijalankan oleh pekerja yang melebihi masa kerja normal, kadar tidak kurang daripada satu setengah kali ganda kadar upahnya mengikut jam" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "Peraturan 2 Peraturan-Peraturan Kerja (Had Kerja Lebih Masa) 1980", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "membenarkan atau menghendaki pekerja melakukan kerja lebih masa melebihi had maksimum 104 jam dalam mana-mana satu bulan" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 60A(7) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "memerlukan pekerja bekerja lebih daripada dua belas (12) jam dalam mana-mana satu hari" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 60D(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(3) Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan sebelas (11) hari kelepasan am berbayar termasuk lima (5) hari kelepasan am wajib kepada pekerja" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 60D(1A) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal mempamerkan secara mudah dilihat di tempat pekerjaan sebelum permulaan tahun kalendar suatu notis menyatakan baki enam (6) hari kelepasan am" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60D(3)(a) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(3) Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar kadar upah kerja pada hari kelepasan am berbayar iaitu dua hari upah tambahan pada kadar biasa" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "perenggan 60D(3)(aa) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(3) Akta Kerja 1955 [Akta 265]", perihal: "gagal membayar kadar kerja lebih masa pada hari kelepasan am berbayar tidak kurang daripada tiga (3) kali ganda kadar upah ikut jam" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 60E(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(4) Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan kelayakan cuti tahunan berbayar kepada pekerja" },
+      { kategori: "Waktu Kerja, Cuti & OT", seksyen: "subseksyen 60F(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(5) Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan kelayakan cuti sakit berbayar kepada pekerja" },
+
+      // 5. PEKERJA DOMESTIK & PEKERJA ASING
+      { kategori: "Pekerja Domestik & Pekerja Asing", seksyen: "subseksyen 57A(1) Akta Kerja 1955 [Akta 265]", hukuman: "subseksyen 57A(2) Akta Kerja 1955 [Akta 265]", perihal: "gagal memaklumkan kepada Ketua Pengarah Tenaga Kerja dalam masa tiga puluh (30) hari dari tarikh penggajian pekerja domestik asing" },
+      { kategori: "Pekerja Domestik & Pekerja Asing", seksyen: "subseksyen 60K(1) Akta Kerja 1955 [Akta 265]", hukuman: "subseksyen 60K(5) Akta Kerja 1955 [Akta 265]", perihal: "menggajikan pekerja asing tanpa kelulusan terlebih dahulu daripada Ketua Pengarah Tenaga Kerja", denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi lima tahun" },
+      { kategori: "Pekerja Domestik & Pekerja Asing", seksyen: "subseksyen 60KA(1) Akta Kerja 1955 [Akta 265]", hukuman: "subseksyen 60KA(3) Akta Kerja 1955 [Akta 265]", perihal: "gagal memaklumkan Ketua Pengarah dalam masa tiga puluh (30) hari dari tarikh penamatan perkhidmatan pekerja asing" },
+
+      // 6. DAFTAR, PENYATA GAJI & NOTIS
+      { kategori: "Daftar, Penyata Gaji & Notis", seksyen: "subseksyen 61(1) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 97(a) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal menyediakan dan menyimpan satu atau lebih daftar pekerja yang mengandungi maklumat tertentu yang ditetapkan" },
+      { kategori: "Daftar, Penyata Gaji & Notis", seksyen: "Peraturan 5 Peraturan-Peraturan Kerja 1957", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal menyimpan daftar pekerja yang mengandungi butiran lengkap peribadi, terma pekerjaan atau perihal upah bagi setiap pekerja" },
+      { kategori: "Daftar, Penyata Gaji & Notis", seksyen: "Peraturan 8(1) Peraturan-Peraturan Kerja 1957", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan salinan sah butir-butir terma dan syarat pekerjaan kepada pekerja pada atau sebelum tarikh mula kerja" },
+      { kategori: "Daftar, Penyata Gaji & Notis", seksyen: "Peraturan 9 Peraturan-Peraturan Kerja 1957", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal memberikan penyata atau kad berasingan butir-butir upah dan elaun (penyata gaji) kepada pekerja pada atau sebelum tarikh pembayaran upah" },
+      { kategori: "Daftar, Penyata Gaji & Notis", seksyen: "subseksyen 63A(1) Akta Kerja 1955 [Akta 265]", hukuman: "subseksyen 63A(2) yang dibaca bersama seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal memberi notis bertulis dalam tempoh 90 hari dari permulaan operasi atau pengambilalihan perniagaan kepada Pejabat Tenaga Kerja" },
+
+      // 7. GANGGUAN SEKSUAL, BURUH PAKSA & PEMERIKSAAN
+      { kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan", seksyen: "Seksyen 81H Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal mempamerkan secara mudah dilihat di tempat kerja suatu notis untuk meningkatkan kesedaran terhadap gangguan seksual" },
+      { kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan", seksyen: "Seksyen 90B Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 90B Akta Kerja 1955 [Akta 265]", perihal: "melakukan kesalahan buruh paksa dengan mengancam, menipu atau memaksa pekerja melakukan kerja dan menghalang pekerja melangkaui tempat kerja", denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi dua tahun" },
+      { kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan", seksyen: "Seksyen 98(d) Akta Kerja 1955 [Akta 265]", hukuman: "seksyen 99A Akta Kerja 1955 [Akta 265]", perihal: "gagal mengemukakan kontrak perkhidmatan, buku akaun upah, daftar dan dokumen berkaitan semasa pemeriksaan dijalankan" },
+
+      // 8. PEKERJA SEPARA MASA
+      { kategori: "Pekerja Separa Masa", seksyen: "Peraturan 5(1) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010", hukuman: "Peraturan 5(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010", perihal: "gagal membayar pekerja separa masa untuk kerja melebihi masa kerja normal mengikut kadar yang ditetapkan", denda: "sepuluh ribu ringgit (RM10,000.00)" },
+      { kategori: "Pekerja Separa Masa", seksyen: "Peraturan 6(1) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010", hukuman: "Peraturan 6(8) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010", perihal: "gagal memberikan tidak kurang daripada tujuh (7) hari kelepasan am berbayar kepada pekerja separa masa", denda: "sepuluh ribu ringgit (RM10,000.00)" },
+      { kategori: "Pekerja Separa Masa", seksyen: "Peraturan 7(1) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010", hukuman: "Peraturan 7(5) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010", perihal: "gagal memberikan kelayakan cuti tahunan berbayar kepada pekerja separa masa", denda: "sepuluh ribu ringgit (RM10,000.00)" },
+
+      // 9. AKTA 446 & PERATURAN
+      { kategori: "Akta 446 - Perumahan & Penginapan", seksyen: "subseksyen 24D(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]", hukuman: "subseksyen 24D(3) Akta 446", perihal: "menyediakan penginapan kepada pekerja tanpa diperakui dengan Perakuan Penginapan daripada Ketua Pengarah Tenaga Kerja" },
+      { kategori: "Akta 446 - Perumahan & Penginapan", seksyen: "subseksyen 24E(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]", hukuman: "subseksyen 24E(2) Akta 446", perihal: "gagal memaklumkan kepada Ketua Pengarah Tenaga Kerja dalam tempoh tiga puluh (30) hari dari tarikh penginapan diduduki oleh pekerja", denda: "sepuluh ribu ringgit (RM10,000.00)" },
+      { kategori: "Akta 446 - Perumahan & Penginapan", seksyen: "Seksyen 24F Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]", hukuman: "seksyen 33 Akta 446", perihal: "gagal memastikan setiap penginapan yang disediakan untuk pekerja mematuhi standard minimum yang dikehendaki di bawah Akta 446" },
+      { kategori: "Akta 446 - Perumahan & Penginapan", seksyen: "subseksyen 24G(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]", hukuman: "seksyen 33 Akta 446", perihal: "mengutip wang sewa atau caj penginapan daripada pekerja melebihi kadar maksimum RM100.00 sebulan" },
+      { kategori: "Akta 446 - Perumahan & Penginapan", seksyen: "perenggan 24J(a) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]", hukuman: "seksyen 33 Akta 446", perihal: "gagal menyediakan penginapan yang berasingan kepada pekerja yang berlainan jantina" },
+      { kategori: "Peraturan Akta 446 - Penginapan & Sewa", seksyen: "Peraturan 4(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020", hukuman: "seksyen 33 Akta 446", perihal: "gagal menyediakan katil bujang tidak kurang 1.7m², tilam setebal minimum 4 inci, bantal, selimut dan almari berkunci yang tidak dikongsi bagi setiap pekerja" },
+      { kategori: "Peraturan Akta 446 - Penginapan & Sewa", seksyen: "Peraturan 5(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020", hukuman: "seksyen 33 Akta 446", perihal: "gagal menyediakan bilik tidur dengan keluasan lantai tidak kurang daripada 3.6 meter persegi bagi setiap pekerja" },
+      { kategori: "Peraturan Akta 446 - Kediaman & TASKA", seksyen: "Peraturan 5(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990", hukuman: "seksyen 33 Akta 446", perihal: "menyediakan kediaman tetap pekerja yang tidak mematuhi ruang lantai bertutup minimum 27 meter persegi" },
+
+      // 10. AKTA 732 - GAJI MINIMUM
+      { kategori: "Akta 732 - Gaji Minimum", seksyen: "Seksyen 23 Akta Majlis Perundingan Gaji Negara 2011 [Akta 732]", hukuman: "Seksyen 25 Akta Majlis Perundingan Gaji Negara 2011 [Akta 732]", perihal: "gagal membayar gaji pokok mengikut kadar Perintah Gaji Minimum yang berkuat kuasa kepada pekerja", denda: "sepuluh ribu ringgit (RM10,000.00) bagi setiap pekerja" },
+
+      // 11. AKTA 753 - UMUR PERSARAAN MINIMUM
+      { kategori: "Akta 753 - Umur Persaraan Minimum", seksyen: "subseksyen 5(1) Akta Umur Persaraan Minimum 2012 [Akta 753]", hukuman: "subseksyen 5(2) Akta Umur Persaraan Minimum 2012 [Akta 753]", perihal: "membersarakan secara pramasa seseorang pekerja sebelum pekerja itu mencapai umur persaraan minimum enam puluh (60) tahun", denda: "sepuluh ribu ringgit (RM10,000.00)" },
+
+      // 12. AKTA 246 - AGENSI PEKERJAAN SWASTA
+      { kategori: "Akta 246 - Agensi Pekerjaan Swasta", seksyen: "subseksyen 7(1) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]", hukuman: "subseksyen 7(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]", perihal: "menjalankan aktiviti merekrut pekerja atau pencari kerja tanpa diberikan lesen di bawah Akta Agensi Pekerjaan Swasta 1981", denda: "dua ratus ribu ringgit (RM200,000.00) atau penjara tidak melebihi tiga tahun" },
+      { kategori: "Akta 246 - Agensi Pekerjaan Swasta", seksyen: "subseksyen 14(1) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]", hukuman: "Seksyen 28(a) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]", perihal: "mengenakan fi perkhidmatan kepada pencari kerja melebihi kadar yang dinyatakan dalam Jadual Pertama" },
+
+      // 13. AKTA 350 - KANAK-KANAK & ORANG MUDA
+      { kategori: "Akta 350 - Kanak-Kanak & Orang Muda", seksyen: "subseksyen 2(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]", hukuman: "subseksyen 14(1) Akta 350", perihal: "mengambil kerja kanak-kanak atau orang muda dalam kerja berbahaya atau pekerjaan selain daripada yang dibenarkan", denda: "lima puluh ribu ringgit (RM50,000.00)" },
+      { kategori: "Akta 350 - Kanak-Kanak & Orang Muda", seksyen: "subseksyen 6(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]", hukuman: "subseksyen 14(1) Akta 350", perihal: "membenarkan orang muda bekerja melebihi had masa atau bekerja pada waktu malam antara jam 8.00 malam hingga 6.00 pagi" },
+
+      // 14. AKTA 872 - PEKERJA GIG 2025
+      { kategori: "Akta 872 - Pekerja Gig", seksyen: "subseksyen 11(1) Akta Pekerja Gig 2025 [Akta 872]", hukuman: "subseksyen 11(2) yang dibaca bersama seksyen 108 Akta Pekerja Gig 2025 [Akta 872]", perihal: "entiti kontrak gagal membayar pendapatan pekerja gig dalam tempoh tujuh (7) hari daripada tarikh penyelesaian perkhidmatan" },
+      { kategori: "Akta 872 - Pekerja Gig", seksyen: "subseksyen 12(1) Akta Pekerja Gig 2025 [Akta 872]", hukuman: "subseksyen 12(2) Akta Pekerja Gig 2025 [Akta 872]", perihal: "entiti kontrak membuat potongan daripada pendapatan, tip atau ganjaran pekerja gig secara tidak sah" },
+      { kategori: "Akta 872 - Pekerja Gig", seksyen: "subseksyen 13(2) Akta Pekerja Gig 2025 [Akta 872]", hukuman: "subseksyen 13(3) Akta Pekerja Gig 2025 [Akta 872]", perihal: "entiti kontrak gagal memberikan slip pendapatan mengikut butiran ditetapkan dalam tempoh tiga (3) hari daripada tarikh permintaan pekerja gig" }
+    ];
+
+    // =========================================================================
+    // STATE DATA SEMASA KERTAS SIASATAN
+    // =========================================================================
+    let senaraiRP = [];
+    let senaraiDiari = [];
+    let senaraiFolioD = [];
+    let senaraiFolioE = [];
+    let senaraiFolioY = [];
+    let senaraiBongkar = [];
+    let modSasaranSeksyen = "utama";
+    let arkibKS = JSON.parse(localStorage.getItem("eKS_arkib") || "[]");
+
+    // =========================================================================
+    // NAVIGASI TAB & HELPER MODAL BERTINGKAT
+    // =========================================================================
+    function bukaTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".h-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.target === tabId);
+      });
+      const navBtns = document.querySelectorAll(".nav-tab-btn");
+      const mapIdx = { "tab-induk": 0, "tab-pertuduhan": 1, "tab-folio-ab": 2, "tab-folio-c": 3, "tab-folio-dey": 4, "tab-senarai-ks": 5 };
+      navBtns.forEach((btn, i) => btn.classList.toggle("active", i === mapIdx[tabId]));
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+      if (tabId === "tab-senarai-ks") renderJadualArkib();
+    }
+
+    function tutupModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function kemaskiniHeaderAtas() {
+      const noKS = document.getElementById("ksNoFail").value.trim() || "-";
+      const oks = document.getElementById("ksNamaOKS").value.trim() || "-";
+      const sek = document.getElementById("ksSeksyenPertuduhan").value.trim() || "-";
+      document.getElementById("paparanNoKS").textContent = `KERTAS SIASATAN: ${noKS}`;
+      document.getElementById("paparanSubKS").textContent = `OKS: ${oks} | Seksyen: ${sek}`;
+    }
+
+    function kemaskiniSemuaBadge() {
+      document.getElementById("badgeBilTuduh").textContent = document.getElementById("ksBilPertuduhan").value || "1";
+      document.getElementById("badgeBilRP").textContent = senaraiRP.length;
+      document.getElementById("badgeBilDiari").textContent = senaraiDiari.length;
+      document.getElementById("badgeBilDok").textContent = senaraiFolioD.length;
+      document.getElementById("badgeArkib").textContent = arkibKS.length;
+    }
+
+    // =========================================================================
+    // MUAT CONTOH LENGKAP DARI KS.DOCX (ALPHA GUARD SECURITY SERVICES)
+    // =========================================================================
+    function muatContohAlphaGuard() {
+      document.getElementById("ksNoFail").value = "KKS/10103/2026/0029";
+      document.getElementById("ksPejabat").value = "PEJABAT TENAGA KERJA KLUANG";
+      document.getElementById("ksNegeri").value = "Johor";
+      document.getElementById("ksDaerah").value = "Kluang";
+      document.getElementById("ksNamaIO").value = "Mohamad Hafiz bin Abu Bakar";
+      document.getElementById("ksJawatanIO").value = "Penolong Pengarah Tenaga Kerja";
+      document.getElementById("ksKpIO").value = "831111-01-6687";
+      document.getElementById("ksAlamatRumahIO").value = "K-01-10 (Tangga K3), Blok K, Jalan Hj. Manan, 86000 Kluang, Johor";
+      document.getElementById("ksAlamatPejabat").value = "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
+      document.getElementById("ksRujTPR").value = "";
+      document.getElementById("ksMahkamahMajistret").value = "";
+      document.getElementById("ksMahkamahSesyen").value = "";
+      document.getElementById("ksTarikhSebutan").value = "";
+      document.getElementById("ksTarikhBicara").value = "";
+
+      // Pengadu
+      document.getElementById("ksNamaPengadu").value = "Mohd Faizal bin Mohammad";
+      document.getElementById("ksKpPengadu").value = "820608-01-6013";
+      document.getElementById("ksJantinaPengadu").value = "Lelaki";
+      document.getElementById("ksUmurPengadu").value = "44";
+      document.getElementById("ksWargaPengadu").value = "Malaysia";
+      document.getElementById("ksJawatanPengadu").value = "Ketua Pejabat Tenaga Kerja Kluang, Johor";
+      document.getElementById("ksEmelPengadu").value = "faizalmd@mohr.gov.my";
+      document.getElementById("ksAlamatRumahPengadu").value = "No.4, Jalan Indah 4/4, Taman Kluang Indah, 86000 Kluang, Johor";
+      document.getElementById("ksTelRumahPengadu").value = "019-7303020";
+      document.getElementById("ksAlamatKerjaPengadu").value = "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
+      document.getElementById("ksTelPejabatPengadu").value = "07-7721646";
+      document.getElementById("ksTarikhAduan").value = "07/10/2026";
+      document.getElementById("ksMasaAduan").value = "8.00 pagi";
+      document.getElementById("ksTarikhSiasatan").value = "07/10/2026";
+      document.getElementById("ksMasaSiasatan").value = "10.00 pagi";
+
+      // OKS
+      document.getElementById("ksNamaOKS").value = "ALPHA GUARD SECURITY SERVICES SDN. BHD.";
+      document.getElementById("ksNoDaftarOKS").value = "199401010996 (296675-W)";
+      document.getElementById("ksAlamatOKS").value = "NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR";
+      document.getElementById("ksTempatKerjaOKS").value = "Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor";
+      document.getElementById("ksTelOKS").value = "07-5964433";
+      document.getElementById("ksRekodLepas").value = "Tiada";
+
+      // Subjek Pekerja & TPR
+      document.getElementById("ksNamaPekerjaSubjek").value = "Kaanthan A/L Subramaniam";
+      document.getElementById("ksKpPekerjaSubjek").value = "790329-01-5849";
+      document.getElementById("ksJawatanPekerjaSubjek").value = "Pengawal Keselamatan";
+      document.getElementById("ksTarikhMulaPekerja").value = "14 Julai 2026";
+      document.getElementById("ksTempohUpahKesalahan").value = "1 September 2026 hingga 30 September 2026";
+      document.getElementById("ksTarikhKesalahan").value = "19 Oktober 2026";
+      document.getElementById("ksNamaTPR").value = "DZUL ISWARI BIN MOHD JAAFAR";
+      document.getElementById("ksTarikhIzinTPR").value = "23 haribulan Oktober 2026";
+      document.getElementById("ksJenisIzin").value = "Kedua-dua";
+
+      // Pertuduhan
+      document.getElementById("ksSeksyenPertuduhan").value = "subseksyen 60A(3)(a), Akta Kerja 1955 [Akta 265]";
+      document.getElementById("ksSeksyenHukuman").value = "seksyen 99A. yang dibaca bersama subseksyen 100(2). Akta Kerja 1955 [Akta 265]";
+      document.getElementById("ksBilPertuduhan").value = "1";
+      document.getElementById("ksDendaTeks").value = "lima puluh ribu ringgit (RM50,000.00)";
+      document.getElementById("ksPerihalKesalahan").value = "gagal membayar bagi mana-mana kerja lebih masa yang dijalankan oleh pekerja yang melebihi masa kerja normal, kadar tidak kurang daripada satu setengah kali ganda kadar upahnya mengikut jam";
+
+      autoJanaButirPengaduan();
+      janaAutoTeksPertuduhanDanMinit();
+
+      // Rakaman Percakapan (Folio A1, A2 & B1)
+      senaraiRP = [
+        {
+          folioJenis: "A",
+          kodFolio: "A1",
+          peranan: "Pengadu / Pegawai JTK",
+          nama: "Mohd Faizal bin Mohammad",
+          noKP: "820608-01-6013",
+          jantina: "Lelaki",
+          bangsa: "Melayu",
+          warga: "Malaysia",
+          tarikhLahir: "08/06/1982",
+          umur: "44",
+          tempatLahir: "Johor",
+          pekerjaan: "Ketua Pejabat Tenaga Kerja Kluang, Johor",
+          majikan: "PEJABAT TENAGA KERJA KLUANG",
+          alamatMajikan: "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor",
+          telMajikan: "07-7721646",
+          alamatKediaman: "No.4, Jalan Indah 4/4, Taman Kluang Indah, 86000 Kluang, Johor",
+          telKediaman: "019-7303020",
+          tempatRakaman: "PEJABAT TENAGA KERJA KLUANG",
+          tarikh: "20/10/2026",
+          masaMula: "10.00 pagi",
+          masaTamat: "11.00 pagi",
+          bahasa: "Bahasa Malaysia",
+          qa: [
+            { s: "Bila kamu mula berkhidmat di Pejabat Tenaga Kerja Kluang?", j: "17/12/2019" },
+            { s: "Sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor, apakah tugas-tugas yang kamu lakukan?", j: "Pengurusan dan pentadbiran pejabat." },
+            { s: "Berkaitan borang pengaduan KKS/10103/2026/0029, boleh kamu terangkan berkaitan aduan yang kamu adukan?", j: document.getElementById("ksAduanKata").value },
+            { s: "Apakah tindakan lanjut seterusnya?", j: "Saya mengarahkan Pembantu Tadbir bahagian aduan membuka fail aduan dan mengagihkan fail aduan tersebut kepada Pegawai Penyiasat untuk menjalankan siasatan." },
+            { s: "Siapakah Pegawai Penyiasat Aduan tersebut?", j: "Encik Mohamad Hafiz bin Abu Bakar." },
+            { s: "Adakah siasatan hanya tertumpu kepada isu kadar kerja lebih masa (OT) hari biasa sahaja?", j: "Tidak. Ianya meliputi pematuhan perundangan perburuhan seperti pematuhan ke atas Akta Kerja 1955." }
+          ]
+        },
+        {
+          folioJenis: "A",
+          kodFolio: "A2",
+          peranan: "Pekerja",
+          nama: "Kaanthan A/L Subramaniam",
+          noKP: "790329-01-5849",
+          jantina: "Lelaki",
+          bangsa: "India",
+          warga: "Malaysia",
+          tarikhLahir: "29/03/1979",
+          umur: "47",
+          tempatLahir: "Johor",
+          pekerjaan: "Pengawal Keselamatan",
+          majikan: "ALPHA GUARD SECURITY SERVICES SDN. BHD.",
+          alamatMajikan: "NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR",
+          telMajikan: "07-5964433",
+          alamatKediaman: "15, Jalan Permata 7, Taman Permata, 86000 Kluang, Johor",
+          telKediaman: "011-61777114",
+          tempatRakaman: "Mersing, Johor",
+          tarikh: "19/10/2026",
+          masaMula: "11.45 pagi",
+          masaTamat: "12.15 tengahari",
+          bahasa: "Bahasa Malaysia",
+          qa: [
+            { s: "Bilakah kamu mula bekerja dengan ALPHA GUARD SECURITY SERVICES SDN. BHD.?", j: "14/07/2026." },
+            { s: "Di mana tempat pekerjaan kamu pada masa ini?", j: "Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor." },
+            { s: "Adakah kamu ada diberikan sesalinan kontrak perkhidmatan selama digajikan oleh ALPHA GUARD SECURITY SERVICES SDN. BHD. sebagai pengawal keselamatan?", j: "Ada." },
+            { s: "Adakah kamu ada diberikan penyata gaji setiap bulan?", j: "Ada." },
+            { s: "Merujuk kepada penyata gaji kamu bulan September 2026, kamu dibayar gaji pokok RM1,700.00 ditolak dengan cuti tanpa gaji RM56.67 dan dibayar ELAUN TRANS berjumlah RM580.00?", j: "Ya." },
+            { s: "Kamu tahu apa itu ELAUN TRANS?", j: "Bayaran lump-sum untuk OT." },
+            { s: "Kamu bekerja dari pukul berapa hingga pukul berapa?", j: "7.00 pagi hingga 7.00 malam." },
+            { s: "Adakah kamu ada menerima bayaran-bayaran lain selain yang dinyatakan di dalam penyata gaji kamu?", j: "Tidak." }
+          ]
+        },
+        {
+          folioJenis: "B",
+          kodFolio: "B1",
+          peranan: "Wakil OKS",
+          nama: "AZMI BIN ABDUL HAMID",
+          noKP: "641105-01-6907",
+          jantina: "Lelaki",
+          bangsa: "Melayu",
+          warga: "Malaysia",
+          tarikhLahir: "05/11/1964",
+          umur: "62",
+          tempatLahir: "Johor",
+          pekerjaan: "MARKETING / EKSEKUTIF OPERASI",
+          majikan: "ALPHA GUARD SECURITY SERVICES SDN. BHD.",
+          alamatMajikan: "NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR",
+          telMajikan: "07-5964433",
+          alamatKediaman: "NO 1020 BLOK 1, FELDA AIR TAWAR 5, 81920 KOTA TINGGI, JOHOR",
+          telKediaman: "016-7716043",
+          tempatRakaman: "PEJABAT TENAGA KERJA KLUANG",
+          tarikh: "19/10/2026",
+          masaMula: "9.30 pagi",
+          masaTamat: "11.00 pagi",
+          bahasa: "Bahasa Malaysia",
+          qa: [
+            { s: "Sebagai Eksekutif Operasi, apakah antara tugas-tugas kamu?", j: "Mencari assignment dan menguruskan pekerja pengawal keselamatan di kawasan Kluang, Johor." },
+            { s: "Syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD. ada menggajikan pekerja dengan jawatan pengawal keselamatan di Taman Kluang Perdana, betul?", j: "Ya." },
+            { s: "Pekerja bekerja dari jam berapa sehingga jam berapa?", j: "7.00 pagi hingga 7.00 malam." },
+            { s: "Merujuk penyata gaji pekerja, mengapa pekerja tidak dibayar kerja lebih masa (OT) mengikut kadar tidak kurang 1.5 kali ganda kadar upah ikut jam?", j: "Kadar kontrak yang diperolehi daripada pelanggan menyebabkan syarikat membayar secara lump-sum. Syarikat akan berusaha mematuhi pengiraan mengikut Akta Kerja 1955." }
+          ]
+        }
+      ];
+
+      // Diari Siasatan (Folio C)
+      senaraiDiari = [
+        {
+          tarikh: "07/10/2026",
+          masa: "10.00 pagi",
+          tajuk: "ARAHAN KETUA PEJABAT",
+          butiran: "Menerima arahan daripada Ketua Pejabat (KPTK), En. Mohd Faizal bin Mohammad untuk menyiasat satu aduan terhadap majikan ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W)) (OKS) yang dikatakan gagal membayar kadar kerja lebih masa tidak kurang daripada 1.5 kali ganda kadar upah mengikut jam."
+        },
+        {
+          tarikh: "19/10/2026",
+          masa: "9.30 pagi - 11.00 pagi",
+          tajuk: "MEREKOD PERCAKAPAN WAKIL OKS",
+          butiran: "Merakam percakapan wakil syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD., AZMI BIN ABDUL HAMID (No. K/P: 641105-01-6907), MARKETING / EKSEKUTIF OPERASI. Selesai merekod percakapan pada jam 11.00 pagi."
+        },
+        {
+          tarikh: "19/10/2026",
+          masa: "11.45 pagi - 12.15 tengahari",
+          tajuk: "MEREKOD PERCAKAPAN PEKERJA",
+          butiran: "Merakam percakapan pekerja ALPHA GUARD SECURITY SERVICES SDN. BHD., Kaanthan A/L Subramaniam (No. K/P: 790329-01-5849), Pengawal Keselamatan. Selesai merekod percakapan pada jam 12.15 tengahari."
+        },
+        {
+          tarikh: "20/10/2026",
+          masa: "10.00 pagi - 11.00 pagi",
+          tajuk: "MEREKOD PERCAKAPAN PENGADU",
+          butiran: "Merekod percakapan Mohd Faizal bin Mohammad (No. K/P: 820608-01-6013), Ketua Pejabat Tenaga Kerja Kluang, Johor berkaitan Borang Pengaduan No. KKS/10103/2026/0029. Selesai pada jam 11.00 pagi."
+        }
+      ];
+
+      // Folio D
+      senaraiFolioD = [
+        { kod: "D1", tajuk: "Maklumat Syarikat (SSM): ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W))" },
+        { kod: "D2", tajuk: "Kontrak Perkhidmatan: Kaanthan A/L Subramaniam" },
+        { kod: "D3", tajuk: "Penyata Gaji Bulan September 2026: Kaanthan A/L Subramaniam" },
+        { kod: "D4", tajuk: "Jadual Kedatangan Pengawal Keselamatan: Kaanthan A/L Subramaniam" },
+        { kod: "D5", tajuk: "Pengiraan Kerja Lebih Masa (OT) Terkurang Bayar" }
+      ];
+
+      senaraiFolioE = [];
+      senaraiFolioY = [];
+
+      // Borang Bongkar
+      senaraiBongkar = [
+        { perkara: "SALINAN KAD PENGENALAN AZMI BIN ABDUL HAMID (NO. K/P: 641105-01-6907)", bil: "1", catatan: "Diserahkan oleh majikan" },
+        { perkara: "SURAT PELANTIKAN JAWATAN BERDASARKAN KONTRAK Kaanthan A/L Subramaniam", bil: "1", catatan: "Diserahkan oleh majikan" },
+        { perkara: "APPLICATION FOR EMPLOYMENT Kaanthan A/L Subramaniam", bil: "1", catatan: "Diserahkan oleh majikan" },
+        { perkara: "PENYATA GAJI BULAN SEPTEMBER 2026 Kaanthan A/L Subramaniam", bil: "1", catatan: "Diserahkan oleh majikan" },
+        { perkara: "JADUAL KEDATANGAN PENGAWAL KESELAMATAN Kaanthan A/L Subramaniam", bil: "1", catatan: "Diserahkan oleh majikan" },
+        { perkara: "SENARAI CUTI HARI KELEPASAN SYARIKAT ALPHA GUARD SECURITY SERVICES SDN. BHD.", bil: "1", catatan: "Diserahkan oleh majikan" }
+      ];
+
+      kemaskiniHeaderAtas();
+      renderSemuaJadual();
+    }
+
+    function resetKSBaharu() {
+      if (!confirm("Kosongkan borang untuk membuka Kertas Siasatan baharu?")) return;
+      document.querySelectorAll("#tab-induk input, #tab-induk textarea, #tab-pertuduhan input, #tab-pertuduhan textarea").forEach((el) => {
+        el.value = "";
+      });
+      document.getElementById("ksNoFail").value = `KKS/10103/${new Date().getFullYear()}/0001`;
+      document.getElementById("ksPejabat").value = "PEJABAT TENAGA KERJA KLUANG";
+      document.getElementById("ksNegeri").value = "Johor";
+      document.getElementById("ksDaerah").value = "Kluang";
+      document.getElementById("ksWargaPengadu").value = "Malaysia";
+      document.getElementById("ksBilPertuduhan").value = "1";
+      document.getElementById("ksAduanKata").value = "";
+      senaraiRP = [];
+      senaraiDiari = [];
+      senaraiFolioD = [];
+      senaraiFolioE = [];
+      senaraiFolioY = [];
+      senaraiBongkar = [];
+      kemaskiniHeaderAtas();
+      renderSemuaJadual();
+    }
+
+    // =========================================================================
+    // AUTO-GENERATOR TEKS FAKTA KES, PERTUDUHAN, MINIT IO/OC & MINIT TPR
+    // =========================================================================
+    function autoJanaButirPengaduan() {
+      const tarikhAduan = document.getElementById("ksTarikhAduan").value.trim() || "7 Oktober 2026";
+      const jawatanP = document.getElementById("ksJawatanPengadu").value.trim() || "Ketua Pejabat Tenaga Kerja";
+      const alamatP = document.getElementById("ksAlamatKerjaPengadu").value.trim() || "Pejabat Tenaga Kerja";
+      const oks = document.getElementById("ksNamaOKS").value.trim() || "(NAMA OKS)";
+      const noOks = document.getElementById("ksNoDaftarOKS").value.trim();
+      const alamatOks = document.getElementById("ksAlamatOKS").value.trim();
+      const tempatKerja = document.getElementById("ksTempatKerjaOKS").value.trim() || alamatOks;
+      const jawatanPekerja = document.getElementById("ksJawatanPekerjaSubjek").value.trim() || "pekerja";
+      const perihal = document.getElementById("ksPerihalKesalahan").value.trim() || "melakukan pelanggaran di bawah Akta Kerja 1955";
+
+      document.getElementById("ksAduanKata").value =
+        `Pada ${tarikhAduan}, sebagai ${jawatanP} di ${alamatP}, saya telah menerima maklumat aduan berkaitan syarikat ${oks}${noOks ? ` (No. Pendaftaran Syarikat: ${noOks})` : ""} yang beralamat di ${alamatOks} yang menggajikan pekerja sebagai ${jawatanPekerja} di ${tempatKerja} yang dikatakan ${perihal}.\nItu sahaja aduan saya.`;
+    }
+
+    function janaAutoTeksPertuduhanDanMinit() {
+      const noKS = document.getElementById("ksNoFail").value.trim();
+      const tarikhAduan = document.getElementById("ksTarikhAduan").value.trim();
+      const masaAduan = document.getElementById("ksMasaAduan").value.trim();
+      const pengadu = document.getElementById("ksNamaPengadu").value.trim();
+      const kpPengadu = document.getElementById("ksKpPengadu").value.trim();
+      const oks = document.getElementById("ksNamaOKS").value.trim();
+      const noOks = document.getElementById("ksNoDaftarOKS").value.trim();
+      const alamatOks = document.getElementById("ksAlamatOKS").value.trim();
+      const tempatKerja = document.getElementById("ksTempatKerjaOKS").value.trim() || alamatOks;
+
+      const pekerja = document.getElementById("ksNamaPekerjaSubjek").value.trim() || "pekerja terlibat";
+      const kpPekerja = document.getElementById("ksKpPekerjaSubjek").value.trim();
+      const jawatanPekerja = document.getElementById("ksJawatanPekerjaSubjek").value.trim() || "Pekerja";
+      const mulaKerja = document.getElementById("ksTarikhMulaPekerja").value.trim() || "-";
+      const tempohUpah = document.getElementById("ksTempohUpahKesalahan").value.trim() || "-";
+      const tarikhSalah = document.getElementById("ksTarikhKesalahan").value.trim() || tarikhAduan;
+      const pejabat = document.getElementById("ksPejabat").value.trim() || "PEJABAT TENAGA KERJA";
+
+      const seksyen = document.getElementById("ksSeksyenPertuduhan").value.trim();
+      const hukuman = document.getElementById("ksSeksyenHukuman").value.trim();
+      const perihal = document.getElementById("ksPerihalKesalahan").value.trim();
+      const denda = document.getElementById("ksDendaTeks").value.trim() || "lima puluh ribu ringgit (RM50,000.00)";
+      const jenisIzin = document.getElementById("ksJenisIzin").value === "Izin Dakwa" ? "Izin Mendakwa" : "Izin Kompaun";
+
+      // 1. Fakta Ringkas (Perkara 9.5 Muka Hadapan)
+      document.getElementById("ksFaktaRingkas").value =
+        `Pada ${tarikhAduan} jam ${masaAduan}, ${pengadu} (No. K/P: ${kpPengadu}) telah membuat suatu pengaduan langsung berkenaan Syarikat ${oks}${noOks ? ` (No. Pendaftaran Syarikat: ${noOks})` : ""} yang beralamat di ${alamatOks}, yang didapati ${perihal}.\n\n` +
+        `Siasatan mendapati OKS ada menggajikan pekerja bernama ${pekerja}${kpPekerja ? ` (No. K/P: ${kpPekerja})` : ""} yang mula digajikan pada ${mulaKerja}. Siasatan lanjut mendapati, OKS ${perihal}${tempohUpah !== "-" ? ` untuk tempoh upah ${tempohUpah}` : ""}.\n\n` +
+        `Dengan ini, OKS telah tidak patuh kepada ${seksyen}.\n` +
+        `Oleh yang demikian, OKS telah melakukan kesalahan yang boleh dihukum di bawah ${hukuman}.`;
+
+      // 2. Fakta Kes (Folio X)
+      document.getElementById("ksFaktaKesFolioX").value =
+        `Pada ${tarikhAduan} jam ${masaAduan}, ${pengadu} (No. K/P: ${kpPengadu}) telah membuat suatu pengaduan langsung terhadap ${oks} (OKS) yang beralamat di ${alamatOks}, berkenaan OKS ${perihal} sebagaimana ${seksyen}.\n\n` +
+        `Siasatan mendapati OKS ada menggajikan pekerja bernama ${pekerja}${kpPekerja ? ` (No. K/P: ${kpPekerja})` : ""} yang digajikan sebagai ${jawatanPekerja} yang ditempatkan di ${tempatKerja} bermula pada ${mulaKerja}.\n\n` +
+        `Siasatan lanjut mendapati, OKS ${perihal}${tempohUpah !== "-" ? ` untuk tempoh upah ${tempohUpah}` : ""}.\n\n` +
+        `Dengan ini, OKS telah tidak patuh kepada ${seksyen}.\n` +
+        `Oleh yang demikian, OKS telah melakukan kesalahan yang boleh dihukum di bawah ${hukuman}.`;
+
+      // 3. Minit IO & OC
+      document.getElementById("ksMinitOC").value =
+        `Borang pengaduan No. ${noKS} adalah dirujuk. Siasatan lanjut mendapati ${oks}${noOks ? ` (No. Pendaftaran: ${noOks})` : ""} sebagai majikan, didapati ${perihal} sebagaimana kehendak ${seksyen}.\n\n` +
+        `Kertas siasatan telah lengkap dan dicadang diangkat untuk pertimbangan Y.A. TPR untuk suatu ${jenisIzin}.\n` +
+        `Fail dimaju untuk arahan lanjut tuan.`;
+
+      // 4. Minit IO & TPR
+      document.getElementById("ksMinitTPR").value =
+        `Dikemukakan kertas siasatan lengkap ke atas ${oks}${noOks ? ` (No. Pendaftaran Syarikat: ${noOks})` : ""} (OKS) sebagai majikan, didapati ${perihal} sebagaimana kehendak ${seksyen}.\n` +
+        `Oleh itu, OKS telah melakukan kesalahan yang boleh dihukum di bawah ${hukuman}.\n\n` +
+        `Kertas Siasatan ini diangkat untuk pertimbangan Y.A. TPR untuk suatu ${jenisIzin}.`;
+
+      // 5. Kertas Pertuduhan
+      const dendaBersih = denda.replace(/\(RM.*?\)/i, "").trim();
+      document.getElementById("ksTeksPertuduhan").value =
+        `Bahawa kamu pada ${tarikhSalah}, di ${pejabat} sebagai majikan kepada ${pekerja}${kpPekerja ? ` (No. K/P: ${kpPekerja})` : ""}, pekerja kamu, ${perihal} sebagaimana dikehendaki di bawah ${seksyen} dan dengan demikian kamu telah melakukan satu kesalahan yang boleh dihukum di bawah ${hukuman}, apabila disabitkan, boleh didenda tidak melebihi ${dendaBersih}.`;
+    }
+
+    // =========================================================================
+    // POP-UP LEVEL 2: MODAL CARIAN SEKSYEN AKTA (NESTED POP-UP)
+    // =========================================================================
+    function bukaModalPilihSeksyen(mod = "utama") {
+      modSasaranSeksyen = mod;
+      document.getElementById("cariSeksyenKw").value = "";
+      document.getElementById("tapisKategoriAkta").value = "";
+      renderSenaraiSeksyenModal();
+      document.getElementById("modalPilihSeksyen").style.display = "flex";
+      setTimeout(() => document.getElementById("cariSeksyenKw").focus(), 60);
+    }
+
+    function renderSenaraiSeksyenModal() {
+      const kw = document.getElementById("cariSeksyenKw").value.trim().toLowerCase();
+      const kat = document.getElementById("tapisKategoriAkta").value;
+      const box = document.getElementById("bekasSenaraiSeksyen");
+
+      const tapis = SENARAI_KESALAHAN_AKTA.filter((item) => {
+        const padanKat = !kat || item.kategori === kat;
+        const padanKw =
+          !kw ||
+          item.seksyen.toLowerCase().includes(kw) ||
+          item.perihal.toLowerCase().includes(kw) ||
+          item.kategori.toLowerCase().includes(kw);
+        return padanKat && padanKw;
+      });
+
+      if (tapis.length === 0) {
+        box.innerHTML = `<div class="empty-cell">Tiada padanan seksyen ditemui.</div>`;
+        return;
+      }
+
+      box.innerHTML = tapis
+        .map((item) => {
+          const idxAsal = SENARAI_KESALAHAN_AKTA.indexOf(item);
+          return `
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div>
+                <div style="font-weight:700; font-size:13px; color:#1d4ed8;">${esc(item.seksyen)}</div>
+                <div style="font-size:12px; color:#334155; margin-top:3px;">${esc(item.perihal)}</div>
+                <div style="font-size:11px; color:#64748b; margin-top:3px;">Hukuman: <strong>${esc(item.hukuman)}</strong> | Kategori: ${esc(item.kategori)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="pilihSeksyenDariModal(${idxAsal})">✔ Pilih</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function pilihSeksyenDariModal(idx) {
+      const item = SENARAI_KESALAHAN_AKTA[idx];
+      if (!item) return;
+
+      if (modSasaranSeksyen === "rp") {
+        // Jika dibuka sebagai Pop-up Level 2 di atas Pop-up Rakaman Percakapan (Level 1)
+        tambahBarisQA(
+          `Adakah pihak syarikat mengetahui kewajipan mematuhi ${item.seksyen} berhubung ${item.perihal}?`,
+          `Ya, saya maklum.`
+        );
+        tutupModal("modalPilihSeksyen");
+        return;
+      }
+
+      document.getElementById("ksSeksyenPertuduhan").value = item.seksyen;
+      document.getElementById("ksSeksyenHukuman").value = item.hukuman;
+      document.getElementById("ksPerihalKesalahan").value = item.perihal;
+      if (item.denda) {
+        document.getElementById("ksDendaTeks").value = item.denda;
+      } else {
+        document.getElementById("ksDendaTeks").value = "lima puluh ribu ringgit (RM50,000.00)";
+      }
+
+      kemaskiniHeaderAtas();
+      janaAutoTeksPertuduhanDanMinit();
+      tutupModal("modalPilihSeksyen");
+      bukaTab("tab-pertuduhan");
+    }
+
+    // =========================================================================
+    // PENGURUSAN FOLIO A & B: RAKAMAN PERCAKAPAN S.67 (POP-UP LEVEL 1 & LEVEL 2)
+    // =========================================================================
+    function renderSemuaJadual() {
+      renderJadualRP();
+      renderJadualDiari();
+      renderJadualFolioDEY();
+      renderJadualArkib();
+      kemaskiniSemuaBadge();
+    }
+
+    function renderJadualRP() {
+      const tbody = document.getElementById("tbodySenaraiRP");
+      if (senaraiRP.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">Tiada Rakaman Percakapan direkodkan. Klik "+ Tambah RP" di atas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = senaraiRP
+        .map(
+          (rp, i) => `
+          <tr>
+            <td style="text-align:center; font-weight:800; color:${rp.folioJenis === "A" ? "#1d4ed8" : "#b45309"};">
+              Folio ${esc(rp.kodFolio)}
+            </td>
+            <td>
+              <div style="font-weight:700;">${esc(rp.nama)}</div>
+              <span style="font-size:11px; background:#e2e8f0; padding:2px 7px; border-radius:999px;">${esc(rp.peranan)}</span>
+            </td>
+            <td>
+              <div>${esc(rp.noKP || "-")}</div>
+              <div style="font-size:11.5px; color:#64748b;">${esc(rp.pekerjaan || "-")}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${esc(rp.tarikh)}</div>
+              <div style="font-size:11.5px; color:#64748b;">${esc(rp.masaMula)} – ${esc(rp.masaTamat)}</div>
+            </td>
+            <td><strong>${Array.isArray(rp.qa) ? rp.qa.length : 0}</strong> soalan direkodkan</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalRP(${i})">✏️ Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="hapusRP(${i})">🗑️</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function autoKiraTarikhLahirRP(kp) {
+      const d = kp.replace(/\D/g, "");
+      if (d.length >= 6) {
+        const yy = parseInt(d.slice(0, 2), 10);
+        const mm = d.slice(2, 4);
+        const dd = d.slice(4, 6);
+        const curY = new Date().getFullYear();
+        const tahunLahir = yy <= curY % 100 ? 2000 + yy : 1900 + yy;
+        document.getElementById("rpTarikhLahir").value = `${dd}/${mm}/${tahunLahir}`;
+        document.getElementById("rpUmur").value = String(curY - tahunLahir);
+      }
+    }
+
+    function bukaModalRP(index = -1, jenisDefault = "A") {
+      document.getElementById("rpEditIndex").value = index;
+      const boxQA = document.getElementById("senaraiBarisQA");
+      boxQA.innerHTML = "";
+
+      if (index >= 0 && senaraiRP[index]) {
+        const r = senaraiRP[index];
+        document.getElementById("rpFolioJenis").value = r.folioJenis || "A";
+        document.getElementById("rpKodFolio").value = r.kodFolio || "A1";
+        document.getElementById("rpPeranan").value = r.peranan || "Pekerja";
+        document.getElementById("rpNama").value = r.nama || "";
+        document.getElementById("rpNoKP").value = r.noKP || "";
+        document.getElementById("rpJantina").value = r.jantina || "Lelaki";
+        document.getElementById("rpBangsa").value = r.bangsa || "Melayu";
+        document.getElementById("rpWarga").value = r.warga || "Malaysia";
+        document.getElementById("rpTarikhLahir").value = r.tarikhLahir || "";
+        document.getElementById("rpUmur").value = r.umur || "";
+        document.getElementById("rpTempatLahir").value = r.tempatLahir || "";
+        document.getElementById("rpPekerjaan").value = r.pekerjaan || "";
+        document.getElementById("rpMajikan").value = r.majikan || "";
+        document.getElementById("rpAlamatMajikan").value = r.alamatMajikan || "";
+        document.getElementById("rpTelMajikan").value = r.telMajikan || "";
+        document.getElementById("rpAlamatKediaman").value = r.alamatKediaman || "";
+        document.getElementById("rpTelKediaman").value = r.telKediaman || "";
+        document.getElementById("rpTempatRakaman").value = r.tempatRakaman || "";
+        document.getElementById("rpTarikh").value = r.tarikh || "";
+        document.getElementById("rpMasaMula").value = r.masaMula || "";
+        document.getElementById("rpMasaTamat").value = r.masaTamat || "";
+        document.getElementById("rpBahasa").value = r.bahasa || "Bahasa Malaysia";
+        (r.qa || []).forEach((item) => tambahBarisQA(item.s, item.j));
+      } else {
+        const bilSedia = senaraiRP.filter((x) => x.folioJenis === jenisDefault).length + 1;
+        document.getElementById("rpFolioJenis").value = jenisDefault;
+        document.getElementById("rpKodFolio").value = `${jenisDefault}${bilSedia}`;
+        document.getElementById("rpPeranan").value = jenisDefault === "B" ? "Wakil OKS" : "Pekerja";
+        document.getElementById("rpNama").value = "";
+        document.getElementById("rpNoKP").value = "";
+        document.getElementById("rpJantina").value = "Lelaki";
+        document.getElementById("rpBangsa").value = "";
+        document.getElementById("rpWarga").value = "Malaysia";
+        document.getElementById("rpTarikhLahir").value = "";
+        document.getElementById("rpUmur").value = "";
+        document.getElementById("rpTempatLahir").value = "Johor";
+        document.getElementById("rpPekerjaan").value = "";
+        document.getElementById("rpMajikan").value = document.getElementById("ksNamaOKS").value;
+        document.getElementById("rpAlamatMajikan").value = document.getElementById("ksAlamatOKS").value;
+        document.getElementById("rpTelMajikan").value = document.getElementById("ksTelOKS").value;
+        document.getElementById("rpAlamatKediaman").value = "";
+        document.getElementById("rpTelKediaman").value = "";
+        document.getElementById("rpTempatRakaman").value = document.getElementById("ksPejabat").value;
+        document.getElementById("rpTarikh").value = document.getElementById("ksTarikhSiasatan").value;
+        document.getElementById("rpMasaMula").value = "10.00 pagi";
+        document.getElementById("rpMasaTamat").value = "11.00 pagi";
+        document.getElementById("rpBahasa").value = "Bahasa Malaysia";
+        tambahBarisQA("", "");
+      }
+
+      document.getElementById("modalEditorRP").style.display = "flex";
+    }
+
+    function tambahBarisQA(soalan = "", jawapan = "") {
+      const box = document.getElementById("senaraiBarisQA");
+      const div = document.createElement("div");
+      div.className = "qa-item-row";
+      div.style.cssText = "background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; display:flex; gap:8px; align-items:flex-start;";
+      div.innerHTML = `
+        <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <strong style="font-size:12px; color:#1d4ed8; width:22px;">S:</strong>
+            <input type="text" class="form-control inp-qa-s" style="padding:6px 9px; font-size:12.5px;" placeholder="Taip soalan Pegawai Pemeriksa..." value="${esc(soalan)}" />
+          </div>
+          <div style="display:flex; gap:6px; align-items:flex-start;">
+            <strong style="font-size:12px; color:#059669; width:22px; padding-top:6px;">J:</strong>
+            <textarea rows="2" class="form-control inp-qa-j" style="padding:6px 9px; font-size:12.5px;" placeholder="Taip jawapan saksi...">${esc(jawapan)}</textarea>
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" title="Padam S&J">🗑️</button>
+      `;
+      box.appendChild(div);
+    }
+
+    // POP-UP LEVEL 2 DI ATAS POP-UP RP
+    function bukaModalBankSoalanRP() {
+      document.getElementById("modalBankSoalanRP").style.display = "flex";
+    }
+
+    function suntikSetSoalan(jenis) {
+      const oks = document.getElementById("ksNamaOKS").value.trim() || "syarikat majikan";
+      const noKS = document.getElementById("ksNoFail").value.trim();
+      const tempatKerja = document.getElementById("ksTempatKerjaOKS").value.trim() || "tempat pekerjaan";
+
+      let setQA = [];
+      if (jenis === "pengadu") {
+        setQA = [
+          { s: `Bila kamu mula berkhidmat di ${document.getElementById("ksPejabat").value}?`, j: "" },
+          { s: `Apakah jawatan dan tugas-tugas yang kamu lakukan?`, j: "Pengurusan dan pentadbiran pejabat." },
+          { s: `Berkaitan borang pengaduan ${noKS}, boleh kamu terangkan berkaitan aduan yang kamu adukan?`, j: document.getElementById("ksAduanKata").value },
+          { s: "Apakah tindakan lanjut seterusnya?", j: "Membuka fail aduan dan mengagihkan kepada Pegawai Penyiasat untuk menjalankan siasatan." },
+          { s: "Siapakah Pegawai Penyiasat aduan tersebut?", j: document.getElementById("ksNamaIO").value }
+        ];
+      } else if (jenis === "pekerja") {
+        setQA = [
+          { s: `Bilakah kamu mula bekerja dengan ${oks}?`, j: document.getElementById("ksTarikhMulaPekerja").value },
+          { s: "Di mana tempat pekerjaan kamu pada masa ini?", j: tempatKerja },
+          { s: `Adakah kamu diberikan sesalinan kontrak perkhidmatan selama digajikan oleh ${oks}?`, j: "Ada." },
+          { s: "Adakah kamu diberikan penyata gaji setiap bulan?", j: "Ada." },
+          { s: "Kamu bekerja dari pukul berapa hingga pukul berapa dan hari apa?", j: "" },
+          { s: "Adakah kamu dibayar kerja lebih masa mengikut kadar tidak kurang 1.5 kali ganda kadar upah ikut jam?", j: "Tidak." }
+        ];
+      } else {
+        setQA = [
+          { s: `Apakah jawatan dan bidang tugas kamu di ${oks}?`, j: "" },
+          { s: `Adakah ${oks} menggajikan pekerja bernama ${document.getElementById("ksNamaPekerjaSubjek").value} di ${tempatKerja}?`, j: "Ya." },
+          { s: "Adakah pekerja tersebut diberikan kontrak perkhidmatan dan penyata gaji setiap bulan?", j: "Ya." },
+          { s: `Mengapa pihak syarikat ${document.getElementById("ksPerihalKesalahan").value}?`, j: "" }
+        ];
+      }
+
+      setQA.forEach((q) => tambahBarisQA(q.s, q.j));
+      tutupModal("modalBankSoalanRP");
+    }
+
+    function simpanRP() {
+      const nama = document.getElementById("rpNama").value.trim();
+      if (!nama) {
+        alert("Sila masukkan Nama Orang Diperiksa.");
+        return;
+      }
+
+      const qa = [];
+      document.querySelectorAll("#senaraiBarisQA .qa-item-row").forEach((row) => {
+        const s = row.querySelector(".inp-qa-s").value.trim();
+        const j = row.querySelector(".inp-qa-j").value.trim();
+        if (s || j) qa.push({ s, j });
+      });
+
+      const objekRP = {
+        folioJenis: document.getElementById("rpFolioJenis").value,
+        kodFolio: document.getElementById("rpKodFolio").value.trim() || "A1",
+        peranan: document.getElementById("rpPeranan").value,
+        nama,
+        noKP: document.getElementById("rpNoKP").value.trim(),
+        jantina: document.getElementById("rpJantina").value.trim(),
+        bangsa: document.getElementById("rpBangsa").value.trim(),
+        warga: document.getElementById("rpWarga").value.trim(),
+        tarikhLahir: document.getElementById("rpTarikhLahir").value.trim(),
+        umur: document.getElementById("rpUmur").value.trim(),
+        tempatLahir: document.getElementById("rpTempatLahir").value.trim(),
+        pekerjaan: document.getElementById("rpPekerjaan").value.trim(),
+        majikan: document.getElementById("rpMajikan").value.trim(),
+        alamatMajikan: document.getElementById("rpAlamatMajikan").value.trim(),
+        telMajikan: document.getElementById("rpTelMajikan").value.trim(),
+        alamatKediaman: document.getElementById("rpAlamatKediaman").value.trim(),
+        telKediaman: document.getElementById("rpTelKediaman").value.trim(),
+        tempatRakaman: document.getElementById("rpTempatRakaman").value.trim(),
+        tarikh: document.getElementById("rpTarikh").value.trim(),
+        masaMula: document.getElementById("rpMasaMula").value.trim(),
+        masaTamat: document.getElementById("rpMasaTamat").value.trim(),
+        bahasa: document.getElementById("rpBahasa").value.trim(),
+        qa
+      };
+
+      const idx = parseInt(document.getElementById("rpEditIndex").value, 10);
+      if (idx >= 0) senaraiRP[idx] = objekRP;
+      else senaraiRP.push(objekRP);
+
+      tutupModal("modalEditorRP");
+      renderSemuaJadual();
+    }
+
+    function hapusRP(idx) {
+      if (confirm("Padam Rakaman Percakapan ini?")) {
+        senaraiRP.splice(idx, 1);
+        renderSemuaJadual();
+      }
+    }
+
+    // =========================================================================
+    // PENGURUSAN FOLIO C (DIARI SIASATAN)
+    // =========================================================================
+    function renderJadualDiari() {
+      const tbody = document.getElementById("tbodyDiari");
+      if (senaraiDiari.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">Tiada catatan Diari Siasatan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = senaraiDiari
+        .map(
+          (d, i) => `
+          <tr>
+            <td style="text-align:center; font-weight:700;">${i + 1}</td>
+            <td style="font-weight:600;">${esc(d.tarikh)}</td>
+            <td>${esc(d.masa)}</td>
+            <td style="font-weight:700; color:#1e3a8a;">${esc(d.tajuk)}</td>
+            <td>${esc(d.butiran)}</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="bukaModalDiari(${i})">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="senaraiDiari.splice(${i},1); renderSemuaJadual();">🗑️</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function bukaModalDiari(idx = -1) {
+      document.getElementById("diariEditIndex").value = idx;
+      if (idx >= 0 && senaraiDiari[idx]) {
+        document.getElementById("diariTarikh").value = senaraiDiari[idx].tarikh;
+        document.getElementById("diariMasa").value = senaraiDiari[idx].masa;
+        document.getElementById("diariTajuk").value = senaraiDiari[idx].tajuk;
+        document.getElementById("diariButiran").value = senaraiDiari[idx].butiran;
+      } else {
+        document.getElementById("diariTarikh").value = document.getElementById("ksTarikhSiasatan").value;
+        document.getElementById("diariMasa").value = "10.00 pagi";
+        document.getElementById("diariTajuk").value = "TINDAKAN SIASATAN";
+        document.getElementById("diariButiran").value = "";
+      }
+      document.getElementById("modalEditorDiari").style.display = "flex";
+    }
+
+    function simpanDiari() {
+      const tarikh = document.getElementById("diariTarikh").value.trim();
+      const masa = document.getElementById("diariMasa").value.trim();
+      const tajuk = document.getElementById("diariTajuk").value.trim();
+      const butiran = document.getElementById("diariButiran").value.trim();
+      if (!tarikh || !butiran) {
+        alert("Sila isi Tarikh dan Butiran Diari.");
+        return;
+      }
+      const idx = parseInt(document.getElementById("diariEditIndex").value, 10);
+      if (idx >= 0) senaraiDiari[idx] = { tarikh, masa, tajuk, butiran };
+      else senaraiDiari.push({ tarikh, masa, tajuk, butiran });
+      tutupModal("modalEditorDiari");
+      renderSemuaJadual();
+    }
+
+    function autoJanaDiariDariRP() {
+      const oks = document.getElementById("ksNamaOKS").value.trim();
+      const pengadu = document.getElementById("ksNamaPengadu").value.trim();
+      const baru = [
+        {
+          tarikh: document.getElementById("ksTarikhSiasatan").value || "07/10/2026",
+          masa: document.getElementById("ksMasaSiasatan").value || "10.00 pagi",
+          tajuk: "ARAHAN KETUA PEJABAT",
+          butiran: `Menerima arahan daripada Ketua Pejabat, ${pengadu} untuk menyiasat aduan terhadap majikan ${oks} yang dikatakan ${document.getElementById("ksPerihalKesalahan").value}.`
+        }
+      ];
+      senaraiRP.forEach((rp) => {
+        baru.push({
+          tarikh: rp.tarikh,
+          masa: `${rp.masaMula} - ${rp.masaTamat}`,
+          tajuk: `MEREKOD PERCAKAPAN (${rp.kodFolio})`,
+          butiran: `Merakam percakapan ${rp.nama} (No. K/P: ${rp.noKP}), ${rp.pekerjaan} di ${rp.tempatRakaman}. Selesai pada jam ${rp.masaTamat}.`
+        });
+      });
+      senaraiDiari = baru;
+      renderSemuaJadual();
+    }
+
+    // =========================================================================
+    // PENGURUSAN FOLIO D, E, Y & BORANG BONGKAR
+    // =========================================================================
+    function renderJadualFolioDEY() {
+      // Folio D
+      const tbD = document.getElementById("tbodyFolioD");
+      tbD.innerHTML =
+        senaraiFolioD.length === 0
+          ? `<tr><td colspan="3" class="empty-cell">Tiada dokumen Folio D.</td></tr>`
+          : senaraiFolioD
+              .map(
+                (d, i) => `
+              <tr>
+                <td style="text-align:center; font-weight:700;">D${i + 1}</td>
+                <td><input type="text" class="form-control" value="${esc(d.tajuk)}" oninput="senaraiFolioD[${i}].tajuk = this.value" /></td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="senaraiFolioD.splice(${i},1); renderSemuaJadual();">🗑️</button></td>
+              </tr>`
+              )
+              .join("");
+
+      // Borang Bongkar
+      const tbB = document.getElementById("tbodyBongkar");
+      tbB.innerHTML =
+        senaraiBongkar.length === 0
+          ? `<tr><td colspan="5" class="empty-cell">Tiada rekod Borang Bongkar.</td></tr>`
+          : senaraiBongkar
+              .map(
+                (b, i) => `
+              <tr>
+                <td style="text-align:center; font-weight:700;">${i + 1}</td>
+                <td><input type="text" class="form-control" value="${esc(b.perkara)}" oninput="senaraiBongkar[${i}].perkara = this.value" /></td>
+                <td><input type="text" class="form-control" style="text-align:center;" value="${esc(b.bil)}" oninput="senaraiBongkar[${i}].bil = this.value" /></td>
+                <td><input type="text" class="form-control" value="${esc(b.catatan)}" oninput="senaraiBongkar[${i}].catatan = this.value" /></td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="senaraiBongkar.splice(${i},1); renderSemuaJadual();">🗑️</button></td>
+              </tr>`
+              )
+              .join("");
+
+      // Folio E
+      const tbE = document.getElementById("tbodyFolioE");
+      tbE.innerHTML =
+        senaraiFolioE.length === 0
+          ? `<tr><td colspan="3" class="empty-cell">Tiada gambar Folio E.</td></tr>`
+          : senaraiFolioE
+              .map(
+                (e, i) => `
+              <tr>
+                <td style="text-align:center; font-weight:700;">E${i + 1}</td>
+                <td><input type="text" class="form-control" value="${esc(e.tajuk)}" oninput="senaraiFolioE[${i}].tajuk = this.value" /></td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="senaraiFolioE.splice(${i},1); renderSemuaJadual();">🗑️</button></td>
+              </tr>`
+              )
+              .join("");
+
+      // Folio Y
+      const tbY = document.getElementById("tbodyFolioY");
+      tbY.innerHTML =
+        senaraiFolioY.length === 0
+          ? `<tr><td colspan="3" class="empty-cell">Tiada kandungan Folio Y.</td></tr>`
+          : senaraiFolioY
+              .map(
+                (y, i) => `
+              <tr>
+                <td style="text-align:center; font-weight:700;">Y${i + 1}</td>
+                <td><input type="text" class="form-control" value="${esc(y.tajuk)}" oninput="senaraiFolioY[${i}].tajuk = this.value" /></td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="senaraiFolioY.splice(${i},1); renderSemuaJadual();">🗑️</button></td>
+              </tr>`
+              )
+              .join("");
+    }
+
+    function tambahItemFolioD() {
+      senaraiFolioD.push({ kod: `D${senaraiFolioD.length + 1}`, tajuk: "" });
+      renderSemuaJadual();
+    }
+    function tambahItemFolioE() {
+      senaraiFolioE.push({ tajuk: "" });
+      renderSemuaJadual();
+    }
+    function tambahItemFolioY() {
+      senaraiFolioY.push({ tajuk: "" });
+      renderSemuaJadual();
+    }
+    function tambahItemBongkar() {
+      senaraiBongkar.push({ perkara: "", bil: "1", catatan: "Diserahkan oleh majikan" });
+      renderSemuaJadual();
+    }
+    function salinFolioDKeBongkar() {
+      senaraiBongkar = senaraiFolioD.map((d) => ({
+        perkara: d.tajuk.toUpperCase(),
+        bil: "1",
+        catatan: "Diserahkan oleh majikan"
+      }));
+      renderSemuaJadual();
+    }
+
+    // =========================================================================
+    // EKSTRAK KS (EXCEL - .xlsx / .csv) & INTEGRASI MYADUAN LOCALSTORAGE
+    // =========================================================================
+    function bukaModalImportData() {
+      document.getElementById("statusImportExcel").textContent = "";
+      const boxMyAduan = document.getElementById("senaraiKesMyAduanImport");
+      const senaraiMyAduan = JSON.parse(localStorage.getItem("myAduan_senarai") || "[]");
+
+      if (senaraiMyAduan.length === 0) {
+        boxMyAduan.innerHTML = `<div style="font-size:12px; color:#64748b; font-style:italic; padding:8px;">Tiada rekod kes MyAduan ditemui dalam pelayar ini.</div>`;
+      } else {
+        boxMyAduan.innerHTML = senaraiMyAduan
+          .map(
+            (r, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;">
+              <div>
+                <div style="font-weight:700; font-size:12.5px; color:#1d4ed8;">${esc(r.noRujukan)} — ${esc(r.namaMajikan)}</div>
+                <div style="font-size:11.5px; color:#475569;">Pengadu: ${esc(r.namaPengadu)} | Tarikh: ${esc(r.tarikhDaftar)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="importDariMyAduan(${idx})">⚡ Tarik ke KS</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      document.getElementById("modalImportData").style.display = "flex";
+    }
+
+    function importDariMyAduan(idx) {
+      const senaraiMyAduan = JSON.parse(localStorage.getItem("myAduan_senarai") || "[]");
+      const r = senaraiMyAduan[idx];
+      if (!r) return;
+      const d = r.dataMentah || {};
+      const mk = r.metaKes || {};
+
+      document.getElementById("ksNoFail").value = (r.noRujukan || "").replace(/^ADU|^ADN|^TKJ/i, "KKS");
+      document.getElementById("ksNamaIO").value = mk.pegawaiPenyiasat || "Mohamad Hafiz bin Abu Bakar";
+      document.getElementById("ksNamaPengadu").value = r.namaPengadu || "";
+      document.getElementById("ksKpPengadu").value = d.noPendPengadu || d.tkNoKpPengadu || "";
+      document.getElementById("ksTelRumahPengadu").value = d.hpPengadu || d.tkTelPengadu || "";
+      document.getElementById("ksAlamatRumahPengadu").value = [d.alamatPengadu1, d.alamatPengadu2, d.poskodPengadu, d.bandarPengadu, d.negeriPengadu].filter(Boolean).join(", ");
+
+      document.getElementById("ksNamaOKS").value = r.namaMajikan || "";
+      document.getElementById("ksNoDaftarOKS").value = d.noPendMajikan || "";
+      document.getElementById("ksAlamatOKS").value = [d.alamatMajikan1, d.alamatMajikan2, d.poskodMajikan, d.bandarMajikan, d.negeriMajikan].filter(Boolean).join(", ");
+      document.getElementById("ksTelOKS").value = d.telMajikan || d.hpMajikan || "";
+
+      document.getElementById("ksNamaPekerjaSubjek").value = r.namaPengadu || "";
+      document.getElementById("ksKpPekerjaSubjek").value = d.noPendPengadu || "";
+      document.getElementById("ksJawatanPekerjaSubjek").value = d.jawatanPengadu || "Pekerja";
+
+      if (Array.isArray(r.kesalahanLain) && r.kesalahanLain.length > 0) {
+        document.getElementById("ksSeksyenPertuduhan").value = r.kesalahanLain[0].seksyen;
+        document.getElementById("ksPerihalKesalahan").value = r.kesalahanLain[0].perihal;
+      }
+
+      kemaskiniHeaderAtas();
+      autoJanaButirPengaduan();
+      janaAutoTeksPertuduhanDanMinit();
+      tutupModal("modalImportData");
+      alert(`Data kes ${r.noRujukan} berjaya diekstrak ke dalam Kertas Siasatan!`);
+    }
+
+    function prosesFailExcelKS(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+
+          const petaMedan = {
+            "no ks": "ksNoFail",
+            "kertas siasatan bil": "ksNoFail",
+            "no kertas siasatan": "ksNoFail",
+            "no aduan": "ksNoFail",
+            "pejabat": "ksPejabat",
+            "pejabat jtk": "ksPejabat",
+            "negeri": "ksNegeri",
+            "daerah": "ksDaerah",
+            "pegawai penyiasat": "ksNamaIO",
+            "nama pegawai penyiasat": "ksNamaIO",
+            "jawatan io": "ksJawatanIO",
+            "jawatan pegawai penyiasat": "ksJawatanIO",
+            "nama pengadu": "ksNamaPengadu",
+            "pengadu": "ksNamaPengadu",
+            "kp pengadu": "ksKpPengadu",
+            "no kp pengadu": "ksKpPengadu",
+            "jantina pengadu": "ksJantinaPengadu",
+            "umur pengadu": "ksUmurPengadu",
+            "jawatan pengadu": "ksJawatanPengadu",
+            "alamat rumah pengadu": "ksAlamatRumahPengadu",
+            "alamat kerja pengadu": "ksAlamatKerjaPengadu",
+            "tel pengadu": "ksTelRumahPengadu",
+            "oks": "ksNamaOKS",
+            "nama oks": "ksNamaOKS",
+            "nama majikan": "ksNamaOKS",
+            "nama syarikat": "ksNamaOKS",
+            "no pendaftaran": "ksNoDaftarOKS",
+            "no pendaftaran syarikat": "ksNoDaftarOKS",
+            "no ssm": "ksNoDaftarOKS",
+            "alamat oks": "ksAlamatOKS",
+            "alamat majikan": "ksAlamatOKS",
+            "tempat pekerjaan": "ksTempatKerjaOKS",
+            "alamat tempat pekerjaan": "ksTempatKerjaOKS",
+            "tel oks": "ksTelOKS",
+            "no tel oks": "ksTelOKS",
+            "tarikh aduan": "ksTarikhAduan",
+            "masa aduan": "ksMasaAduan",
+            "tarikh siasatan": "ksTarikhSiasatan",
+            "masa siasatan": "ksMasaSiasatan",
+            "nama pekerja": "ksNamaPekerjaSubjek",
+            "pekerja terlibat": "ksNamaPekerjaSubjek",
+            "no kp pekerja": "ksKpPekerjaSubjek",
+            "jawatan pekerja": "ksJawatanPekerjaSubjek",
+            "tarikh mula kerja": "ksTarikhMulaPekerja",
+            "tempoh upah": "ksTempohUpahKesalahan",
+            "tarikh kesalahan": "ksTarikhKesalahan",
+            "seksyen": "ksSeksyenPertuduhan",
+            "seksyen pertuduhan": "ksSeksyenPertuduhan",
+            "pertuduhan di bawah seksyen": "ksSeksyenPertuduhan",
+            "seksyen hukuman": "ksSeksyenHukuman",
+            "kesalahan": "ksPerihalKesalahan",
+            "perihal kesalahan": "ksPerihalKesalahan",
+            "nama tpr": "ksNamaTPR",
+            "timbalan pendakwa raya": "ksNamaTPR",
+            "tarikh izin": "ksTarikhIzinTPR"
+          };
+
+          let bilBerjaya = 0;
+
+          workbook.SheetNames.forEach((sheetName) => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+            // 1. Imbas pasangan Key-Value dalam mana-mana sel bersebelahan
+            rows.forEach((row) => {
+              for (let c = 0; c < row.length - 1; c++) {
+                const rawKey = String(row[c] || "")
+                  .toLowerCase()
+                  .replace(/[:*().0-9]/g, " ")
+                  .replace(/\s+/g, " ")
+                  .trim();
+                if (!rawKey) continue;
+
+                // Cari nilai bukan kosong seterusnya dalam baris yang sama
+                let val = "";
+                for (let nextC = c + 1; nextC < Math.min(row.length, c + 5); nextC++) {
+                  const calon = String(row[nextC] || "").trim();
+                  if (calon && calon !== ":") {
+                    val = calon.replace(/^:\s*/, "");
+                    break;
+                  }
+                }
+
+                if (val && petaMedan[rawKey]) {
+                  const el = document.getElementById(petaMedan[rawKey]);
+                  if (el) {
+                    el.value = val;
+                    bilBerjaya++;
+                  }
+                }
+              }
+            });
+
+            // 2. Jika ada jadual mendatar (baris 1 ialah header, baris 2 ialah nilai)
+            if (rows.length >= 2) {
+              const headers = rows[0].map((h) => String(h || "").toLowerCase().trim());
+              headers.forEach((h, idx) => {
+                if (petaMedan[h] && rows[1][idx]) {
+                  const el = document.getElementById(petaMedan[h]);
+                  if (el) {
+                    el.value = String(rows[1][idx]).trim();
+                    bilBerjaya++;
+                  }
+                }
+              });
+            }
+          });
+
+          kemaskiniHeaderAtas();
+          autoJanaButirPengaduan();
+          janaAutoTeksPertuduhanDanMinit();
+          renderSemuaJadual();
+
+          document.getElementById("statusImportExcel").textContent =
+            `✅ Fail "${file.name}" berjaya dibaca (${workbook.SheetNames.length} tab sheet, ${bilBerjaya} medan dipetakan ke KS Word).`;
+        } catch (err) {
+          alert("Ralat membaca fail Excel: " + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function muatTurunTemplatExcelKS() {
+      const dataTemplat = [
+        ["MEDAN KERTAS SIASATAN", "NILAI (ISI DI SINI)"],
+        ["Kertas Siasatan Bil", document.getElementById("ksNoFail").value],
+        ["Pejabat JTK", document.getElementById("ksPejabat").value],
+        ["Negeri", document.getElementById("ksNegeri").value],
+        ["Daerah", document.getElementById("ksDaerah").value],
+        ["Pegawai Penyiasat", document.getElementById("ksNamaIO").value],
+        ["Jawatan Pegawai Penyiasat", document.getElementById("ksJawatanIO").value],
+        ["Nama Pengadu", document.getElementById("ksNamaPengadu").value],
+        ["No KP Pengadu", document.getElementById("ksKpPengadu").value],
+        ["Umur Pengadu", document.getElementById("ksUmurPengadu").value],
+        ["Jawatan Pengadu", document.getElementById("ksJawatanPengadu").value],
+        ["Alamat Rumah Pengadu", document.getElementById("ksAlamatRumahPengadu").value],
+        ["Alamat Kerja Pengadu", document.getElementById("ksAlamatKerjaPengadu").value],
+        ["Tel Pengadu", document.getElementById("ksTelRumahPengadu").value],
+        ["Nama OKS", document.getElementById("ksNamaOKS").value],
+        ["No Pendaftaran Syarikat", document.getElementById("ksNoDaftarOKS").value],
+        ["Alamat OKS", document.getElementById("ksAlamatOKS").value],
+        ["Alamat Tempat Pekerjaan", document.getElementById("ksTempatKerjaOKS").value],
+        ["No Tel OKS", document.getElementById("ksTelOKS").value],
+        ["Tarikh Aduan", document.getElementById("ksTarikhAduan").value],
+        ["Masa Aduan", document.getElementById("ksMasaAduan").value],
+        ["Tarikh Siasatan", document.getElementById("ksTarikhSiasatan").value],
+        ["Masa Siasatan", document.getElementById("ksMasaSiasatan").value],
+        ["Nama Pekerja", document.getElementById("ksNamaPekerjaSubjek").value],
+        ["No KP Pekerja", document.getElementById("ksKpPekerjaSubjek").value],
+        ["Jawatan Pekerja", document.getElementById("ksJawatanPekerjaSubjek").value],
+        ["Tarikh Mula Kerja", document.getElementById("ksTarikhMulaPekerja").value],
+        ["Tempoh Upah", document.getElementById("ksTempohUpahKesalahan").value],
+        ["Tarikh Kesalahan", document.getElementById("ksTarikhKesalahan").value],
+        ["Seksyen Pertuduhan", document.getElementById("ksSeksyenPertuduhan").value],
+        ["Seksyen Hukuman", document.getElementById("ksSeksyenHukuman").value],
+        ["Perihal Kesalahan", document.getElementById("ksPerihalKesalahan").value],
+        ["Nama TPR", document.getElementById("ksNamaTPR").value],
+        ["Tarikh Izin", document.getElementById("ksTarikhIzinTPR").value]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(dataTemplat);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Maklumat_KS");
+      XLSX.writeFile(wb, "Templat_KS.xlsx");
+    }
+
+    // =========================================================================
+    // PENJANAAN DOKUMEN PENUH KERTAS SIASATAN (KS.DOCX) & EKSPORT WORD
+    // =========================================================================
+    function binaSemuaHelaianKSHTML() {
+      const v = (id) => esc(document.getElementById(id)?.value?.trim() || "");
+      const jataUrl = "https://raw.githubusercontent.com/Hafiz6687/MyAduan_New/main/jata-negara1.jpg";
+
+      const rpFolioA = senaraiRP.filter((r) => r.folioJenis === "A");
+      const rpFolioB = senaraiRP.filter((r) => r.folioJenis === "B");
+
+      // 1. HELAIAN MUKA HADAPAN KS
+      const helaianMukaHadapan = `
+        <div class="a4-sheet">
+          <div style="text-align:center; margin-bottom:10px;">
+            <img src="jata-negara1.jpg" onerror="this.onerror=null; this.src='${jataUrl}';" alt="Jata Negara" style="width:85px; height:auto; margin-bottom:4px;" />
+            <div style="font-weight:bold; font-size:12pt;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
+            <div style="font-weight:bold; font-size:12.5pt; text-decoration:underline; margin-top:2px;">KERTAS SIASATAN</div>
+          </div>
+
+          <table class="ks-doc-table">
+            <tr>
+              <td style="width:52%;">
+                <strong>1. Pegawai Penyiasat (Nama dan Jawatan)</strong><br />
+                <div style="margin-top:4px; font-weight:bold;">${v("ksNamaIO")}</div>
+                <div>${v("ksJawatanIO")}</div>
+              </td>
+              <td style="width:48%;">
+                <strong>2. Negeri:</strong> ${v("ksNegeri")} &nbsp;&nbsp;&nbsp; <strong>Daerah:</strong> ${v("ksDaerah")}<br /><br />
+                <strong>Kertas Siasatan Bil.:</strong> <span style="font-weight:bold;">${v("ksNoFail")}</span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2"><strong>3. No. Ruj. Timbalan Pendakwa Raya:</strong> ${v("ksRujTPR") || "-"}</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>4. Butir-butir Pengadu:</strong>
+                <table class="ks-no-border" style="width:100%; margin-top:4px;">
+                  <tr><td style="width:38%;">Nama</td><td>: <strong>${v("ksNamaPengadu")}</strong></td></tr>
+                  <tr><td>Jantina / Umur</td><td>: ${v("ksJantinaPengadu")} / ${v("ksUmurPengadu")} Tahun</td></tr>
+                  <tr><td>No. K/P / Pasport</td><td>: ${v("ksKpPengadu")}</td></tr>
+                  <tr><td>Kewarganegaraan</td><td>: ${v("ksWargaPengadu")}</td></tr>
+                  <tr><td>Alamat Rumah</td><td>: ${v("ksAlamatRumahPengadu")}</td></tr>
+                  <tr><td>No. Tel</td><td>: ${v("ksTelRumahPengadu")}</td></tr>
+                  <tr><td>Alamat Tempat Bekerja</td><td>: ${v("ksAlamatKerjaPengadu")}</td></tr>
+                  <tr><td>No. Tel Pejabat</td><td>: ${v("ksTelPejabatPengadu")}</td></tr>
+                </table>
+              </td>
+              <td>
+                <strong>5. No. Rujukan Mahkamah:</strong>
+                <table class="ks-no-border" style="width:100%; margin-top:4px;">
+                  <tr><td style="width:44%;">(Majistret)</td><td>: ${v("ksMahkamahMajistret") || "-"}</td></tr>
+                  <tr><td>(Sesyen)</td><td>: ${v("ksMahkamahSesyen") || "-"}</td></tr>
+                  <tr><td>Tarikh Sebutan</td><td>: ${v("ksTarikhSebutan") || "-"}</td></tr>
+                  <tr><td>Tarikh Perbicaraan</td><td>: ${v("ksTarikhBicara") || "-"}</td></tr>
+                </table>
+                <div style="border-top:1px solid #000; margin-top:8px; padding-top:6px;">
+                  <strong>Pertuduhan Di Bawah Seksyen/Peraturan:</strong><br />
+                  <div style="margin-top:3px; font-weight:bold;">${v("ksSeksyenPertuduhan")}</div>
+                  <div style="margin-top:6px;"><strong>Bil. Pertuduhan:</strong> ${v("ksBilPertuduhan")}</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>6. Butir-butir Orang Kena Saman (OKS):</strong>
+                <table class="ks-no-border" style="width:100%; margin-top:4px;">
+                  <tr><td style="width:38%;">Nama / Syarikat</td><td>: <strong>${v("ksNamaOKS")}</strong></td></tr>
+                  <tr><td>No. Pendaftaran / KP</td><td>: ${v("ksNoDaftarOKS")}</td></tr>
+                  <tr><td>Alamat</td><td>: ${v("ksAlamatOKS")}</td></tr>
+                  <tr><td>No. Tel</td><td>: ${v("ksTelOKS")}</td></tr>
+                </table>
+                <div style="border-top:1px solid #000; margin-top:8px; padding-top:6px;">
+                  <strong>7. Tarikh Aduan Diterima:</strong> ${v("ksTarikhAduan")} &nbsp; <strong>Jam:</strong> ${v("ksMasaAduan")}<br />
+                  <strong>Tarikh Siasatan:</strong> ${v("ksTarikhSiasatan")} &nbsp; <strong>Jam:</strong> ${v("ksMasaSiasatan")}
+                </div>
+              </td>
+              <td>
+                <strong>8. Rekod Kesalahan Lepas:</strong><br />
+                <div style="margin-top:6px;">${v("ksRekodLepas") || "Tiada"}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+
+      // 2. HELAIAN PERKARA 9: KETERANGAN RINGKAS
+      const helaianKeteranganRingkas = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:11.5pt; text-decoration:underline; margin-bottom:14px;">9. KETERANGAN RINGKAS</div>
+          <table class="ks-no-border" style="width:100%; font-size:10.5pt; line-height:1.45;">
+            <tr>
+              <td style="width:28px;">1.</td>
+              <td style="width:185px; font-weight:bold;">Pengadu</td>
+              <td style="width:14px;">:</td>
+              <td><strong>${v("ksNamaPengadu")}</strong> (No. K/P: ${v("ksKpPengadu")})<br />${v("ksAlamatRumahPengadu")}</td>
+            </tr>
+            <tr><td colspan="4" style="height:8px;"></td></tr>
+            <tr>
+              <td>2.</td>
+              <td style="font-weight:bold;">Orang Kena Saman (OKS)</td>
+              <td>:</td>
+              <td><strong>${v("ksNamaOKS")}</strong><br />(No. Pendaftaran Syarikat: ${v("ksNoDaftarOKS")})</td>
+            </tr>
+            <tr><td colspan="4" style="height:8px;"></td></tr>
+            <tr>
+              <td>3.</td>
+              <td style="font-weight:bold;">Pegawai Penyiasat</td>
+              <td>:</td>
+              <td><strong>${v("ksNamaIO")}</strong> (${v("ksJawatanIO")})<br />${v("ksAlamatPejabat")}</td>
+            </tr>
+            <tr><td colspan="4" style="height:8px;"></td></tr>
+            <tr>
+              <td>4.</td>
+              <td style="font-weight:bold;">Kesalahan</td>
+              <td>:</td>
+              <td style="text-align:justify;">${v("ksSeksyenPertuduhan")} iaitu ${v("ksPerihalKesalahan")}, yang mana apabila disabitkan, boleh didenda tidak melebihi ${v("ksDendaTeks")}.</td>
+            </tr>
+            <tr><td colspan="4" style="height:8px;"></td></tr>
+            <tr>
+              <td>5.</td>
+              <td style="font-weight:bold;">Fakta-fakta</td>
+              <td>:</td>
+              <td style="text-align:justify; white-space:pre-line;">${v("ksFaktaRingkas")}</td>
+            </tr>
+            <tr><td colspan="4" style="height:8px;"></td></tr>
+            <tr>
+              <td>6.</td>
+              <td style="font-weight:bold;">Dokumen-dokumen yang dikemukakan</td>
+              <td>:</td>
+              <td>Sebagaimana Folio D.</td>
+            </tr>
+          </table>
+
+          <div style="margin-top:65px; text-align:right; padding-right:20px;">
+            <div>..................................................................</div>
+            <div style="font-weight:bold; margin-top:4px;">Tandatangan Pegawai Penyiasat</div>
+            <div>(${v("ksNamaIO")})</div>
+          </div>
+        </div>
+      `;
+
+      // 3. HELAIAN MINIT IO & OC DAN MINIT IO & TPR
+      const helaianMinit = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:11.5pt; text-decoration:underline; margin-bottom:12px;">KERTAS MINIT (IO, KPTK & Y.A. TPR)</div>
+          <div style="border:1px solid #000; padding:14px; margin-bottom:22px;">
+            <div style="font-weight:bold; margin-bottom:8px;">KPTK,</div>
+            <div style="text-align:justify; white-space:pre-line; line-height:1.5;">${v("ksMinitOC")}</div>
+            <div style="margin-top:44px;">
+              ....................................................<br />
+              <strong>(${v("ksNamaIO")})</strong><br />
+              Pegawai Penyiasat
+            </div>
+          </div>
+
+          <div style="border:1px solid #000; padding:14px;">
+            <div style="font-weight:bold; margin-bottom:8px;">Y.A. TPR,</div>
+            <div style="text-align:justify; white-space:pre-line; line-height:1.5;">${v("ksMinitTPR")}</div>
+            <div style="margin-top:44px;">
+              ....................................................<br />
+              <strong>(${v("ksNamaPengadu")})</strong><br />
+              Ketua Pejabat / Pegawai Pengendali
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 4. FOLIO A: INDEKS + BORANG PENGADUAN JTK + RP FOLIO A
+      const barisIndeksA = [
+        `<tr><td style="text-align:center;">1.</td><td>Borang Pengaduan Jabatan Tenaga Kerja</td><td style="text-align:center; font-weight:bold;">A</td></tr>`,
+        ...rpFolioA.map(
+          (r, idx) =>
+            `<tr><td style="text-align:center;">${idx + 2}.</td><td>Rakaman Percakapan: ${esc(r.nama)}</td><td style="text-align:center; font-weight:bold;">${esc(r.kodFolio)}</td></tr>`
+        )
+      ].join("");
+
+      const helaianIndeksDanBorangAduan = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:14pt; text-align:center; margin-bottom:14px; text-decoration:underline;">FOLIO A</div>
+          <table class="ks-doc-table" style="margin-bottom:26px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:60px; text-align:center;">BIL.</th>
+                <th>TAJUK</th>
+                <th style="width:120px; text-align:center;">KANDUNGAN</th>
+              </tr>
+            </thead>
+            <tbody>${barisIndeksA}</tbody>
+          </table>
+
+          <hr style="border:0; border-top:2px dashed #94a3b8; margin:20px 0;" />
+
+          <div style="text-align:center; margin-bottom:10px;">
+            <img src="jata-negara1.jpg" onerror="this.onerror=null; this.src='${jataUrl}';" alt="Jata Negara" style="width:78px; height:auto; margin-bottom:4px;" />
+            <div style="font-weight:bold; font-size:11.5pt;">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
+          </div>
+
+          <table class="ks-doc-table">
+            <tr>
+              <td style="width:22%; font-weight:bold;">No. Aduan</td>
+              <td style="width:32%;">${v("ksNoFail")}</td>
+              <td style="width:20%; font-weight:bold;">Tarikh Aduan</td>
+              <td style="width:26%;">${v("ksTarikhAduan")}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold;">Tempat Pengaduan</td>
+              <td>${v("ksPejabat")}</td>
+              <td style="font-weight:bold;">Masa Aduan</td>
+              <td>${v("ksMasaAduan")}</td>
+            </tr>
+            <tr style="background:#f1f5f9;"><td colspan="4" style="font-weight:bold;">BUTIR-BUTIR PENGADU</td></tr>
+            <tr><td style="font-weight:bold;">Nama</td><td colspan="3">${v("ksNamaPengadu")}</td></tr>
+            <tr>
+              <td style="font-weight:bold;">Jawatan</td><td>${v("ksJawatanPengadu")}</td>
+              <td style="font-weight:bold;">No. Kad Pengenalan</td><td>${v("ksKpPengadu")}</td>
+            </tr>
+            <tr><td style="font-weight:bold;">Alamat Pejabat</td><td colspan="3">${v("ksAlamatKerjaPengadu")}</td></tr>
+            <tr><td style="font-weight:bold;">Alamat Rumah</td><td colspan="3">${v("ksAlamatRumahPengadu")}</td></tr>
+            <tr>
+              <td style="font-weight:bold;">No. Telefon</td><td>${v("ksTelRumahPengadu")}</td>
+              <td style="font-weight:bold;">E-mel</td><td>${v("ksEmelPengadu")}</td>
+            </tr>
+            <tr style="background:#f1f5f9;"><td colspan="4" style="font-weight:bold;">BUTIR-BUTIR PENERIMA ADUAN</td></tr>
+            <tr><td style="font-weight:bold;">Nama</td><td colspan="3">${v("ksNamaIO")}</td></tr>
+            <tr>
+              <td style="font-weight:bold;">Jawatan</td><td>${v("ksJawatanIO")}</td>
+              <td style="font-weight:bold;">No. Kad Pengenalan</td><td>${v("ksKpIO")}</td>
+            </tr>
+            <tr><td style="font-weight:bold;">Alamat Pejabat</td><td colspan="3">${v("ksAlamatPejabat")}</td></tr>
+            <tr><td style="font-weight:bold;">Alamat Rumah</td><td colspan="3">${v("ksAlamatRumahIO")}</td></tr>
+            <tr style="background:#f1f5f9;"><td colspan="4" style="font-weight:bold;">BUTIR-BUTIR PENGADUAN</td></tr>
+            <tr>
+              <td colspan="4" style="text-align:justify; white-space:pre-line; padding:10px;"><strong>Aduan kata—</strong>\n${v("ksAduanKata")}</td>
+            </tr>
+          </table>
+        </div>
+      `;
+
+      // Fungsi pembina helaian Rakaman Percakapan S.67
+      const binaHelaianRP = (rp) => {
+        const qaHTML = (rp.qa || [])
+          .map(
+            (q) => `
+            <tr>
+              <td style="width:28px; font-weight:bold; padding:4px 0;">S :</td>
+              <td style="padding:4px 0; text-align:justify; font-weight:bold;">${esc(q.s)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; padding:2px 0 10px 0;">J :</td>
+              <td style="padding:2px 0 10px 0; text-align:justify; white-space:pre-line;">${esc(q.j)}</td>
+            </tr>
+          `
+          )
+          .join("");
+
+        return `
+          <div class="a4-sheet">
+            <div style="text-align:right; font-weight:bold; font-size:10pt; margin-bottom:4px;">FOLIO ${esc(rp.kodFolio)}</div>
+            <div style="text-align:center; font-weight:bold; font-size:11pt; line-height:1.35; margin-bottom:12px;">
+              KEMENTERIAN SUMBER MANUSIA<br />
+              JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA<br />
+              PERNYATAAN DALAM PEMERIKSAAN<br />
+              DI BAWAH SEKSYEN 67(1) AKTA KERJA 1955 [AKTA 265]
+            </div>
+
+            <table class="ks-no-border" style="width:100%; font-size:9.8pt; margin-bottom:10px;">
+              <tr>
+                <td style="width:22%; font-weight:bold;">Pejabat JTK</td><td style="width:36%;">: ${v("ksPejabat")}</td>
+                <td style="width:16%; font-weight:bold;">No. Aduan</td><td>: ${v("ksNoFail")}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:bold;">Nama Orang Diperiksa</td><td>: <strong>${esc(rp.nama)}</strong></td>
+                <td style="font-weight:bold;">Jantina</td><td>: ${esc(rp.jantina)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:bold;">No. Kad Pengenalan</td><td>: ${esc(rp.noKP)}</td>
+                <td style="font-weight:bold;">Bangsa</td><td>: ${esc(rp.bangsa)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:bold;">Warganegara</td><td>: ${esc(rp.warga)}</td>
+                <td style="font-weight:bold;">Tarikh Lahir / Umur</td><td>: ${esc(rp.tarikhLahir)} (${esc(rp.umur)} Tahun)</td>
+              </tr>
+              <tr>
+                <td style="font-weight:bold;">Tempat Lahir</td><td>: ${esc(rp.tempatLahir)}</td>
+                <td style="font-weight:bold;">Pekerjaan</td><td>: ${esc(rp.pekerjaan)}</td>
+              </tr>
+              <tr><td style="font-weight:bold;">Majikan</td><td colspan="3">: ${esc(rp.majikan)}</td></tr>
+              <tr>
+                <td style="font-weight:bold;">Alamat Majikan</td><td>: ${esc(rp.alamatMajikan)}</td>
+                <td style="font-weight:bold;">No. Telefon</td><td>: ${esc(rp.telMajikan)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:bold;">Alamat Kediaman</td><td>: ${esc(rp.alamatKediaman)}</td>
+                <td style="font-weight:bold;">No. Telefon</td><td>: ${esc(rp.telKediaman)}</td>
+              </tr>
+              <tr><td style="font-weight:bold;">Pegawai Memeriksa</td><td colspan="3">: ${v("ksNamaIO")}</td></tr>
+              <tr>
+                <td style="font-weight:bold;">Tempat</td><td>: ${esc(rp.tempatRakaman)}</td>
+                <td style="font-weight:bold;">Bahasa</td><td>: ${esc(rp.bahasa)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:bold;">Pada</td><td>: ${esc(rp.tarikh)}</td>
+                <td style="font-weight:bold;">Jam</td><td>: ${esc(rp.masaMula)}</td>
+              </tr>
+            </table>
+
+            <div style="border-top:1px solid #000; border-bottom:1px solid #000; padding:8px 0; margin-bottom:10px; font-size:9.5pt; text-align:justify;">
+              Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan seksyen 67(1) dan (2) Akta Kerja 1955:<br />
+              <em>"Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu."</em><br /><br />
+              <strong>Soalan :</strong> Adakah kamu faham peruntukan seksyen 67(1) dan (2) Akta Kerja 1955 [Akta 265] yang telah dibacakan kepada kamu?<br />
+              <strong>Jawapan :</strong> Ya.
+            </div>
+
+            <div style="margin-bottom:8px; font-weight:bold; font-size:10pt;">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
+            <table class="ks-no-border" style="width:100%; font-size:10pt;">
+              ${qaHTML}
+              <tr><td colspan="2" style="padding:8px 0; font-style:italic;">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</td></tr>
+              <tr><td style="font-weight:bold;">S :</td><td><strong>Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</strong></td></tr>
+              <tr><td style="font-weight:bold; padding-bottom:8px;">J :</td><td style="padding-bottom:8px;">Tidak.</td></tr>
+              <tr><td style="font-weight:bold;">S :</td><td><strong>Adakah pernyataan kamu di atas benar dan betul?</strong></td></tr>
+              <tr><td style="font-weight:bold;">J :</td><td>Ya.</td></tr>
+            </table>
+
+            <div style="margin-top:16px; font-weight:bold; font-size:10pt;">
+              Rakaman percakapan ditamatkan pada : ${esc(rp.tarikh)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam : ${esc(rp.masaTamat)}
+            </div>
+
+            <table class="ks-no-border" style="width:100%; margin-top:42px; font-size:10pt;">
+              <tr>
+                <td style="width:50%; text-align:center;">
+                  .......................................................<br />
+                  <strong>(${esc(rp.nama)})</strong><br />
+                  Tandatangan Orang Diperiksa
+                </td>
+                <td style="width:50%; text-align:center;">
+                  .......................................................<br />
+                  <strong>(${v("ksNamaIO")})</strong><br />
+                  Pegawai Yang Memeriksa
+                </td>
+              </tr>
+            </table>
+          </div>
+        `;
+      };
+
+      const helaianRPFolioA = rpFolioA.map(binaHelaianRP).join("");
+
+      // 5. FOLIO B: INDEKS + RP WAKIL OKS
+      const barisIndeksB =
+        rpFolioB.length > 0
+          ? rpFolioB
+              .map(
+                (r, idx) =>
+                  `<tr><td style="text-align:center;">${idx + 1}.</td><td>Rakaman Percakapan: ${esc(r.nama)}</td><td style="text-align:center; font-weight:bold;">${esc(r.kodFolio)}</td></tr>`
+              )
+              .join("")
+          : `<tr><td colspan="3" style="text-align:center; font-style:italic;">-Tiada-</td></tr>`;
+
+      const helaianIndeksB = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:14pt; text-align:center; margin-bottom:14px; text-decoration:underline;">FOLIO B</div>
+          <table class="ks-doc-table">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:60px; text-align:center;">BIL.</th>
+                <th>TAJUK</th>
+                <th style="width:120px; text-align:center;">KANDUNGAN</th>
+              </tr>
+            </thead>
+            <tbody>${barisIndeksB}</tbody>
+          </table>
+        </div>
+      `;
+      const helaianRPFolioB = rpFolioB.map(binaHelaianRP).join("");
+
+      // 6. FOLIO C: INDEKS + DIARI SIASATAN
+      const barisDiariHTML =
+        senaraiDiari.length > 0
+          ? senaraiDiari
+              .map(
+                (d) => `
+              <tr>
+                <td style="width:110px; font-weight:bold;">${esc(d.tarikh)}</td>
+                <td style="width:130px;">${esc(d.masa)}</td>
+                <td style="text-align:justify;">
+                  <div style="font-weight:bold; text-decoration:underline; margin-bottom:3px;">${esc(d.tajuk)}</div>
+                  <div>${esc(d.butiran)}</div>
+                </td>
+              </tr>`
+              )
+              .join("")
+          : `<tr><td colspan="3" style="text-align:center;">-Tiada catatan-</td></tr>`;
+
+      const helaianFolioC = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:14pt; text-align:center; margin-bottom:14px; text-decoration:underline;">FOLIO C</div>
+          <table class="ks-doc-table" style="margin-bottom:22px;">
+            <thead>
+              <tr style="background:#f1f5f9;"><th style="width:60px; text-align:center;">BIL.</th><th>TAJUK</th><th style="width:120px; text-align:center;">KANDUNGAN</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="text-align:center;">1.</td><td>Diari Siasatan Pegawai Penyiasat</td><td style="text-align:center; font-weight:bold;">C1</td></tr>
+            </tbody>
+          </table>
+
+          <div style="font-weight:bold; font-size:12pt; text-align:center; margin-bottom:10px; text-decoration:underline;">DIARI SIASATAN (C1)</div>
+          <table class="ks-doc-table">
+            <thead>
+              <tr style="background:#f1f5f9;"><th>TARIKH</th><th>MASA</th><th>BUTIRAN SIASATAN</th></tr>
+            </thead>
+            <tbody>${barisDiariHTML}</tbody>
+          </table>
+        </div>
+      `;
+
+      // 7. FOLIO X: FAKTA KES, PERTUDUHAN, IZIN DAKWA / IZIN MENGKOMPAUN
+      const jenisIzin = document.getElementById("ksJenisIzin").value;
+      const blokIzinDakwa = `
+        <div style="border:1px solid #000; padding:16px; margin-top:18px;">
+          <div style="text-align:center; font-weight:bold; font-size:11.5pt; margin-bottom:12px;">
+            AKTA KERJA 1955<br />
+            <u>KEIZINAN UNTUK MENDAKWA KESALAHAN</u>
+          </div>
+          <div style="text-align:justify; line-height:1.55;">
+            Pada menjalankan kuasa-kuasa yang diberikan oleh seksyen 85 Akta Kerja 1955 [Akta 265] dan subseksyen 376(3) Kanun Tatacara Jenayah [Akta 593], saya <strong>${v("ksNamaTPR")}</strong>, Timbalan Pendakwa Raya, dengan ini memberikan keizinan untuk mendakwa <strong>${v("ksNamaOKS")}</strong> (No. Pendaftaran: ${v("ksNoDaftarOKS")}) bagi kesalahan yang dilakukan di bawah ${v("ksSeksyenPertuduhan")} yang boleh dihukum di bawah ${v("ksSeksyenHukuman")} yang dikatakan telah dilakukan pada ${v("ksTarikhKesalahan")}, di ${v("ksAlamatPejabat")} dalam daerah ${v("ksDaerah")} di dalam negeri ${v("ksNegeri")}.
+          </div>
+          <div style="margin-top:18px;">Bertarikh pada ${v("ksTarikhIzinTPR")}.</div>
+          <div style="margin-top:42px; text-align:right;">
+            <strong>(${v("ksNamaTPR")})</strong><br />
+            Timbalan Pendakwa Raya<br />
+            Jabatan Tenaga Kerja Semenanjung Malaysia
+          </div>
+        </div>
+      `;
+
+      const blokIzinKompaun = `
+        <div style="border:1px solid #000; padding:16px; margin-top:18px;">
+          <div style="text-align:center; font-weight:bold; font-size:11.5pt; margin-bottom:12px;">
+            AKTA KERJA 1955<br />
+            <u>KEIZINAN UNTUK MENGKOMPAUN KESALAHAN</u>
+          </div>
+          <div style="text-align:justify; line-height:1.55;">
+            Pada menjalankan kuasa-kuasa yang diberikan oleh seksyen 101A Akta Kerja 1955 [Akta 265] dan subseksyen 376(3) Kanun Tatacara Jenayah [Akta 593], saya <strong>${v("ksNamaTPR")}</strong>, Timbalan Pendakwa Raya, dengan ini memberikan keizinan untuk mengkompaun kesalahan terhadap <strong>${v("ksNamaOKS")}</strong> (No. Pendaftaran Syarikat: ${v("ksNoDaftarOKS")}) bagi kesalahan yang dilakukan di bawah ${v("ksSeksyenPertuduhan")} yang boleh dihukum di bawah ${v("ksSeksyenHukuman")} yang dikatakan telah dilakukan pada ${v("ksTarikhKesalahan")}, di ${v("ksAlamatPejabat")} dalam daerah ${v("ksDaerah")} di dalam negeri ${v("ksNegeri")}.
+          </div>
+          <div style="margin-top:18px;">Bertarikh pada ${v("ksTarikhIzinTPR")}.</div>
+          <div style="margin-top:42px; text-align:right;">
+            <strong>(${v("ksNamaTPR")})</strong><br />
+            Timbalan Pendakwa Raya<br />
+            Jabatan Tenaga Kerja Semenanjung Malaysia
+          </div>
+        </div>
+      `;
+
+      const helaianFolioX = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:14pt; text-align:center; margin-bottom:14px; text-decoration:underline;">FOLIO X</div>
+          <table class="ks-doc-table" style="margin-bottom:20px;">
+            <thead><tr style="background:#f1f5f9;"><th style="width:60px; text-align:center;">BIL.</th><th>TAJUK</th><th style="width:120px; text-align:center;">KANDUNGAN</th></tr></thead>
+            <tbody>
+              <tr><td style="text-align:center;">1.</td><td>Pertuduhan</td><td style="text-align:center;">X1</td></tr>
+              <tr><td style="text-align:center;">2.</td><td>Fakta Kes</td><td style="text-align:center;">X2</td></tr>
+              <tr><td style="text-align:center;">3.</td><td>${jenisIzin === "Izin Dakwa" ? "Izin Mendakwa" : "Izin Mengkompaun"}</td><td style="text-align:center;">X3</td></tr>
+            </tbody>
+          </table>
+
+          <div style="font-weight:bold; font-size:12pt; text-align:center; text-decoration:underline; margin-bottom:10px;">FAKTA KES</div>
+          <div style="text-align:justify; white-space:pre-line; line-height:1.5; margin-bottom:22px;">${v("ksFaktaKesFolioX")}</div>
+
+          <div style="font-weight:bold; font-size:12pt; text-align:center; text-decoration:underline; margin-bottom:10px;">PERTUDUHAN</div>
+          <div style="text-align:center; font-weight:bold; margin-bottom:12px;">
+            PP<br />LAWAN<br />${v("ksNamaOKS")}<br />(No. Pendaftaran Syarikat: ${v("ksNoDaftarOKS")})
+          </div>
+          <div style="text-align:justify; line-height:1.55; margin-bottom:12px;">${v("ksTeksPertuduhan")}</div>
+          <div><strong><u>Hukuman:</u></strong> Denda tidak melebihi ${v("ksDendaTeks")}.</div>
+        </div>
+
+        <div class="a4-sheet">
+          ${jenisIzin === "Izin Dakwa" ? blokIzinDakwa : jenisIzin === "Izin Kompaun" ? blokIzinKompaun : blokIzinDakwa + blokIzinKompaun}
+        </div>
+      `;
+
+      // 8. FOLIO D, FOLIO Y & BORANG BONGKAR
+      const barisFolioDHTML =
+        senaraiFolioD.length > 0
+          ? senaraiFolioD
+              .map(
+                (d, i) =>
+                  `<tr><td style="text-align:center;">${i + 1}.</td><td>${esc(d.tajuk)}</td><td style="text-align:center; font-weight:bold;">D${i + 1}</td></tr>`
+              )
+              .join("")
+          : `<tr><td colspan="3" style="text-align:center;">-Tiada-</td></tr>`;
+
+      const barisBongkarHTML =
+        senaraiBongkar.length > 0
+          ? senaraiBongkar
+              .map(
+                (b, i) =>
+                  `<tr><td style="text-align:center;">${i + 1}.</td><td>${esc(b.perkara)}</td><td style="text-align:center;">${esc(b.bil)}</td><td>${esc(b.catatan)}</td></tr>`
+              )
+              .join("")
+          : `<tr><td colspan="4" style="text-align:center;">-Tiada-</td></tr>`;
+
+      const helaianFolioDDanBongkar = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:14pt; text-align:center; margin-bottom:14px; text-decoration:underline;">FOLIO D</div>
+          <table class="ks-doc-table" style="margin-bottom:26px;">
+            <thead><tr style="background:#f1f5f9;"><th style="width:60px; text-align:center;">BIL.</th><th>TAJUK DOKUMEN</th><th style="width:120px; text-align:center;">KANDUNGAN</th></tr></thead>
+            <tbody>${barisFolioDHTML}</tbody>
+          </table>
+
+          <div style="font-weight:bold; font-size:14pt; text-align:center; margin:22px 0 12px; text-decoration:underline;">FOLIO Y</div>
+          <table class="ks-doc-table">
+            <thead><tr style="background:#f1f5f9;"><th style="width:60px; text-align:center;">BIL.</th><th>TAJUK</th><th style="width:120px; text-align:center;">KANDUNGAN</th></tr></thead>
+            <tbody>
+              ${
+                senaraiFolioY.length > 0
+                  ? senaraiFolioY.map((y, i) => `<tr><td style="text-align:center;">${i + 1}.</td><td>${esc(y.tajuk)}</td><td style="text-align:center;">Y${i + 1}</td></tr>`).join("")
+                  : `<tr><td colspan="3" style="text-align:center; font-style:italic;">-Tiada-</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="a4-sheet">
+          <div style="text-align:center; margin-bottom:12px;">
+            <img src="jata-negara1.jpg" onerror="this.onerror=null; this.src='${jataUrl}';" alt="Jata Negara" style="width:78px; height:auto; margin-bottom:4px;" />
+            <div style="font-weight:bold; font-size:11.5pt;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA<br />(KEMENTERIAN SUMBER MANUSIA)</div>
+            <div style="font-weight:bold; font-size:12pt; text-decoration:underline; margin-top:4px;">BORANG BONGKAR</div>
+          </div>
+          <div style="margin-bottom:10px; font-weight:bold; font-size:10pt;">
+            PEJABAT TENAGA KERJA : ${v("ksPejabat")}<br />
+            NAMA MAJIKAN / SYARIKAT : ${v("ksNamaOKS")}
+          </div>
+          <table class="ks-doc-table">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:45px; text-align:center;">BIL</th>
+                <th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th>
+                <th style="width:110px; text-align:center;">BILANGAN DOKUMEN</th>
+                <th style="width:160px;">CATATAN</th>
+              </tr>
+            </thead>
+            <tbody>${barisBongkarHTML}</tbody>
+          </table>
+        </div>
+      `;
+
+      // 9. MUKA BELAKANG KS (PERKARA 10 HINGGA 14)
+      const helaianMukaBelakang = `
+        <div class="a4-sheet">
+          <div style="font-weight:bold; font-size:13pt; text-align:center; text-decoration:underline; margin-bottom:16px;">MUKA BELAKANG KERTAS SIASATAN</div>
+
+          <div style="margin-bottom:14px;">
+            <strong>10. Keterangan Saksi (Folio A)</strong>
+            <div style="margin-left:28px; margin-top:4px;">
+              ${
+                rpFolioA.length > 0
+                  ? rpFolioA.map((r) => `<div>Folio <strong>${esc(r.kodFolio)}</strong> — Rakaman Percakapan ${esc(r.nama)}</div>`).join("")
+                  : "<div>-Tiada-</div>"
+              }
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>11. Keterangan Tertuduh / Wakil OKS (Folio B)</strong>
+            <div style="margin-left:28px; margin-top:4px;">
+              ${
+                rpFolioB.length > 0
+                  ? rpFolioB.map((r) => `<div>Folio <strong>${esc(r.kodFolio)}</strong> — Rakaman Percakapan ${esc(r.nama)}</div>`).join("")
+                  : "<div>-Tiada-</div>"
+              }
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>12. Catatan Pegawai Penyiasat (Folio C)</strong>
+            <div style="margin-left:28px; margin-top:4px;">Rujuk Diari Siasatan Pegawai Penyiasat (Folio C1)</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>13. (i) Dokumen (Folio D)</strong>
+            <div style="margin-left:28px; margin-top:4px;">
+              ${
+                senaraiFolioD.length > 0
+                  ? senaraiFolioD.map((d, i) => `<div>Folio <strong>D${i + 1}</strong> — ${esc(d.tajuk)}</div>`).join("")
+                  : "<div>-Tiada-</div>"
+              }
+            </div>
+            <div style="margin-top:10px;"><strong>(ii) Gambar / Negatif (Folio E)</strong></div>
+            <div style="margin-left:28px; margin-top:4px;">
+              ${
+                senaraiFolioE.length > 0
+                  ? senaraiFolioE.map((e, i) => `<div>Folio <strong>E${i + 1}</strong> — ${esc(e.tajuk)}</div>`).join("")
+                  : "<div>-Tiada-</div>"
+              }
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>14. Fakta Kes (Folio X)</strong>
+            <div style="margin-left:28px; margin-top:4px;">Rujuk Fakta Kes & Pertuduhan (Folio X)</div>
+          </div>
+        </div>
+      `;
+
+      return (
+        helaianMukaHadapan +
+        helaianKeteranganRingkas +
+        helaianMinit +
+        helaianIndeksDanBorangAduan +
+        helaianRPFolioA +
+        helaianIndeksB +
+        helaianRPFolioB +
+        helaianFolioC +
+        helaianFolioX +
+        helaianFolioDDanBongkar +
+        helaianMukaBelakang
+      );
+    }
+
+    function janaPreviewKSWord() {
+      const htmlPenuh = binaSemuaHelaianKSHTML();
+      document.getElementById("bekasHelaianKS").innerHTML = htmlPenuh;
+      document.getElementById("printAreaKS").innerHTML = htmlPenuh;
+      document.getElementById("overlayPreviewKS").style.display = "flex";
+    }
+
+    function muatTurunFailWordKS() {
+      const htmlSemasa = binaSemuaHelaianKSHTML();
+      // Tukar setiap helaian .a4-sheet kepada page break rasmi MS Word
+      const tempDiv = document.createElement("div");
+      tempDiv.innerHTML = htmlSemasa;
+      const sheets = tempDiv.querySelectorAll(".a4-sheet");
+      let gabunganWord = "";
+      sheets.forEach((sh, idx) => {
+        gabunganWord += `<div>${sh.innerHTML}</div>`;
+        if (idx < sheets.length - 1) {
+          gabunganWord += `<br clear="all" style="mso-special-character:line-break; page-break-before:always;" />`;
+        }
+      });
+
+      const noFailBersih = (document.getElementById("ksNoFail").value.trim() || "KS").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const docHTML = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset='utf-8'>
+          <title>Kertas Siasatan ${noFailBersih}</title>
+          <style>
+            @page { size: 21cm 29.7cm; margin: 1.5cm 1.8cm; }
+            body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.35; color: #000; }
+            table { border-collapse: collapse; width: 100%; }
+            .ks-doc-table td, .ks-doc-table th { border: 1px solid #000; padding: 5px 7px; vertical-align: top; font-size: 10pt; }
+            .ks-no-border td { border: none !important; padding: 3px 4px; vertical-align: top; }
+          </style>
+        </head>
+        <body>${gabunganWord}</body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", docHTML], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KS_${noFailBersih}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // SIMPAN & MUAT ARKIB KERTAS SIASATAN (LOCALSTORAGE)
+    // =========================================================================
+    function kumpulSemuaInputKS() {
+      const medanIds = [
+        "ksNoFail", "ksPejabat", "ksNegeri", "ksDaerah", "ksNamaIO", "ksJawatanIO", "ksKpIO", "ksAlamatRumahIO",
+        "ksAlamatPejabat", "ksRujTPR", "ksMahkamahMajistret", "ksMahkamahSesyen", "ksTarikhSebutan", "ksTarikhBicara",
+        "ksNamaPengadu", "ksKpPengadu", "ksJantinaPengadu", "ksUmurPengadu", "ksWargaPengadu", "ksJawatanPengadu",
+        "ksEmelPengadu", "ksAlamatRumahPengadu", "ksTelRumahPengadu", "ksTelPejabatPengadu", "ksAlamatKerjaPengadu",
+        "ksTarikhAduan", "ksMasaAduan", "ksTarikhSiasatan", "ksMasaSiasatan", "ksNamaOKS", "ksNoDaftarOKS",
+        "ksAlamatOKS", "ksTempatKerjaOKS", "ksTelOKS", "ksRekodLepas", "ksNamaPekerjaSubjek", "ksKpPekerjaSubjek",
+        "ksJawatanPekerjaSubjek", "ksTarikhMulaPekerja", "ksTempohUpahKesalahan", "ksTarikhKesalahan", "ksNamaTPR",
+        "ksTarikhIzinTPR", "ksJenisIzin", "ksSeksyenPertuduhan", "ksSeksyenHukuman", "ksBilPertuduhan", "ksDendaTeks",
+        "ksPerihalKesalahan", "ksFaktaRingkas", "ksFaktaKesFolioX", "ksMinitOC", "ksMinitTPR", "ksTeksPertuduhan", "ksAduanKata"
+      ];
+      const borang = {};
+      medanIds.forEach((id) => {
+        borang[id] = document.getElementById(id)?.value || "";
+      });
+      return {
+        noKS: borang.ksNoFail,
+        namaOKS: borang.ksNamaOKS,
+        seksyen: borang.ksSeksyenPertuduhan,
+        tarikhSimpan: new Date().toLocaleString("ms-MY"),
+        borang,
+        senaraiRP: JSON.parse(JSON.stringify(senaraiRP)),
+        senaraiDiari: JSON.parse(JSON.stringify(senaraiDiari)),
+        senaraiFolioD: JSON.parse(JSON.stringify(senaraiFolioD)),
+        senaraiFolioE: JSON.parse(JSON.stringify(senaraiFolioE)),
+        senaraiFolioY: JSON.parse(JSON.stringify(senaraiFolioY)),
+        senaraiBongkar: JSON.parse(JSON.stringify(senaraiBongkar))
+      };
+    }
+
+    function simpanRekodKSKeArkib() {
+      const data = kumpulSemuaInputKS();
+      const idxSedia = arkibKS.findIndex((x) => x.noKS === data.noKS);
+      if (idxSedia >= 0) arkibKS[idxSedia] = data;
+      else arkibKS.unshift(data);
+      localStorage.setItem("eKS_arkib", JSON.stringify(arkibKS));
+      renderSemuaJadual();
+      alert(`Kertas Siasatan ${data.noKS} berjaya disimpan!`);
+    }
+
+    function muatRekodDariArkib(idx) {
+      const rekod = arkibKS[idx];
+      if (!rekod) return;
+      Object.entries(rekod.borang || {}).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+      senaraiRP = JSON.parse(JSON.stringify(rekod.senaraiRP || []));
+      senaraiDiari = JSON.parse(JSON.stringify(rekod.senaraiDiari || []));
+      senaraiFolioD = JSON.parse(JSON.stringify(rekod.senaraiFolioD || []));
+      senaraiFolioE = JSON.parse(JSON.stringify(rekod.senaraiFolioE || []));
+      senaraiFolioY = JSON.parse(JSON.stringify(rekod.senaraiFolioY || []));
+      senaraiBongkar = JSON.parse(JSON.stringify(rekod.senaraiBongkar || []));
+      kemaskiniHeaderAtas();
+      renderSemuaJadual();
+      bukaTab("tab-induk");
+    }
+
+    function renderJadualArkib() {
+      const tbody = document.getElementById("tbodyArkibKS");
+      if (arkibKS.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">Tiada Kertas Siasatan disimpan setakat ini. Klik "💾 Simpan Kertas Siasatan" di sebelah kiri.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = arkibKS
+        .map(
+          (k, i) => `
+          <tr>
+            <td style="font-weight:700; color:#1d4ed8;">${esc(k.noKS)}</td>
+            <td style="font-weight:600;">${esc(k.namaOKS)}</td>
+            <td>${esc(k.seksyen)}</td>
+            <td style="font-size:12px; color:#64748b;">${esc(k.tarikhSimpan)}</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="muatRekodDariArkib(${i})">📂 Buka</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="if(confirm('Padam KS ini?')){ arkibKS.splice(${i},1); localStorage.setItem('eKS_arkib', JSON.stringify(arkibKS)); renderSemuaJadual(); }">🗑️</button>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function eksportSemuaKSJson() {
+      const blob = new Blob([JSON.stringify(arkibKS, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Backup_Sistem_KS_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inisialisasi awal dengan contoh penuh KS.docx supaya boleh terus diuji
+    document.addEventListener("DOMContentLoaded", () => {
+      muatContohAlphaGuard();
+    });
+  </script>
+</body>
+</html>
