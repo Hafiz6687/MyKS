@@ -291,6 +291,35 @@
       gap: 16px 24px;
     }
 
+    /* Grid 3 Lajur (Attachment 1 - Butir-butir Pengadu Bahagian Atas) */
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 20px;
+    }
+
+    /* Grid 4 Lajur (Attachment 2 - 2 Lajur Alamat Rumah & 2 Lajur Alamat Tempat Bekerja) */
+    .form-grid-4-split {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 16px;
+    }
+
+    .alamat-block-2col {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 16px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .alamat-block-2col .span-2 {
+      grid-column: span 2;
+    }
+
     .form-group {
       display: flex;
       flex-direction: column;
@@ -302,10 +331,9 @@
     }
 
     .sub-divider {
-      grid-column: 1 / -1;
       border: 0;
       border-top: 1px dashed #cbd5e1;
-      margin: 6px 0;
+      margin: 18px 0;
     }
 
     label {
@@ -333,7 +361,7 @@
     }
 
     input:read-only {
-      background-color: #f8fafc;
+      background-color: #f1f5f9;
       color: #64748b;
     }
 
@@ -427,6 +455,18 @@
       margin-top: 8px;
     }
 
+    @media (max-width: 1150px) {
+      .form-grid-4-split {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 850px) {
       body {
         flex-direction: column;
@@ -437,8 +477,14 @@
         height: auto;
         position: static;
       }
-      .form-grid {
+      .form-grid,
+      .form-grid-4-split,
+      .alamat-block-2col {
         grid-template-columns: 1fr;
+      }
+      .alamat-block-2col,
+      .alamat-block-2col .span-2 {
+        grid-column: span 1;
       }
     }
   </style>
@@ -586,13 +632,14 @@ Portal rasmi : jtksm.mohr.gov.my
         </div>
       </section>
 
-      <!-- BAHAGIAN 2: BUTIR-BUTIR PENGADU (BARU - DI BAWAH PERUNTUKAN UNDANG-UNDANG) -->
+      <!-- BAHAGIAN 2: BUTIR-BUTIR PENGADU (ATTACHMENT 1: 3 LAJUR | ATTACHMENT 2: 4 LAJUR [2 RUMAH + 2 TEMPAT BEKERJA]) -->
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">Butir-butir Pengadu</h2>
         </div>
 
-        <div class="form-grid">
+        <!-- ATTACHMENT 1: 3 LAJUR -->
+        <div class="form-grid-3">
           <div class="form-group">
             <label>Jenis Pendaftaran <span class="req">*</span></label>
             <select id="jenisDaftarPengaduKS" onchange="kawalJenisDaftarPengaduKS()">
@@ -632,119 +679,124 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <div class="form-group">
             <label>Umur <span class="req">*</span></label>
-            <input type="text" id="umurPengaduKS" placeholder="Automatik dikira dari No. MyKad (cth: 44 Tahun)" readonly />
+            <input type="text" id="umurPengaduKS" placeholder="Automatik dikira (cth: 44 Tahun)" readonly />
           </div>
+        </div>
 
-          <hr class="sub-divider" />
+        <hr class="sub-divider" />
 
-          <!-- Alamat Rumah & No. Tel Rumah -->
-          <div class="form-group full-width">
-            <label>Alamat Rumah <span class="req">*</span></label>
-            <div class="address-stack">
-              <input type="text" id="alamatRumahPengadu1" placeholder="Baris 1 (Contoh: No. 4, Jalan Indah 4/4, Taman Kluang Indah)" />
-              <input type="text" id="alamatRumahPengadu2" placeholder="Baris 2" />
-              <input type="text" id="alamatRumahPengadu3" placeholder="Baris 3" />
+        <!-- ATTACHMENT 2: 4 LAJUR (2 LAJUR ALAMAT RUMAH, 2 LAJUR ALAMAT TEMPAT BEKERJA) -->
+        <div class="form-grid-4-split">
+          <!-- 2 LAJUR KIRI: ALAMAT RUMAH -->
+          <div class="alamat-block-2col">
+            <div class="form-group span-2">
+              <label>Alamat Rumah <span class="req">*</span></label>
+              <div class="address-stack">
+                <input type="text" id="alamatRumahPengadu1" placeholder="Baris 1 (Contoh: No. 4, Jalan Indah 4/4, Taman Kluang Indah)" />
+                <input type="text" id="alamatRumahPengadu2" placeholder="Baris 2" />
+                <input type="text" id="alamatRumahPengadu3" placeholder="Baris 3" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Poskod (Rumah) <span class="req">*</span></label>
+              <input
+                type="text"
+                id="poskodRumahPengadu"
+                placeholder="Contoh: 86000"
+                maxlength="5"
+                oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriRumahPengadu', 'bandarRumahPengadu');"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Negeri (Rumah) <span class="req">*</span></label>
+              <select id="negeriRumahPengadu">
+                <option value="">-Sila Pilih-</option>
+                <option>Johor</option>
+                <option>Kedah</option>
+                <option>Kelantan</option>
+                <option>Melaka</option>
+                <option>Negeri Sembilan</option>
+                <option>Pahang</option>
+                <option>Perak</option>
+                <option>Perlis</option>
+                <option>Pulau Pinang</option>
+                <option>Sabah</option>
+                <option>Sarawak</option>
+                <option>Selangor</option>
+                <option>Terengganu</option>
+                <option>W.P. Kuala Lumpur</option>
+                <option>W.P. Labuan</option>
+                <option>W.P. Putrajaya</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Bandar (Rumah) <span class="req">*</span></label>
+              <input type="text" id="bandarRumahPengadu" placeholder="Auto-isi / taip bandar" />
+            </div>
+
+            <div class="form-group">
+              <label>No. Tel (Rumah / H/p) <span class="req">*</span></label>
+              <input type="text" id="telRumahPengadu" placeholder="Contoh: 019-7303020" />
             </div>
           </div>
 
-          <div class="form-group">
-            <label>Poskod (Rumah) <span class="req">*</span></label>
-            <input
-              type="text"
-              id="poskodRumahPengadu"
-              placeholder="Contoh: 86000"
-              maxlength="5"
-              oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriRumahPengadu', 'bandarRumahPengadu');"
-            />
-          </div>
-
-          <div class="form-group">
-            <label>Negeri (Rumah) <span class="req">*</span></label>
-            <select id="negeriRumahPengadu">
-              <option value="">-Sila Pilih-</option>
-              <option>Johor</option>
-              <option>Kedah</option>
-              <option>Kelantan</option>
-              <option>Melaka</option>
-              <option>Negeri Sembilan</option>
-              <option>Pahang</option>
-              <option>Perak</option>
-              <option>Perlis</option>
-              <option>Pulau Pinang</option>
-              <option>Sabah</option>
-              <option>Sarawak</option>
-              <option>Selangor</option>
-              <option>Terengganu</option>
-              <option>W.P. Kuala Lumpur</option>
-              <option>W.P. Labuan</option>
-              <option>W.P. Putrajaya</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Bandar (Rumah) <span class="req">*</span></label>
-            <input type="text" id="bandarRumahPengadu" placeholder="Auto-isi dari poskod atau taip bandar" />
-          </div>
-
-          <div class="form-group">
-            <label>No. Tel (Rumah / H/p) <span class="req">*</span></label>
-            <input type="text" id="telRumahPengadu" placeholder="Contoh: 019-7303020" />
-          </div>
-
-          <hr class="sub-divider" />
-
-          <!-- Alamat Tempat Bekerja & No. Tel Tempat Bekerja -->
-          <div class="form-group full-width">
-            <label>Alamat Tempat Bekerja <span class="req">*</span></label>
-            <div class="address-stack">
-              <input type="text" id="alamatKerjaPengadu1" placeholder="Baris 1 (Contoh: Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan)" />
-              <input type="text" id="alamatKerjaPengadu2" placeholder="Baris 2" />
-              <input type="text" id="alamatKerjaPengadu3" placeholder="Baris 3" />
+          <!-- 2 LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
+          <div class="alamat-block-2col">
+            <div class="form-group span-2">
+              <label>Alamat Tempat Bekerja <span class="req">*</span></label>
+              <div class="address-stack">
+                <input type="text" id="alamatKerjaPengadu1" placeholder="Baris 1 (Contoh: Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan)" />
+                <input type="text" id="alamatKerjaPengadu2" placeholder="Baris 2" />
+                <input type="text" id="alamatKerjaPengadu3" placeholder="Baris 3" />
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label>Poskod (Tempat Bekerja) <span class="req">*</span></label>
-            <input
-              type="text"
-              id="poskodKerjaPengadu"
-              placeholder="Contoh: 86000"
-              maxlength="5"
-              oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengadu', 'bandarKerjaPengadu');"
-            />
-          </div>
+            <div class="form-group">
+              <label>Poskod (Tempat Bekerja) <span class="req">*</span></label>
+              <input
+                type="text"
+                id="poskodKerjaPengadu"
+                placeholder="Contoh: 86000"
+                maxlength="5"
+                oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengadu', 'bandarKerjaPengadu');"
+              />
+            </div>
 
-          <div class="form-group">
-            <label>Negeri (Tempat Bekerja) <span class="req">*</span></label>
-            <select id="negeriKerjaPengadu">
-              <option value="">-Sila Pilih-</option>
-              <option>Johor</option>
-              <option>Kedah</option>
-              <option>Kelantan</option>
-              <option>Melaka</option>
-              <option>Negeri Sembilan</option>
-              <option>Pahang</option>
-              <option>Perak</option>
-              <option>Perlis</option>
-              <option>Pulau Pinang</option>
-              <option>Sabah</option>
-              <option>Sarawak</option>
-              <option>Selangor</option>
-              <option>Terengganu</option>
-              <option>W.P. Kuala Lumpur</option>
-              <option>W.P. Labuan</option>
-              <option>W.P. Putrajaya</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label>Negeri (Tempat Bekerja) <span class="req">*</span></label>
+              <select id="negeriKerjaPengadu">
+                <option value="">-Sila Pilih-</option>
+                <option>Johor</option>
+                <option>Kedah</option>
+                <option>Kelantan</option>
+                <option>Melaka</option>
+                <option>Negeri Sembilan</option>
+                <option>Pahang</option>
+                <option>Perak</option>
+                <option>Perlis</option>
+                <option>Pulau Pinang</option>
+                <option>Sabah</option>
+                <option>Sarawak</option>
+                <option>Selangor</option>
+                <option>Terengganu</option>
+                <option>W.P. Kuala Lumpur</option>
+                <option>W.P. Labuan</option>
+                <option>W.P. Putrajaya</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label>Bandar (Tempat Bekerja) <span class="req">*</span></label>
-            <input type="text" id="bandarKerjaPengadu" placeholder="Auto-isi dari poskod atau taip bandar" />
-          </div>
+            <div class="form-group">
+              <label>Bandar (Tempat Bekerja) <span class="req">*</span></label>
+              <input type="text" id="bandarKerjaPengadu" placeholder="Auto-isi / taip bandar" />
+            </div>
 
-          <div class="form-group">
-            <label>No. Tel (Tempat Bekerja) <span class="req">*</span></label>
-            <input type="text" id="telKerjaPengadu" placeholder="Contoh: 07-7721646" />
+            <div class="form-group">
+              <label>No. Tel (Tempat Bekerja) <span class="req">*</span></label>
+              <input type="text" id="telKerjaPengadu" placeholder="Contoh: 07-7721646" />
+            </div>
           </div>
         </div>
       </section>
@@ -1147,7 +1199,7 @@ Portal rasmi : jtksm.mohr.gov.my
         inpWarga.value = "Malaysia";
         inpWarga.readOnly = true;
         inpUmur.readOnly = true;
-        inpUmur.placeholder = "Automatik dikira dari No. MyKad (cth: 44 Tahun)";
+        inpUmur.placeholder = "Automatik dikira (cth: 44 Tahun)";
       } else {
         inpId.placeholder = "Contoh: A12345678";
         inpId.maxLength = 20;
