@@ -301,6 +301,13 @@
       grid-column: 1 / -1;
     }
 
+    .sub-divider {
+      grid-column: 1 / -1;
+      border: 0;
+      border-top: 1px dashed #cbd5e1;
+      margin: 6px 0;
+    }
+
     label {
       font-size: 13px;
       font-weight: 600;
@@ -438,7 +445,7 @@
 </head>
 <body spellcheck="false">
 
-  <!-- ================= SIDEBAR (GAYA NAMA PEGAWAI & MENU UTAMA MYADUAN) ================= -->
+  <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" aria-label="Menu Sisi">
     <div style="margin-bottom: 14px;">
       <div
@@ -524,7 +531,7 @@ Portal rasmi : jtksm.mohr.gov.my
 
     <div id="view-pendaftaran-ks" class="cards-stack">
 
-      <!-- BAHAGIAN AKTA (PERUNTUKAN UNDANG-UNDANG UTAMA JTKSM) -->
+      <!-- BAHAGIAN 1: PERUNTUKAN UNDANG-UNDANG (AKTA UTAMA JTKSM) -->
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">Peruntukan Undang-Undang (Akta Utama JTKSM)</h2>
@@ -576,6 +583,169 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <!-- Paparan lencana akta yang dipilih -->
           <div class="selected-tags" id="selectedAktaTags"></div>
+        </div>
+      </section>
+
+      <!-- BAHAGIAN 2: BUTIR-BUTIR PENGADU (BARU - DI BAWAH PERUNTUKAN UNDANG-UNDANG) -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Butir-butir Pengadu</h2>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Jenis Pendaftaran <span class="req">*</span></label>
+            <select id="jenisDaftarPengaduKS" onchange="kawalJenisDaftarPengaduKS()">
+              <option value="MyKad" selected>MyKad</option>
+              <option value="Pasport">Pasport</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label id="lblNoIdPengaduKS">No. Kad Pengenalan / Pasport <span class="req">*</span></label>
+            <input
+              type="text"
+              id="noIdPengaduKS"
+              placeholder="Contoh: 820608-01-6011"
+              maxlength="14"
+              oninput="formatDanKiraUmurPengaduKS(this)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Nama <span class="req">*</span></label>
+            <input type="text" id="namaPengaduKS" placeholder="Contoh: Mohd Faizal bin Mohammad" />
+          </div>
+
+          <div class="form-group">
+            <label>Kewarganegaraan <span class="req">*</span></label>
+            <input type="text" id="warganegaraPengaduKS" value="Malaysia" readonly />
+          </div>
+
+          <div class="form-group">
+            <label>Jantina <span class="req">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="jantinaPengaduKS" value="Lelaki" /> Lelaki</label>
+              <label><input type="radio" name="jantinaPengaduKS" value="Perempuan" /> Perempuan</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Umur <span class="req">*</span></label>
+            <input type="text" id="umurPengaduKS" placeholder="Automatik dikira dari No. MyKad (cth: 44 Tahun)" readonly />
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- Alamat Rumah & No. Tel Rumah -->
+          <div class="form-group full-width">
+            <label>Alamat Rumah <span class="req">*</span></label>
+            <div class="address-stack">
+              <input type="text" id="alamatRumahPengadu1" placeholder="Baris 1 (Contoh: No. 4, Jalan Indah 4/4, Taman Kluang Indah)" />
+              <input type="text" id="alamatRumahPengadu2" placeholder="Baris 2" />
+              <input type="text" id="alamatRumahPengadu3" placeholder="Baris 3" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Poskod (Rumah) <span class="req">*</span></label>
+            <input
+              type="text"
+              id="poskodRumahPengadu"
+              placeholder="Contoh: 86000"
+              maxlength="5"
+              oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriRumahPengadu', 'bandarRumahPengadu');"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Negeri (Rumah) <span class="req">*</span></label>
+            <select id="negeriRumahPengadu">
+              <option value="">-Sila Pilih-</option>
+              <option>Johor</option>
+              <option>Kedah</option>
+              <option>Kelantan</option>
+              <option>Melaka</option>
+              <option>Negeri Sembilan</option>
+              <option>Pahang</option>
+              <option>Perak</option>
+              <option>Perlis</option>
+              <option>Pulau Pinang</option>
+              <option>Sabah</option>
+              <option>Sarawak</option>
+              <option>Selangor</option>
+              <option>Terengganu</option>
+              <option>W.P. Kuala Lumpur</option>
+              <option>W.P. Labuan</option>
+              <option>W.P. Putrajaya</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Bandar (Rumah) <span class="req">*</span></label>
+            <input type="text" id="bandarRumahPengadu" placeholder="Auto-isi dari poskod atau taip bandar" />
+          </div>
+
+          <div class="form-group">
+            <label>No. Tel (Rumah / H/p) <span class="req">*</span></label>
+            <input type="text" id="telRumahPengadu" placeholder="Contoh: 019-7303020" />
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- Alamat Tempat Bekerja & No. Tel Tempat Bekerja -->
+          <div class="form-group full-width">
+            <label>Alamat Tempat Bekerja <span class="req">*</span></label>
+            <div class="address-stack">
+              <input type="text" id="alamatKerjaPengadu1" placeholder="Baris 1 (Contoh: Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan)" />
+              <input type="text" id="alamatKerjaPengadu2" placeholder="Baris 2" />
+              <input type="text" id="alamatKerjaPengadu3" placeholder="Baris 3" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Poskod (Tempat Bekerja) <span class="req">*</span></label>
+            <input
+              type="text"
+              id="poskodKerjaPengadu"
+              placeholder="Contoh: 86000"
+              maxlength="5"
+              oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengadu', 'bandarKerjaPengadu');"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Negeri (Tempat Bekerja) <span class="req">*</span></label>
+            <select id="negeriKerjaPengadu">
+              <option value="">-Sila Pilih-</option>
+              <option>Johor</option>
+              <option>Kedah</option>
+              <option>Kelantan</option>
+              <option>Melaka</option>
+              <option>Negeri Sembilan</option>
+              <option>Pahang</option>
+              <option>Perak</option>
+              <option>Perlis</option>
+              <option>Pulau Pinang</option>
+              <option>Sabah</option>
+              <option>Sarawak</option>
+              <option>Selangor</option>
+              <option>Terengganu</option>
+              <option>W.P. Kuala Lumpur</option>
+              <option>W.P. Labuan</option>
+              <option>W.P. Putrajaya</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Bandar (Tempat Bekerja) <span class="req">*</span></label>
+            <input type="text" id="bandarKerjaPengadu" placeholder="Auto-isi dari poskod atau taip bandar" />
+          </div>
+
+          <div class="form-group">
+            <label>No. Tel (Tempat Bekerja) <span class="req">*</span></label>
+            <input type="text" id="telKerjaPengadu" placeholder="Contoh: 07-7721646" />
+          </div>
         </div>
       </section>
 
@@ -961,7 +1131,112 @@ Portal rasmi : jtksm.mohr.gov.my
       oksDisplay.textContent = trimmed ? trimmed.toUpperCase() : "-";
     }
 
-    // 4. Kawalan Dropdown Multi-Select Checkbox Akta JTKSM
+    // 4. Kawalan Butir-butir Pengadu (MyKad / Pasport, Umur, Jantina & Poskod)
+    function kawalJenisDaftarPengaduKS() {
+      const jenis = document.getElementById("jenisDaftarPengaduKS").value;
+      const inpId = document.getElementById("noIdPengaduKS");
+      const inpWarga = document.getElementById("warganegaraPengaduKS");
+      const inpUmur = document.getElementById("umurPengaduKS");
+
+      inpId.value = "";
+      inpUmur.value = "";
+
+      if (jenis === "MyKad") {
+        inpId.placeholder = "Contoh: 820608-01-6011";
+        inpId.maxLength = 14;
+        inpWarga.value = "Malaysia";
+        inpWarga.readOnly = true;
+        inpUmur.readOnly = true;
+        inpUmur.placeholder = "Automatik dikira dari No. MyKad (cth: 44 Tahun)";
+      } else {
+        inpId.placeholder = "Contoh: A12345678";
+        inpId.maxLength = 20;
+        inpWarga.value = "";
+        inpWarga.readOnly = false;
+        inpWarga.placeholder = "Masukkan kewarganegaraan";
+        inpUmur.readOnly = false;
+        inpUmur.placeholder = "Masukkan umur (cth: 44 Tahun)";
+      }
+    }
+
+    function formatDanKiraUmurPengaduKS(el) {
+      const jenis = document.getElementById("jenisDaftarPengaduKS").value;
+      if (jenis !== "MyKad") {
+        el.value = el.value.toUpperCase();
+        return;
+      }
+
+      let digits = el.value.replace(/\D/g, "").slice(0, 12);
+      if (digits.length > 8) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+      } else if (digits.length > 6) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
+      } else {
+        el.value = digits;
+      }
+
+      if (digits.length >= 6) {
+        const yy = parseInt(digits.slice(0, 2), 10);
+        const currentYear = new Date().getFullYear();
+        const currentYY = currentYear % 100;
+        const birthYear = yy <= currentYY ? 2000 + yy : 1900 + yy;
+        document.getElementById("umurPengaduKS").value = `${currentYear - birthYear} Tahun`;
+      } else {
+        document.getElementById("umurPengaduKS").value = "";
+      }
+
+      if (digits.length === 12) {
+        const lastDigit = parseInt(digits.charAt(11), 10);
+        const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+        const radio = document.querySelector(`input[name="jantinaPengaduKS"][value="${jantinaAuto}"]`);
+        if (radio) radio.checked = true;
+      }
+    }
+
+    function autoPoskodKS(poskod, idNegeri, idBandar) {
+      if (poskod.length !== 5) return;
+      const elNegeri = document.getElementById(idNegeri);
+      const elBandar = document.getElementById(idBandar);
+      const p3 = poskod.slice(0, 3);
+      const p2 = poskod.slice(0, 2);
+
+      if (p3 === "868" || p3 === "869") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Mersing";
+      } else if (p2 === "86") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Kluang";
+      } else if (p2 === "80" || p2 === "81") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Johor Bahru";
+      } else if (p2 === "82") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Pontian";
+      } else if (p2 === "83") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Batu Pahat";
+      } else if (p2 === "84") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Muar";
+      } else if (p2 === "85") {
+        elNegeri.value = "Johor";
+        elBandar.value = "Segamat";
+      } else if (["50","51","52","53","54","55","56","57","58","59","60"].includes(p2)) {
+        elNegeri.value = "W.P. Kuala Lumpur";
+        elBandar.value = "Kuala Lumpur";
+      } else if (p2 === "62") {
+        elNegeri.value = "W.P. Putrajaya";
+        elBandar.value = "Putrajaya";
+      } else if (p2 === "40") {
+        elNegeri.value = "Selangor";
+        elBandar.value = "Shah Alam";
+      } else if (p2 === "46" || p2 === "47") {
+        elNegeri.value = "Selangor";
+        elBandar.value = "Petaling Jaya";
+      }
+    }
+
+    // 5. Kawalan Dropdown Multi-Select Checkbox Akta JTKSM
     const aktaTrigger = document.getElementById("aktaTrigger");
     const aktaDropdown = document.getElementById("aktaDropdown");
     const aktaMultiselect = document.getElementById("aktaMultiselect");
@@ -970,14 +1245,12 @@ Portal rasmi : jtksm.mohr.gov.my
       aktaDropdown.classList.toggle("open");
     });
 
-    // Tutup dropdown apabila klik di luar kawasan dropdown
     document.addEventListener("click", (e) => {
       if (!aktaMultiselect.contains(e.target)) {
         aktaDropdown.classList.remove("open");
       }
     });
 
-    // Kemas kini paparan lencana (badges) & placeholder apabila checkbox ditanda
     function updateSelectedAkta() {
       const checkboxes = aktaDropdown.querySelectorAll('input[type="checkbox"]:checked');
       const tagsContainer = document.getElementById("selectedAktaTags");
