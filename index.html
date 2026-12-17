@@ -22,7 +22,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
@@ -32,33 +32,68 @@
       color: var(--text-main);
     }
 
-    /* ================= SIDEBAR (STICKY & SENTIASA KEKAL DI SKRIN) ================= */
+    /* ================= SIDEBAR (DIADAPTASI DARI MYADUAN) ================= */
     .sidebar {
-      width: 280px;
+      width: 300px;
+      min-width: 300px;
       height: 100vh;
       position: sticky;
       top: 0;
-      background-color: var(--sidebar-bg);
+      overflow-y: auto;
+      background-color: #1e293b;
       color: #f8fafc;
+      padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 16px;
+      gap: 10px;
       flex-shrink: 0;
-      overflow-y: auto;
     }
 
-    .sidebar-section-label {
-      font-size: 11px;
+    .sidebar-title {
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+      background-color: #334155;
+      color: #f8fafc;
+      padding: 8px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
     }
 
-    /* Gaya untuk teks inline-edit (contenteditable) */
-    [contenteditable="true"] {
+    .menu-btn {
+      width: 100%;
+      background-color: transparent;
+      color: #e2e8f0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .menu-btn:hover {
+      background-color: #334155;
+    }
+
+    .menu-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .menu-label {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .header-editable[contenteditable="true"] {
       outline: none;
       border-bottom: 1px dashed transparent;
       transition: all 0.2s ease;
@@ -67,99 +102,15 @@
       margin: -1px -4px;
     }
 
-    [contenteditable="true"]:hover {
-      border-bottom-color: #94a3b8;
-      background-color: rgba(255, 255, 255, 0.08);
-      cursor: text;
-    }
-
-    [contenteditable="true"]:focus {
-      border-bottom-color: var(--primary-blue);
-      background-color: rgba(37, 99, 235, 0.15);
-    }
-
     .header-editable[contenteditable="true"]:hover {
       background-color: #e2e8f0;
       border-bottom-color: var(--primary-blue);
+      cursor: text;
     }
 
     .header-editable[contenteditable="true"]:focus {
       background-color: #dbeafe;
       border-bottom-color: var(--primary-blue-dark);
-    }
-
-    .officer-box {
-      padding-bottom: 14px;
-      border-bottom: 1px solid #334155;
-      margin-bottom: 16px;
-    }
-
-    .officer-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1.4;
-    }
-
-    .menu-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .menu-item a {
-      display: block;
-      padding: 10px 14px;
-      border-radius: 8px;
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-
-    .menu-item a:hover {
-      background-color: var(--sidebar-hover);
-    }
-
-    .menu-item.active a {
-      background-color: var(--primary-blue);
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
-    }
-
-    .office-info {
-      border-top: 1px solid #334155;
-      padding-top: 12px;
-      font-size: 11px;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-
-    .office-info strong {
-      color: #ffffff;
-      display: block;
-      font-size: 11.5px;
-    }
-
-    .office-contact {
-      margin-top: 8px;
-    }
-
-    .office-slogan {
-      margin-top: 8px;
-      color: var(--accent-gold);
-      font-style: italic;
-      font-weight: 600;
-      font-size: 11.5px;
-    }
-
-    .edit-hint {
-      font-size: 10px;
-      color: #94a3b8;
-      margin-top: 6px;
-      display: block;
     }
 
     /* ================= MAIN CONTENT (PENUH SATU SKRIN) ================= */
@@ -475,6 +426,7 @@
       }
       .sidebar {
         width: 100%;
+        min-width: 100%;
         height: auto;
         position: static;
       }
@@ -484,50 +436,73 @@
     }
   </style>
 </head>
-<body>
+<body spellcheck="false">
 
-  <!-- ================= SIDEBAR ================= -->
-  <aside class="sidebar">
-    <div>
-      <!-- Maklumat Pegawai (Inline Edit) -->
-      <div class="officer-box">
-        <div class="sidebar-section-label">NAMA PEGAWAI</div>
-        <div class="officer-name" contenteditable="true" title="Klik untuk sunting nama pegawai">
-          MOHAMAD HAFIZ BIN ABU BAKAR
-        </div>
-      </div>
-
-      <!-- Menu Utama -->
-      <div class="sidebar-section-label">MENU UTAMA</div>
-      <ul class="menu-list">
-        <li class="menu-item active">
-          <a href="#pendaftaran-ks">PENDAFTARAN KERTAS SIASATAN</a>
-        </li>
-        <li class="menu-item">
-          <a href="#senarai-ks">SENARAI KERTAS SIASATAN</a>
-        </li>
-      </ul>
+  <!-- ================= SIDEBAR (GAYA NAMA PEGAWAI & MENU UTAMA MYADUAN) ================= -->
+  <aside class="sidebar" aria-label="Menu Sisi">
+    <div style="margin-bottom: 14px;">
+      <div
+        class="sidebar-title"
+        style="margin-bottom: 8px;"
+      >Nama Pegawai</div>
+      <div
+        id="namaPegawaiSidebar"
+        contenteditable="true"
+        spellcheck="false"
+        style="font-size: 13px; font-weight: 700; color: #ffffff; outline: none; line-height: 1.35; padding: 6px 10px; border-radius: 6px; transition: background-color 0.2s, box-shadow 0.2s; word-wrap: break-word; overflow-wrap: break-word; cursor: text;"
+        onfocus="this.style.backgroundColor='#334155'; this.style.boxShadow='inset 0 0 0 1px #3b82f6';"
+        onblur="this.style.backgroundColor='transparent'; this.style.boxShadow='none'; this.textContent = this.textContent.trim().toUpperCase() || 'MOHAMAD HAFIZ BIN ABU BAKAR'; simpanNamaPegawaiSidebar(this);"
+        oninput="simpanNamaPegawaiSidebar(this);"
+        title="Klik untuk edit nama pegawai"
+      >MOHAMAD HAFIZ BIN ABU BAKAR</div>
     </div>
 
-    <!-- Maklumat Pejabat (Sentiasa dipapar tanpa perlu scroll) -->
-    <div class="office-info">
-      <strong contenteditable="true">PEJABAT TENAGA KERJA KLUANG</strong>
-      <div contenteditable="true">(KLUANG LABOUR OFFICE)</div>
-      <div contenteditable="true">(KEMENTERIAN SUMBER MANUSIA)</div>
-      <div contenteditable="true">(MINISTRY OF HUMAN RESOURCES)</div>
-      <div contenteditable="true">JALAN PEJABAT KERAJAAN</div>
-      <div contenteditable="true">86000 KLUANG</div>
-      <div contenteditable="true">JOHOR DARUL TAKZIM</div>
-      
-      <div class="office-contact">
-        <div>Telefon : <span contenteditable="true">07-772 1646/2646</span></div>
-        <div>Telekerja : <span contenteditable="true">07-7737111</span></div>
-        <div>E-mel : <span contenteditable="true">jtkdkluang@mohr.gov.my</span></div>
-        <div>Portal rasmi : <span contenteditable="true">jtksm.mohr.gov.my</span></div>
-      </div>
-      
-      <div class="office-slogan" contenteditable="true">“Pekerja MADANI Kesuma Bangsa”</div>
-      <span class="edit-hint">*Klik pada mana-mana teks di atas untuk sunting terus.</span>
+    <div
+      class="sidebar-title"
+      style="margin-bottom: 4px;"
+    >Menu Utama</div>
+
+    <button
+      type="button"
+      class="menu-btn active"
+      onclick="tukarPaparanMenu(this, 'pendaftaran-ks')"
+    >
+      <span class="menu-label">PENDAFTARAN KERTAS SIASATAN</span>
+    </button>
+
+    <button
+      type="button"
+      class="menu-btn"
+      onclick="tukarPaparanMenu(this, 'senarai-ks')"
+    >
+      <span class="menu-label">SENARAI KERTAS SIASATAN</span>
+    </button>
+
+    <!-- Maklumat Pejabat (Sentiasa dipapar di bahagian bawah sidebar & inline-edit) -->
+    <div class="stats" style="margin-top: auto; text-align: left; font-size: 11.5px; padding-top: 14px; color: #cbd5e1; border-top: 1px solid rgba(255, 255, 255, 0.12);">
+      <div
+        id="infoPejabatSidebar"
+        contenteditable="true"
+        spellcheck="false"
+        style="outline: none; line-height: 1.45; padding: 8px; border-radius: 8px; transition: background-color 0.2s, box-shadow 0.2s; word-wrap: break-word; overflow-wrap: break-word; cursor: text;"
+        onfocus="this.style.backgroundColor='#334155'; this.style.color='#ffffff'; this.style.boxShadow='inset 0 0 0 1px #3b82f6';"
+        onblur="this.style.backgroundColor='transparent'; this.style.color='#cbd5e1'; this.style.boxShadow='none'; simpanInfoPejabatSidebar(this);"
+        oninput="simpanInfoPejabatSidebar(this);"
+        title="Klik untuk edit maklumat pejabat"
+      ><strong style="color: #ffffff;">PEJABAT TENAGA KERJA KLUANG</strong><br>
+(KLUANG LABOUR OFFICE)<br>
+(KEMENTERIAN SUMBER MANUSIA)<br>
+(MINISTRY OF HUMAN RESOURCES)<br>
+JALAN PEJABAT KERAJAAN<br>
+86000 KLUANG<br>
+JOHOR DARUL TAKZIM
+<br><br>
+Telefon : 07-772 1646/2646<br>
+Telekerja : 07-7737111<br>
+E-mel : jtkdkluang@mohr.gov.my<br>
+Portal rasmi : jtksm.mohr.gov.my
+<br><br>
+<strong style="color: #93c5fd;">“Pekerja MADANI Kesuma Bangsa”</strong></div>
     </div>
   </aside>
 
@@ -547,7 +522,7 @@
       </div>
     </header>
 
-    <div class="cards-stack">
+    <div id="view-pendaftaran-ks" class="cards-stack">
 
       <!-- BAHAGIAN AKTA (PERUNTUKAN UNDANG-UNDANG UTAMA JTKSM) -->
       <section class="card">
@@ -754,8 +729,8 @@
         <div class="card-header">
           <h2 class="card-title">Maklumat Majikan / OKS</h2>
           <div class="header-links">
-            <a href="#">🔍 Carian Majikan LMD</a>
-            <a href="#">🔍 Carian MyData SSM</a>
+            <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
+            <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
           </div>
         </div>
 
@@ -904,51 +879,124 @@
       </section>
 
     </div>
+
+    <!-- PAPARAN SENARAI KERTAS SIASATAN -->
+    <div id="view-senarai-ks" style="display: none;">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Senarai Kertas Siasatan Didaftarkan</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">No. Kertas Siasatan</th>
+              <th style="width: 28%;">Nama Majikan / OKS</th>
+              <th style="width: 22%;">Pekerja / Saksi</th>
+              <th style="width: 14%;">Tarikh Daftar</th>
+              <th style="width: 14%; text-align: center;">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" style="text-align: center; color: #64748b;">
+                Tiada kertas siasatan didaftarkan setakat ini.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
   </main>
 
   <script>
-    // 1. Auto-extract Nama Majikan / OKS ke Header
-    function syncOksName(value) {
-      const oksDisplay = document.getElementById('oksDisplay');
-      const trimmed = value.trim();
-      oksDisplay.textContent = trimmed ? trimmed.toUpperCase() : '-';
+    // 1. Auto-simpan & Muatkan Nama Pegawai dan Info Pejabat Sidebar
+    document.addEventListener("DOMContentLoaded", () => {
+      muatkanNamaPegawaiSidebar();
+      muatkanInfoPejabatSidebar();
+    });
+
+    function simpanNamaPegawaiSidebar(el) {
+      localStorage.setItem("myKS_namaPegawaiSidebar", el.textContent.trim());
     }
 
-    // 2. Kawalan Dropdown Multi-Select Checkbox Akta JTKSM
-    const aktaTrigger = document.getElementById('aktaTrigger');
-    const aktaDropdown = document.getElementById('aktaDropdown');
-    const aktaMultiselect = document.getElementById('aktaMultiselect');
+    function muatkanNamaPegawaiSidebar() {
+      const el = document.getElementById("namaPegawaiSidebar");
+      if (!el) return;
+      const saved = localStorage.getItem("myKS_namaPegawaiSidebar");
+      if (saved) el.textContent = saved;
+    }
 
-    aktaTrigger.addEventListener('click', () => {
-      aktaDropdown.classList.toggle('open');
+    function simpanInfoPejabatSidebar(el) {
+      localStorage.setItem("myKS_infoPejabatSidebar", el.innerHTML);
+    }
+
+    function muatkanInfoPejabatSidebar() {
+      const el = document.getElementById("infoPejabatSidebar");
+      if (!el) return;
+      const saved = localStorage.getItem("myKS_infoPejabatSidebar");
+      if (saved) el.innerHTML = saved;
+    }
+
+    // 2. Kawalan Menu Sidebar (Pendaftaran KS vs Senarai KS)
+    function tukarPaparanMenu(btnDipilih, mod) {
+      document.querySelectorAll(".menu-btn").forEach((b) => b.classList.remove("active"));
+      btnDipilih.classList.add("active");
+
+      const viewPendaftaran = document.getElementById("view-pendaftaran-ks");
+      const viewSenarai = document.getElementById("view-senarai-ks");
+
+      if (mod === "senarai-ks") {
+        viewPendaftaran.style.display = "none";
+        viewSenarai.style.display = "block";
+      } else {
+        viewSenarai.style.display = "none";
+        viewPendaftaran.style.display = "flex";
+      }
+    }
+
+    // 3. Auto-extract Nama Majikan / OKS ke Header
+    function syncOksName(value) {
+      const oksDisplay = document.getElementById("oksDisplay");
+      const trimmed = value.trim();
+      oksDisplay.textContent = trimmed ? trimmed.toUpperCase() : "-";
+    }
+
+    // 4. Kawalan Dropdown Multi-Select Checkbox Akta JTKSM
+    const aktaTrigger = document.getElementById("aktaTrigger");
+    const aktaDropdown = document.getElementById("aktaDropdown");
+    const aktaMultiselect = document.getElementById("aktaMultiselect");
+
+    aktaTrigger.addEventListener("click", () => {
+      aktaDropdown.classList.toggle("open");
     });
 
     // Tutup dropdown apabila klik di luar kawasan dropdown
-    document.addEventListener('click', (e) => {
+    document.addEventListener("click", (e) => {
       if (!aktaMultiselect.contains(e.target)) {
-        aktaDropdown.classList.remove('open');
+        aktaDropdown.classList.remove("open");
       }
     });
 
     // Kemas kini paparan lencana (badges) & placeholder apabila checkbox ditanda
     function updateSelectedAkta() {
       const checkboxes = aktaDropdown.querySelectorAll('input[type="checkbox"]:checked');
-      const tagsContainer = document.getElementById('selectedAktaTags');
-      const placeholder = document.getElementById('aktaPlaceholder');
+      const tagsContainer = document.getElementById("selectedAktaTags");
+      const placeholder = document.getElementById("aktaPlaceholder");
 
-      tagsContainer.innerHTML = '';
+      tagsContainer.innerHTML = "";
 
       if (checkboxes.length === 0) {
-        placeholder.textContent = '-- Sila Pilih Akta Utama JTKSM --';
-        placeholder.style.color = '#64748b';
+        placeholder.textContent = "-- Sila Pilih Akta Utama JTKSM --";
+        placeholder.style.color = "#64748b";
+        placeholder.style.fontWeight = "400";
       } else {
         placeholder.textContent = `${checkboxes.length} Akta dipilih`;
-        placeholder.style.color = '#0f172a';
-        placeholder.style.fontWeight = '600';
+        placeholder.style.color = "#0f172a";
+        placeholder.style.fontWeight = "600";
 
         checkboxes.forEach((cb) => {
-          const badge = document.createElement('span');
-          badge.className = 'tag-badge';
+          const badge = document.createElement("span");
+          badge.className = "tag-badge";
           badge.textContent = cb.value;
           tagsContainer.appendChild(badge);
         });
