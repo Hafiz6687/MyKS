@@ -157,6 +157,7 @@
       gap: 8px;
       border-bottom: 2px solid #cbd5e1;
       margin-bottom: 22px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
@@ -488,6 +489,7 @@
     .form-actions {
       display: flex;
       justify-content: flex-end;
+      gap: 10px;
       margin-top: 16px;
     }
 
@@ -616,8 +618,11 @@ Portal rasmi : jtksm.mohr.gov.my
         <button type="button" class="tab-btn active" id="tabBtn-butiran-ks" onclick="tukarTabKS('butiran-ks')">
           Butiran KS
         </button>
-        <button type="button" class="tab-btn" id="tabBtn-maklumat-saksi" onclick="tukarTabKS('maklumat-saksi')">
-          Maklumat Saksi
+        <button type="button" class="tab-btn" id="tabBtn-folio-a" onclick="tukarTabKS('folio-a')">
+          Folio A
+        </button>
+        <button type="button" class="tab-btn" id="tabBtn-folio-b" onclick="tukarTabKS('folio-b')">
+          Folio B
         </button>
       </div>
 
@@ -1004,8 +1009,8 @@ Portal rasmi : jtksm.mohr.gov.my
 
       </div>
 
-      <!-- ================= TAB 2: MAKLUMAT SAKSI ================= -->
-      <div id="tabPanel-maklumat-saksi" class="cards-stack" style="display: none;">
+      <!-- ================= TAB 2: FOLIO A (MAKLUMAT SAKSI) ================= -->
+      <div id="tabPanel-folio-a" class="cards-stack" style="display: none;">
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Maklumat Saksi</h2>
@@ -1151,6 +1156,132 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <div class="form-actions">
             <button type="button" class="btn btn-outline" onclick="tukarTabKS('butiran-ks')">← Kembali ke Butiran KS</button>
+            <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-b')">Seterusnya: Folio B →</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= TAB 3: FOLIO B (MAKLUMAT OKS) ================= -->
+      <div id="tabPanel-folio-b" class="cards-stack" style="display: none;">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Maklumat OKS</h2>
+            <div class="header-links">
+              <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
+              <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Jenis Pendaftaran <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>SSM (Sdn. Bhd./Bhd.)</option>
+                <option>SSM (Enterprise)</option>
+                <option>MyKad</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Nombor Pendaftaran <span class="req">*</span></label>
+              <input type="text" placeholder="Masukkan nombor pendaftaran syarikat/OKS" />
+            </div>
+
+            <div class="form-group full-width">
+              <label>Nama Syarikat / Nama Organisasi (OKS) <span class="req">*</span></label>
+              <input 
+                type="text" 
+                id="namaOksFolioBInput" 
+                placeholder="Contoh: ALPHA GUARD SECURITY SERVICES SDN. BHD." 
+                oninput="syncOksName(this.value)"
+              />
+              <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Alamat Majikan / OKS <span class="req">*</span></label>
+              <div class="address-stack">
+                <input type="text" placeholder="Baris 1" />
+                <input type="text" placeholder="Baris 2" />
+                <input type="text" placeholder="Baris 3" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Poskod <span class="req">*</span></label>
+              <input type="text" placeholder="Contoh: 86000" />
+            </div>
+
+            <div class="form-group">
+              <label>Negeri <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>Johor</option>
+                <option>Kedah</option>
+                <option>Kelantan</option>
+                <option>Melaka</option>
+                <option>Negeri Sembilan</option>
+                <option>Pahang</option>
+                <option>Perak</option>
+                <option>Perlis</option>
+                <option>Pulau Pinang</option>
+                <option>Sabah</option>
+                <option>Sarawak</option>
+                <option>Selangor</option>
+                <option>Terengganu</option>
+                <option>W.P. Kuala Lumpur</option>
+                <option>W.P. Labuan</option>
+                <option>W.P. Putrajaya</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Bandar <span class="req">*</span></label>
+              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
+            </div>
+
+            <div class="form-group">
+              <label>No. Tel Pejabat</label>
+              <input type="text" placeholder="Contoh: 07-1234567" />
+            </div>
+
+            <div class="form-group">
+              <label>No. Tel (H/p)</label>
+              <input type="text" placeholder="Contoh: 012-3456789" />
+            </div>
+
+            <div class="form-group">
+              <label>E-mel</label>
+              <input type="email" placeholder="Contoh: syarikat@email.com" />
+            </div>
+
+            <div class="form-group">
+              <label>Nama Pengurus / Wakil OKS</label>
+              <input type="text" placeholder="Nama pengurus atau individu untuk dihubungi" />
+            </div>
+
+            <div class="form-group">
+              <label>Sektor <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>Perkhidmatan</option>
+                <option>Pembuatan</option>
+                <option>Pembinaan</option>
+                <option>Perladangan</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Jenis Perniagaan <span class="req">*</span></label>
+              <input type="text" placeholder="Masukkan jenis perniagaan" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-a')">← Kembali ke Folio A</button>
           </div>
         </section>
       </div>
@@ -1231,22 +1362,28 @@ Portal rasmi : jtksm.mohr.gov.my
       }
     }
 
-    // 3. Kawalan Tab (Butiran KS vs Maklumat Saksi)
+    // 3. Kawalan Tab (Butiran KS, Folio A, Folio B)
     function tukarTabKS(namaTab) {
       document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
-      document.getElementById("tabBtn-" + namaTab).classList.add("active");
+      const btnAktif = document.getElementById("tabBtn-" + namaTab);
+      if (btnAktif) btnAktif.classList.add("active");
 
-      document.getElementById("tabPanel-butiran-ks").style.display =
-        namaTab === "butiran-ks" ? "flex" : "none";
-      document.getElementById("tabPanel-maklumat-saksi").style.display =
-        namaTab === "maklumat-saksi" ? "flex" : "none";
+      ["butiran-ks", "folio-a", "folio-b"].forEach((idTab) => {
+        const panel = document.getElementById("tabPanel-" + idTab);
+        if (panel) panel.style.display = idTab === namaTab ? "flex" : "none";
+      });
     }
 
-    // 4. Auto-extract Nama Majikan / OKS ke Header
+    // 4. Auto-extract Nama Majikan / OKS ke Header & Selaraskan Antara Tab
     function syncOksName(value) {
       const oksDisplay = document.getElementById("oksDisplay");
       const trimmed = value.trim();
       oksDisplay.textContent = trimmed ? trimmed.toUpperCase() : "-";
+
+      const inpTab1 = document.getElementById("namaMajikanInput");
+      const inpFolioB = document.getElementById("namaOksFolioBInput");
+      if (inpTab1 && inpTab1.value !== value) inpTab1.value = value;
+      if (inpFolioB && inpFolioB.value !== value) inpFolioB.value = value;
     }
 
     // 5. Kawalan Butir-butir Pengadu (MyKad / Pasport, Umur, Jantina & Poskod)
