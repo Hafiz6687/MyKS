@@ -360,13 +360,14 @@
     .nested-2col {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px 14px;
+      gap: 14px 16px;
     }
 
     .oks-right-col {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 14px;
     }
 
     .form-group {
@@ -866,7 +867,7 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
         </section>
 
-        <!-- ORANG KENA SAMAN (OKS) -->
+        <!-- ORANG KENA SAMAN (OKS) - LAJUR KIRI & KANAN SEIMBANG -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Orang Kena Saman (OKS)</h2>
@@ -914,7 +915,7 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR KANAN: POSKOD & BANDAR (BERSEBELAHAN), NEGERI, NO. TEL. PEJABAT/BIMBIT -->
+            <!-- LAJUR KANAN: BARIS 1 (POSKOD & BANDAR) | BARIS 2 (NEGERI & NO. TEL. PEJABAT/BIMBIT) -->
             <div class="oks-right-col">
               <div class="nested-2col">
                 <div class="form-group">
@@ -934,32 +935,34 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>Negeri <span class="req">*</span></label>
-                <select id="negeriOks1">
-                  <option value="">-Sila Pilih-</option>
-                  <option>Johor</option>
-                  <option>Kedah</option>
-                  <option>Kelantan</option>
-                  <option>Melaka</option>
-                  <option>Negeri Sembilan</option>
-                  <option>Pahang</option>
-                  <option>Perak</option>
-                  <option>Perlis</option>
-                  <option>Pulau Pinang</option>
-                  <option>Sabah</option>
-                  <option>Sarawak</option>
-                  <option>Selangor</option>
-                  <option>Terengganu</option>
-                  <option>W.P. Kuala Lumpur</option>
-                  <option>W.P. Labuan</option>
-                  <option>W.P. Putrajaya</option>
-                </select>
-              </div>
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Negeri <span class="req">*</span></label>
+                  <select id="negeriOks1">
+                    <option value="">-Sila Pilih-</option>
+                    <option>Johor</option>
+                    <option>Kedah</option>
+                    <option>Kelantan</option>
+                    <option>Melaka</option>
+                    <option>Negeri Sembilan</option>
+                    <option>Pahang</option>
+                    <option>Perak</option>
+                    <option>Perlis</option>
+                    <option>Pulau Pinang</option>
+                    <option>Sabah</option>
+                    <option>Sarawak</option>
+                    <option>Selangor</option>
+                    <option>Terengganu</option>
+                    <option>W.P. Kuala Lumpur</option>
+                    <option>W.P. Labuan</option>
+                    <option>W.P. Putrajaya</option>
+                  </select>
+                </div>
 
-              <div class="form-group">
-                <label>No. Tel. Pejabat/Bimbit</label>
-                <input type="text" placeholder="Contoh: 07-1234567 / 012-3456789" />
+                <div class="form-group">
+                  <label>No. Tel. Pejabat/Bimbit</label>
+                  <input type="text" placeholder="Contoh: 07-1234567 / 012-3456789" />
+                </div>
               </div>
             </div>
           </div>
@@ -1203,7 +1206,7 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR KANAN: POSKOD & BANDAR (BERSEBELAHAN), NEGERI, NO. TEL. PEJABAT/BIMBIT -->
+            <!-- LAJUR KANAN: BARIS 1 (POSKOD & BANDAR) | BARIS 2 (NEGERI & NO. TEL. PEJABAT/BIMBIT) -->
             <div class="oks-right-col">
               <div class="nested-2col">
                 <div class="form-group">
@@ -1223,32 +1226,34 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>Negeri <span class="req">*</span></label>
-                <select id="negeriOksB">
-                  <option value="">-Sila Pilih-</option>
-                  <option>Johor</option>
-                  <option>Kedah</option>
-                  <option>Kelantan</option>
-                  <option>Melaka</option>
-                  <option>Negeri Sembilan</option>
-                  <option>Pahang</option>
-                  <option>Perak</option>
-                  <option>Perlis</option>
-                  <option>Pulau Pinang</option>
-                  <option>Sabah</option>
-                  <option>Sarawak</option>
-                  <option>Selangor</option>
-                  <option>Terengganu</option>
-                  <option>W.P. Kuala Lumpur</option>
-                  <option>W.P. Labuan</option>
-                  <option>W.P. Putrajaya</option>
-                </select>
-              </div>
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Negeri <span class="req">*</span></label>
+                  <select id="negeriOksB">
+                    <option value="">-Sila Pilih-</option>
+                    <option>Johor</option>
+                    <option>Kedah</option>
+                    <option>Kelantan</option>
+                    <option>Melaka</option>
+                    <option>Negeri Sembilan</option>
+                    <option>Pahang</option>
+                    <option>Perak</option>
+                    <option>Perlis</option>
+                    <option>Pulau Pinang</option>
+                    <option>Sabah</option>
+                    <option>Sarawak</option>
+                    <option>Selangor</option>
+                    <option>Terengganu</option>
+                    <option>W.P. Kuala Lumpur</option>
+                    <option>W.P. Labuan</option>
+                    <option>W.P. Putrajaya</option>
+                  </select>
+                </div>
 
-              <div class="form-group">
-                <label>No. Tel. Pejabat/Bimbit</label>
-                <input type="text" placeholder="Contoh: 07-1234567 / 012-3456789" />
+                <div class="form-group">
+                  <label>No. Tel. Pejabat/Bimbit</label>
+                  <input type="text" placeholder="Contoh: 07-1234567 / 012-3456789" />
+                </div>
               </div>
             </div>
           </div>
