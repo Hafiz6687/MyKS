@@ -357,6 +357,18 @@
       grid-column: span 2;
     }
 
+    .nested-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 14px;
+    }
+
+    .oks-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .form-group {
       display: flex;
       flex-direction: column;
@@ -517,7 +529,8 @@
       }
       .form-grid,
       .form-grid-4-split,
-      .alamat-block-2col {
+      .alamat-block-2col,
+      .nested-2col {
         grid-template-columns: 1fr;
       }
       .alamat-block-2col,
@@ -853,10 +866,10 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
         </section>
 
-        <!-- MAKLUMAT MAJIKAN / OKS -->
+        <!-- ORANG KENA SAMAN (OKS) -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Maklumat Majikan / OKS</h2>
+            <h2 class="card-title">Orang Kena Saman (OKS)</h2>
             <div class="header-links">
               <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
               <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
@@ -891,7 +904,8 @@ Portal rasmi : jtksm.mohr.gov.my
               <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
             </div>
 
-            <div class="form-group full-width">
+            <!-- LAJUR KIRI: ALAMAT MAJIKAN / OKS (BARIS 1, 2 DAN 3) -->
+            <div class="form-group">
               <label>Alamat Majikan / OKS <span class="req">*</span></label>
               <div class="address-stack">
                 <input type="text" placeholder="Baris 1" />
@@ -900,74 +914,53 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <div class="form-group">
-              <label>Poskod <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 86000" />
-            </div>
+            <!-- LAJUR KANAN: POSKOD & BANDAR (BERSEBELAHAN), NEGERI, NO. TEL. PEJABAT/BIMBIT -->
+            <div class="oks-right-col">
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Poskod <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="poskodOks1"
+                    placeholder="Contoh: 86000"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOks1', 'bandarOks1');"
+                  />
+                </div>
 
-            <div class="form-group">
-              <label>Negeri <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Johor</option>
-                <option>Kedah</option>
-                <option>Kelantan</option>
-                <option>Melaka</option>
-                <option>Negeri Sembilan</option>
-                <option>Pahang</option>
-                <option>Perak</option>
-                <option>Perlis</option>
-                <option>Pulau Pinang</option>
-                <option>Sabah</option>
-                <option>Sarawak</option>
-                <option>Selangor</option>
-                <option>Terengganu</option>
-                <option>W.P. Kuala Lumpur</option>
-                <option>W.P. Labuan</option>
-                <option>W.P. Putrajaya</option>
-              </select>
-            </div>
+                <div class="form-group">
+                  <label>Bandar <span class="req">*</span></label>
+                  <input type="text" id="bandarOks1" placeholder="Auto-isi / taip bandar" />
+                </div>
+              </div>
 
-            <div class="form-group">
-              <label>Bandar <span class="req">*</span></label>
-              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
-            </div>
+              <div class="form-group">
+                <label>Negeri <span class="req">*</span></label>
+                <select id="negeriOks1">
+                  <option value="">-Sila Pilih-</option>
+                  <option>Johor</option>
+                  <option>Kedah</option>
+                  <option>Kelantan</option>
+                  <option>Melaka</option>
+                  <option>Negeri Sembilan</option>
+                  <option>Pahang</option>
+                  <option>Perak</option>
+                  <option>Perlis</option>
+                  <option>Pulau Pinang</option>
+                  <option>Sabah</option>
+                  <option>Sarawak</option>
+                  <option>Selangor</option>
+                  <option>Terengganu</option>
+                  <option>W.P. Kuala Lumpur</option>
+                  <option>W.P. Labuan</option>
+                  <option>W.P. Putrajaya</option>
+                </select>
+              </div>
 
-            <div class="form-group">
-              <label>No. Tel Pejabat</label>
-              <input type="text" placeholder="Contoh: 07-1234567" />
-            </div>
-
-            <div class="form-group">
-              <label>No. Tel (H/p)</label>
-              <input type="text" placeholder="Contoh: 012-3456789" />
-            </div>
-
-            <div class="form-group">
-              <label>E-mel</label>
-              <input type="email" placeholder="Contoh: syarikat@email.com" />
-            </div>
-
-            <div class="form-group">
-              <label>Nama Pengurus / Wakil OKS</label>
-              <input type="text" placeholder="Nama pengurus atau individu untuk dihubungi" />
-            </div>
-
-            <div class="form-group">
-              <label>Sektor <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Perkhidmatan</option>
-                <option>Pembuatan</option>
-                <option>Pembinaan</option>
-                <option>Perladangan</option>
-                <option>Lain-lain</option>
-              </select>
-            </div>
-
-            <div class="form-group full-width">
-              <label>Jenis Perniagaan <span class="req">*</span></label>
-              <input type="text" placeholder="Masukkan jenis perniagaan" />
+              <div class="form-group">
+                <label>No. Tel. Pejabat/Bimbit</label>
+                <input type="text" placeholder="Contoh: 07-1234567 / 012-3456789" />
+              </div>
             </div>
           </div>
         </section>
@@ -1161,11 +1154,11 @@ Portal rasmi : jtksm.mohr.gov.my
         </section>
       </div>
 
-      <!-- ================= TAB 3: FOLIO B (MAKLUMAT OKS) ================= -->
+      <!-- ================= TAB 3: FOLIO B (ORANG KENA SAMAN (OKS)) ================= -->
       <div id="tabPanel-folio-b" class="cards-stack" style="display: none;">
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Maklumat OKS</h2>
+            <h2 class="card-title">Orang Kena Saman (OKS)</h2>
             <div class="header-links">
               <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
               <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
@@ -1200,7 +1193,8 @@ Portal rasmi : jtksm.mohr.gov.my
               <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
             </div>
 
-            <div class="form-group full-width">
+            <!-- LAJUR KIRI: ALAMAT MAJIKAN / OKS (BARIS 1, 2 DAN 3) -->
+            <div class="form-group">
               <label>Alamat Majikan / OKS <span class="req">*</span></label>
               <div class="address-stack">
                 <input type="text" placeholder="Baris 1" />
@@ -1209,74 +1203,53 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <div class="form-group">
-              <label>Poskod <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 86000" />
-            </div>
+            <!-- LAJUR KANAN: POSKOD & BANDAR (BERSEBELAHAN), NEGERI, NO. TEL. PEJABAT/BIMBIT -->
+            <div class="oks-right-col">
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Poskod <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="poskodOksB"
+                    placeholder="Contoh: 86000"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOksB', 'bandarOksB');"
+                  />
+                </div>
 
-            <div class="form-group">
-              <label>Negeri <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Johor</option>
-                <option>Kedah</option>
-                <option>Kelantan</option>
-                <option>Melaka</option>
-                <option>Negeri Sembilan</option>
-                <option>Pahang</option>
-                <option>Perak</option>
-                <option>Perlis</option>
-                <option>Pulau Pinang</option>
-                <option>Sabah</option>
-                <option>Sarawak</option>
-                <option>Selangor</option>
-                <option>Terengganu</option>
-                <option>W.P. Kuala Lumpur</option>
-                <option>W.P. Labuan</option>
-                <option>W.P. Putrajaya</option>
-              </select>
-            </div>
+                <div class="form-group">
+                  <label>Bandar <span class="req">*</span></label>
+                  <input type="text" id="bandarOksB" placeholder="Auto-isi / taip bandar" />
+                </div>
+              </div>
 
-            <div class="form-group">
-              <label>Bandar <span class="req">*</span></label>
-              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
-            </div>
+              <div class="form-group">
+                <label>Negeri <span class="req">*</span></label>
+                <select id="negeriOksB">
+                  <option value="">-Sila Pilih-</option>
+                  <option>Johor</option>
+                  <option>Kedah</option>
+                  <option>Kelantan</option>
+                  <option>Melaka</option>
+                  <option>Negeri Sembilan</option>
+                  <option>Pahang</option>
+                  <option>Perak</option>
+                  <option>Perlis</option>
+                  <option>Pulau Pinang</option>
+                  <option>Sabah</option>
+                  <option>Sarawak</option>
+                  <option>Selangor</option>
+                  <option>Terengganu</option>
+                  <option>W.P. Kuala Lumpur</option>
+                  <option>W.P. Labuan</option>
+                  <option>W.P. Putrajaya</option>
+                </select>
+              </div>
 
-            <div class="form-group">
-              <label>No. Tel Pejabat</label>
-              <input type="text" placeholder="Contoh: 07-1234567" />
-            </div>
-
-            <div class="form-group">
-              <label>No. Tel (H/p)</label>
-              <input type="text" placeholder="Contoh: 012-3456789" />
-            </div>
-
-            <div class="form-group">
-              <label>E-mel</label>
-              <input type="email" placeholder="Contoh: syarikat@email.com" />
-            </div>
-
-            <div class="form-group">
-              <label>Nama Pengurus / Wakil OKS</label>
-              <input type="text" placeholder="Nama pengurus atau individu untuk dihubungi" />
-            </div>
-
-            <div class="form-group">
-              <label>Sektor <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Perkhidmatan</option>
-                <option>Pembuatan</option>
-                <option>Pembinaan</option>
-                <option>Perladangan</option>
-                <option>Lain-lain</option>
-              </select>
-            </div>
-
-            <div class="form-group full-width">
-              <label>Jenis Perniagaan <span class="req">*</span></label>
-              <input type="text" placeholder="Masukkan jenis perniagaan" />
+              <div class="form-group">
+                <label>No. Tel. Pejabat/Bimbit</label>
+                <input type="text" placeholder="Contoh: 07-1234567 / 012-3456789" />
+              </div>
             </div>
           </div>
 
