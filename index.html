@@ -32,7 +32,7 @@
       color: var(--text-main);
     }
 
-    /* ================= SIDEBAR (DIADAPTASI DARI MYADUAN) ================= */
+    /* ================= SIDEBAR ================= */
     .sidebar {
       width: 300px;
       min-width: 300px;
@@ -126,7 +126,7 @@
       padding: 20px 24px;
       border-radius: 10px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       border-left: 5px solid var(--primary-blue);
     }
 
@@ -149,6 +149,42 @@
 
     .page-subtitle strong {
       color: var(--text-main);
+    }
+
+    /* ================= TAB NAVIGATION ================= */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #cbd5e1;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 11px 22px;
+      background-color: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      bottom: -2px;
+    }
+
+    .tab-btn:hover {
+      background-color: #f8fafc;
+      color: var(--primary-blue);
+    }
+
+    .tab-btn.active {
+      background-color: #ffffff;
+      color: var(--primary-blue);
+      border-color: #cbd5e1;
+      border-top: 3px solid var(--primary-blue);
+      border-bottom: 2px solid #ffffff;
     }
 
     /* ================= CARDS (1 ROW SETIAP SATU) ================= */
@@ -291,14 +327,14 @@
       gap: 16px 24px;
     }
 
-    /* Grid 3 Lajur (Attachment 1 - Butir-butir Pengadu Bahagian Atas) */
+    /* Grid 3 Lajur (Butir-butir Pengadu Bahagian Atas) */
     .form-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px 20px;
     }
 
-    /* Grid 4 Lajur (Attachment 2 - 2 Lajur Alamat Rumah & 2 Lajur Alamat Tempat Bekerja) */
+    /* Grid 4 Lajur (2 Lajur Alamat Rumah & 2 Lajur Alamat Tempat Bekerja) */
     .form-grid-4-split {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -452,7 +488,7 @@
     .form-actions {
       display: flex;
       justify-content: flex-end;
-      margin-top: 8px;
+      margin-top: 16px;
     }
 
     @media (max-width: 1150px) {
@@ -569,149 +605,304 @@ Portal rasmi : jtksm.mohr.gov.my
       </h1>
       <div class="page-subtitle">
         OKS: <strong id="oksDisplay">-</strong>
-        <!-- Sedia untuk diaktifkan apabila modul Seksyen dibina kelak:
-        <span id="seksyenContainer" style="display:none;"> | Seksyen: <strong id="seksyenDisplay"></strong></span>
-        -->
       </div>
     </header>
 
-    <div id="view-pendaftaran-ks" class="cards-stack">
+    <!-- PAPARAN PENDAFTARAN KERTAS SIASATAN (DENGAN TAB) -->
+    <div id="view-pendaftaran-ks">
 
-      <!-- BAHAGIAN 1: PERUNTUKAN UNDANG-UNDANG (AKTA UTAMA JTKSM) -->
-      <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">Peruntukan Undang-Undang (Akta Utama JTKSM)</h2>
-        </div>
+      <!-- BAR TAB -->
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" id="tabBtn-butiran-ks" onclick="tukarTabKS('butiran-ks')">
+          Butiran KS
+        </button>
+        <button type="button" class="tab-btn" id="tabBtn-maklumat-saksi" onclick="tukarTabKS('maklumat-saksi')">
+          Maklumat Saksi
+        </button>
+      </div>
 
-        <div class="form-group">
-          <label>Pilih Akta yang Berkaitan <span class="req">*</span> <span class="helper-text">(Boleh pilih lebih daripada satu akta)</span></label>
-          <div class="multiselect-wrapper" id="aktaMultiselect">
-            <div class="multiselect-trigger" id="aktaTrigger">
-              <span id="aktaPlaceholder">-- Sila Pilih Akta Utama JTKSM --</span>
-              <span>▼</span>
-            </div>
+      <!-- ================= TAB 1: BUTIRAN KS ================= -->
+      <div id="tabPanel-butiran-ks" class="cards-stack">
 
-            <div class="multiselect-dropdown" id="aktaDropdown">
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Kerja 1955 [Akta 265]" onchange="updateSelectedAkta()" />
-                <span>Akta Kerja 1955 [Akta 265]</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]" onchange="updateSelectedAkta()" />
-                <span>Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Majlis Perundingan Gaji Negara 2011 [Akta 732] / Perintah Gaji Minimum" onchange="updateSelectedAkta()" />
-                <span>Akta Majlis Perundingan Gaji Negara 2011 [Akta 732] / Perintah Gaji Minimum</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Umur Persaraan Minimum 2012 [Akta 753]" onchange="updateSelectedAkta()" />
-                <span>Akta Umur Persaraan Minimum 2012 [Akta 753]</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Agensi Pekerjaan Swasta 1981 [Akta 246]" onchange="updateSelectedAkta()" />
-                <span>Akta Agensi Pekerjaan Swasta 1981 [Akta 246]</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]" onchange="updateSelectedAkta()" />
-                <span>Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta AntiPemerdagangan Orang dan AntiPenyeludupan Migran 2007 [Akta 670]" onchange="updateSelectedAkta()" />
-                <span>Akta AntiPemerdagangan Orang dan AntiPenyeludupan Migran 2007 [Akta 670]</span>
-              </label>
-              <label class="checkbox-option">
-                <input type="checkbox" value="Akta Pekerja GIG 2025 [Akta 872]" onchange="updateSelectedAkta()" />
-                <span>Akta Pekerja GIG 2025 [Akta 872]</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Paparan lencana akta yang dipilih -->
-          <div class="selected-tags" id="selectedAktaTags"></div>
-        </div>
-      </section>
-
-      <!-- BAHAGIAN 2: BUTIR-BUTIR PENGADU (ATTACHMENT 1: 3 LAJUR | ATTACHMENT 2: 4 LAJUR [2 RUMAH + 2 TEMPAT BEKERJA]) -->
-      <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">Butir-butir Pengadu</h2>
-        </div>
-
-        <!-- ATTACHMENT 1: 3 LAJUR -->
-        <div class="form-grid-3">
-          <div class="form-group">
-            <label>Jenis Pendaftaran <span class="req">*</span></label>
-            <select id="jenisDaftarPengaduKS" onchange="kawalJenisDaftarPengaduKS()">
-              <option value="MyKad" selected>MyKad</option>
-              <option value="Pasport">Pasport</option>
-            </select>
+        <!-- PERUNTUKAN UNDANG-UNDANG (AKTA UTAMA JTKSM) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Peruntukan Undang-Undang (Akta Utama JTKSM)</h2>
           </div>
 
           <div class="form-group">
-            <label id="lblNoIdPengaduKS">No. Kad Pengenalan / Pasport <span class="req">*</span></label>
-            <input
-              type="text"
-              id="noIdPengaduKS"
-              placeholder="Contoh: 820608-01-6011"
-              maxlength="14"
-              oninput="formatDanKiraUmurPengaduKS(this)"
-            />
-          </div>
+            <label>Pilih Akta yang Berkaitan <span class="req">*</span> <span class="helper-text">(Boleh pilih lebih daripada satu akta)</span></label>
+            <div class="multiselect-wrapper" id="aktaMultiselect">
+              <div class="multiselect-trigger" id="aktaTrigger">
+                <span id="aktaPlaceholder">-- Sila Pilih Akta Utama JTKSM --</span>
+                <span>▼</span>
+              </div>
 
-          <div class="form-group">
-            <label>Nama <span class="req">*</span></label>
-            <input type="text" id="namaPengaduKS" placeholder="Contoh: Mohd Faizal bin Mohammad" />
-          </div>
-
-          <div class="form-group">
-            <label>Kewarganegaraan <span class="req">*</span></label>
-            <input type="text" id="warganegaraPengaduKS" value="Malaysia" readonly />
-          </div>
-
-          <div class="form-group">
-            <label>Jantina <span class="req">*</span></label>
-            <div class="radio-group">
-              <label><input type="radio" name="jantinaPengaduKS" value="Lelaki" /> Lelaki</label>
-              <label><input type="radio" name="jantinaPengaduKS" value="Perempuan" /> Perempuan</label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Umur <span class="req">*</span></label>
-            <input type="text" id="umurPengaduKS" placeholder="Automatik dikira (cth: 44 Tahun)" readonly />
-          </div>
-        </div>
-
-        <hr class="sub-divider" />
-
-        <!-- ATTACHMENT 2: 4 LAJUR (2 LAJUR ALAMAT RUMAH, 2 LAJUR ALAMAT TEMPAT BEKERJA) -->
-        <div class="form-grid-4-split">
-          <!-- 2 LAJUR KIRI: ALAMAT RUMAH -->
-          <div class="alamat-block-2col">
-            <div class="form-group span-2">
-              <label>Alamat Rumah <span class="req">*</span></label>
-              <div class="address-stack">
-                <input type="text" id="alamatRumahPengadu1" placeholder="Baris 1 (Contoh: No. 4, Jalan Indah 4/4, Taman Kluang Indah)" />
-                <input type="text" id="alamatRumahPengadu2" placeholder="Baris 2" />
-                <input type="text" id="alamatRumahPengadu3" placeholder="Baris 3" />
+              <div class="multiselect-dropdown" id="aktaDropdown">
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Kerja 1955 [Akta 265]" onchange="updateSelectedAkta()" />
+                  <span>Akta Kerja 1955 [Akta 265]</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]" onchange="updateSelectedAkta()" />
+                  <span>Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Majlis Perundingan Gaji Negara 2011 [Akta 732] / Perintah Gaji Minimum" onchange="updateSelectedAkta()" />
+                  <span>Akta Majlis Perundingan Gaji Negara 2011 [Akta 732] / Perintah Gaji Minimum</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Umur Persaraan Minimum 2012 [Akta 753]" onchange="updateSelectedAkta()" />
+                  <span>Akta Umur Persaraan Minimum 2012 [Akta 753]</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Agensi Pekerjaan Swasta 1981 [Akta 246]" onchange="updateSelectedAkta()" />
+                  <span>Akta Agensi Pekerjaan Swasta 1981 [Akta 246]</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]" onchange="updateSelectedAkta()" />
+                  <span>Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta AntiPemerdagangan Orang dan AntiPenyeludupan Migran 2007 [Akta 670]" onchange="updateSelectedAkta()" />
+                  <span>Akta AntiPemerdagangan Orang dan AntiPenyeludupan Migran 2007 [Akta 670]</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" value="Akta Pekerja GIG 2025 [Akta 872]" onchange="updateSelectedAkta()" />
+                  <span>Akta Pekerja GIG 2025 [Akta 872]</span>
+                </label>
               </div>
             </div>
 
+            <!-- Paparan lencana akta yang dipilih -->
+            <div class="selected-tags" id="selectedAktaTags"></div>
+          </div>
+        </section>
+
+        <!-- BUTIR-BUTIR PENGADU -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Butir-butir Pengadu</h2>
+          </div>
+
+          <!-- 3 LAJUR -->
+          <div class="form-grid-3">
             <div class="form-group">
-              <label>Poskod (Rumah) <span class="req">*</span></label>
+              <label>Jenis Pendaftaran <span class="req">*</span></label>
+              <select id="jenisDaftarPengaduKS" onchange="kawalJenisDaftarPengaduKS()">
+                <option value="MyKad" selected>MyKad</option>
+                <option value="Pasport">Pasport</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label id="lblNoIdPengaduKS">No. Kad Pengenalan / Pasport <span class="req">*</span></label>
               <input
                 type="text"
-                id="poskodRumahPengadu"
-                placeholder="Contoh: 86000"
-                maxlength="5"
-                oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriRumahPengadu', 'bandarRumahPengadu');"
+                id="noIdPengaduKS"
+                placeholder="Contoh: 820608-01-6011"
+                maxlength="14"
+                oninput="formatDanKiraUmurPengaduKS(this)"
               />
             </div>
 
             <div class="form-group">
-              <label>Negeri (Rumah) <span class="req">*</span></label>
-              <select id="negeriRumahPengadu">
+              <label>Nama <span class="req">*</span></label>
+              <input type="text" id="namaPengaduKS" placeholder="Contoh: Mohd Faizal bin Mohammad" />
+            </div>
+
+            <div class="form-group">
+              <label>Kewarganegaraan <span class="req">*</span></label>
+              <input type="text" id="warganegaraPengaduKS" value="Malaysia" readonly />
+            </div>
+
+            <div class="form-group">
+              <label>Jantina <span class="req">*</span></label>
+              <div class="radio-group">
+                <label><input type="radio" name="jantinaPengaduKS" value="Lelaki" /> Lelaki</label>
+                <label><input type="radio" name="jantinaPengaduKS" value="Perempuan" /> Perempuan</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Umur <span class="req">*</span></label>
+              <input type="text" id="umurPengaduKS" placeholder="Automatik dikira (cth: 44 Tahun)" readonly />
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- 4 LAJUR (2 LAJUR ALAMAT RUMAH, 2 LAJUR ALAMAT TEMPAT BEKERJA) -->
+          <div class="form-grid-4-split">
+            <!-- 2 LAJUR KIRI: ALAMAT RUMAH -->
+            <div class="alamat-block-2col">
+              <div class="form-group span-2">
+                <label>Alamat Rumah <span class="req">*</span></label>
+                <div class="address-stack">
+                  <input type="text" id="alamatRumahPengadu1" placeholder="Baris 1 (Contoh: No. 4, Jalan Indah 4/4, Taman Kluang Indah)" />
+                  <input type="text" id="alamatRumahPengadu2" placeholder="Baris 2" />
+                  <input type="text" id="alamatRumahPengadu3" placeholder="Baris 3" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Poskod (Rumah) <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="poskodRumahPengadu"
+                  placeholder="Contoh: 86000"
+                  maxlength="5"
+                  oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriRumahPengadu', 'bandarRumahPengadu');"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Negeri (Rumah) <span class="req">*</span></label>
+                <select id="negeriRumahPengadu">
+                  <option value="">-Sila Pilih-</option>
+                  <option>Johor</option>
+                  <option>Kedah</option>
+                  <option>Kelantan</option>
+                  <option>Melaka</option>
+                  <option>Negeri Sembilan</option>
+                  <option>Pahang</option>
+                  <option>Perak</option>
+                  <option>Perlis</option>
+                  <option>Pulau Pinang</option>
+                  <option>Sabah</option>
+                  <option>Sarawak</option>
+                  <option>Selangor</option>
+                  <option>Terengganu</option>
+                  <option>W.P. Kuala Lumpur</option>
+                  <option>W.P. Labuan</option>
+                  <option>W.P. Putrajaya</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Bandar (Rumah) <span class="req">*</span></label>
+                <input type="text" id="bandarRumahPengadu" placeholder="Auto-isi / taip bandar" />
+              </div>
+
+              <div class="form-group">
+                <label>No. Tel (Rumah / H/p) <span class="req">*</span></label>
+                <input type="text" id="telRumahPengadu" placeholder="Contoh: 019-7303020" />
+              </div>
+            </div>
+
+            <!-- 2 LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
+            <div class="alamat-block-2col">
+              <div class="form-group span-2">
+                <label>Alamat Tempat Bekerja <span class="req">*</span></label>
+                <div class="address-stack">
+                  <input type="text" id="alamatKerjaPengadu1" placeholder="Baris 1 (Contoh: Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan)" />
+                  <input type="text" id="alamatKerjaPengadu2" placeholder="Baris 2" />
+                  <input type="text" id="alamatKerjaPengadu3" placeholder="Baris 3" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Poskod (Tempat Bekerja) <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="poskodKerjaPengadu"
+                  placeholder="Contoh: 86000"
+                  maxlength="5"
+                  oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengadu', 'bandarKerjaPengadu');"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Negeri (Tempat Bekerja) <span class="req">*</span></label>
+                <select id="negeriKerjaPengadu">
+                  <option value="">-Sila Pilih-</option>
+                  <option>Johor</option>
+                  <option>Kedah</option>
+                  <option>Kelantan</option>
+                  <option>Melaka</option>
+                  <option>Negeri Sembilan</option>
+                  <option>Pahang</option>
+                  <option>Perak</option>
+                  <option>Perlis</option>
+                  <option>Pulau Pinang</option>
+                  <option>Sabah</option>
+                  <option>Sarawak</option>
+                  <option>Selangor</option>
+                  <option>Terengganu</option>
+                  <option>W.P. Kuala Lumpur</option>
+                  <option>W.P. Labuan</option>
+                  <option>W.P. Putrajaya</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Bandar (Tempat Bekerja) <span class="req">*</span></label>
+                <input type="text" id="bandarKerjaPengadu" placeholder="Auto-isi / taip bandar" />
+              </div>
+
+              <div class="form-group">
+                <label>No. Tel (Tempat Bekerja) <span class="req">*</span></label>
+                <input type="text" id="telKerjaPengadu" placeholder="Contoh: 07-7721646" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAKLUMAT MAJIKAN / OKS -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Maklumat Majikan / OKS</h2>
+            <div class="header-links">
+              <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
+              <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Jenis Pendaftaran <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>SSM (Sdn. Bhd./Bhd.)</option>
+                <option>SSM (Enterprise)</option>
+                <option>MyKad</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Nombor Pendaftaran <span class="req">*</span></label>
+              <input type="text" placeholder="Masukkan nombor pendaftaran syarikat/OKS" />
+            </div>
+
+            <div class="form-group full-width">
+              <label>Nama Syarikat / Nama Organisasi (OKS) <span class="req">*</span></label>
+              <input 
+                type="text" 
+                id="namaMajikanInput" 
+                placeholder="Contoh: ALPHA GUARD SECURITY SERVICES SDN. BHD." 
+                oninput="syncOksName(this.value)"
+              />
+              <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Alamat Majikan / OKS <span class="req">*</span></label>
+              <div class="address-stack">
+                <input type="text" placeholder="Baris 1" />
+                <input type="text" placeholder="Baris 2" />
+                <input type="text" placeholder="Baris 3" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Poskod <span class="req">*</span></label>
+              <input type="text" placeholder="Contoh: 86000" />
+            </div>
+
+            <div class="form-group">
+              <label>Negeri <span class="req">*</span></label>
+              <select>
                 <option value="">-Sila Pilih-</option>
                 <option>Johor</option>
                 <option>Kedah</option>
@@ -733,41 +924,200 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
 
             <div class="form-group">
-              <label>Bandar (Rumah) <span class="req">*</span></label>
-              <input type="text" id="bandarRumahPengadu" placeholder="Auto-isi / taip bandar" />
+              <label>Bandar <span class="req">*</span></label>
+              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
             </div>
 
             <div class="form-group">
-              <label>No. Tel (Rumah / H/p) <span class="req">*</span></label>
-              <input type="text" id="telRumahPengadu" placeholder="Contoh: 019-7303020" />
+              <label>No. Tel Pejabat</label>
+              <input type="text" placeholder="Contoh: 07-1234567" />
+            </div>
+
+            <div class="form-group">
+              <label>No. Tel (H/p)</label>
+              <input type="text" placeholder="Contoh: 012-3456789" />
+            </div>
+
+            <div class="form-group">
+              <label>E-mel</label>
+              <input type="email" placeholder="Contoh: syarikat@email.com" />
+            </div>
+
+            <div class="form-group">
+              <label>Nama Pengurus / Wakil OKS</label>
+              <input type="text" placeholder="Nama pengurus atau individu untuk dihubungi" />
+            </div>
+
+            <div class="form-group">
+              <label>Sektor <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>Perkhidmatan</option>
+                <option>Pembuatan</option>
+                <option>Pembinaan</option>
+                <option>Perladangan</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Jenis Perniagaan <span class="req">*</span></label>
+              <input type="text" placeholder="Masukkan jenis perniagaan" />
             </div>
           </div>
+        </section>
 
-          <!-- 2 LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
-          <div class="alamat-block-2col">
-            <div class="form-group span-2">
-              <label>Alamat Tempat Bekerja <span class="req">*</span></label>
-              <div class="address-stack">
-                <input type="text" id="alamatKerjaPengadu1" placeholder="Baris 1 (Contoh: Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan)" />
-                <input type="text" id="alamatKerjaPengadu2" placeholder="Baris 2" />
-                <input type="text" id="alamatKerjaPengadu3" placeholder="Baris 3" />
+        <!-- MAKLUMAT KESALAHAN / SIASATAN & ULASAN PEGAWAI -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Butiran Kesalahan & Ulasan Pegawai Penyiasat</h2>
+            <button type="button" class="btn btn-outline">+ Tambah Kesalahan / Seksyen</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 60px;">Bil.</th>
+                <th>Akta / Seksyen Kesalahan</th>
+                <th>Keterangan Ringkas Kesalahan</th>
+                <th style="width: 140px;">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" style="text-align: center; color: #64748b;">
+                  Tiada maklumat kesalahan direkodkan.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="form-group full-width" style="margin-top: 20px;">
+            <label>Ulasan / Catatan Pegawai Penyiasat</label>
+            <textarea rows="3" placeholder="Taipkan ulasan rasmi atau catatan kertas siasatan di sini..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary">Daftar Kertas Siasatan</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ================= TAB 2: MAKLUMAT SAKSI ================= -->
+      <div id="tabPanel-maklumat-saksi" class="cards-stack" style="display: none;">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Maklumat Saksi</h2>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Jenis Pendaftaran <span class="req">*</span></label>
+              <select>
+                <option value="MyKad" selected>MyKad</option>
+                <option value="Pasport">Pasport</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>No. MyKad / Pasport <span class="req">*</span></label>
+              <input type="text" placeholder="Contoh: 880101-01-1234" />
+            </div>
+
+            <div class="form-group">
+              <label>Warganegara <span class="req">*</span></label>
+              <input type="text" value="Malaysia" />
+            </div>
+
+            <div class="form-group">
+              <label>Nama Penuh <span class="req">*</span></label>
+              <input type="text" placeholder="Nama penuh saksi" />
+            </div>
+
+            <div class="form-group">
+              <label>Jantina <span class="req">*</span></label>
+              <div class="radio-group">
+                <label><input type="radio" name="jantinaSaksi" value="Lelaki" /> Lelaki</label>
+                <label><input type="radio" name="jantinaSaksi" value="Perempuan" /> Perempuan</label>
               </div>
             </div>
 
             <div class="form-group">
-              <label>Poskod (Tempat Bekerja) <span class="req">*</span></label>
-              <input
-                type="text"
-                id="poskodKerjaPengadu"
-                placeholder="Contoh: 86000"
-                maxlength="5"
-                oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengadu', 'bandarKerjaPengadu');"
-              />
+              <label>Umur <span class="req">*</span></label>
+              <input type="text" placeholder="Automatik dikira dari No. MyKad" readonly />
             </div>
 
             <div class="form-group">
-              <label>Negeri (Tempat Bekerja) <span class="req">*</span></label>
-              <select id="negeriKerjaPengadu">
+              <label>Bangsa <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>Melayu</option>
+                <option>Cina</option>
+                <option>India</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Kategori Pekerjaan <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>Pentadbiran, Pengurusan (Administration, Management)</option>
+                <option>Professional (Professionals)</option>
+                <option>Juruteknik (Technicians and Related Works)</option>
+                <option>Kerja Perkeranian (Clerical Works)</option>
+                <option>Kerja Perkhidmatan, Kedai dan Jualan (Service, Shop and Sales Works)</option>
+                <option>Kerja Kemahiran Pertanian Dan Perikanan (Skilled Agricultural and Fishery Works)</option>
+                <option>Pekerja Pertukangan Dan yang berkaitan (Craft and Related Works)</option>
+                <option>Operator dan Pemasang Logi dan Mesin (Plant and Machine Operators and Assemblers)</option>
+                <option>Pekerja Am (General Occupations)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Jawatan <span class="req">*</span></label>
+              <input type="text" placeholder="Jawatan" />
+            </div>
+
+            <div class="form-group">
+              <label>Tarikh Mula Berkhidmat</label>
+              <input type="date" />
+            </div>
+
+            <div class="form-group">
+              <label>Gaji Pokok (RM) <span class="req">*</span></label>
+              <input type="text" placeholder="Contoh: 1500.00" />
+            </div>
+
+            <div class="form-group">
+              <label>Jenis Gaji <span class="req">*</span></label>
+              <select>
+                <option value="">-Sila Pilih-</option>
+                <option>Sebulan</option>
+                <option>Sehari</option>
+                <option>Sejam</option>
+                <option>Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Alamat Kediaman <span class="req">*</span></label>
+              <div class="address-stack">
+                <input type="text" placeholder="Baris 1" />
+                <input type="text" placeholder="Baris 2" />
+                <input type="text" placeholder="Baris 3" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Poskod <span class="req">*</span></label>
+              <input type="text" placeholder="Contoh: 86000" />
+            </div>
+
+            <div class="form-group">
+              <label>Negeri <span class="req">*</span></label>
+              <select>
                 <option value="">-Sila Pilih-</option>
                 <option>Johor</option>
                 <option>Kedah</option>
@@ -789,316 +1139,21 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
 
             <div class="form-group">
-              <label>Bandar (Tempat Bekerja) <span class="req">*</span></label>
-              <input type="text" id="bandarKerjaPengadu" placeholder="Auto-isi / taip bandar" />
+              <label>Bandar <span class="req">*</span></label>
+              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
             </div>
 
             <div class="form-group">
-              <label>No. Tel (Tempat Bekerja) <span class="req">*</span></label>
-              <input type="text" id="telKerjaPengadu" placeholder="Contoh: 07-7721646" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- KAD 1: MAKLUMAT PEKERJA/SAKSI (1 ROW PENUH) -->
-      <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">Maklumat Pekerja/Saksi</h2>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Jenis Pendaftaran <span class="req">*</span></label>
-            <select>
-              <option value="MyKad" selected>MyKad</option>
-              <option value="Pasport">Pasport</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>No. MyKad / Pasport <span class="req">*</span></label>
-            <input type="text" placeholder="Contoh: 880101-01-1234" />
-          </div>
-
-          <div class="form-group">
-            <label>Warganegara <span class="req">*</span></label>
-            <input type="text" value="Malaysia" />
-          </div>
-
-          <div class="form-group">
-            <label>Nama Penuh <span class="req">*</span></label>
-            <input type="text" placeholder="Nama penuh pekerja/saksi" />
-          </div>
-
-          <div class="form-group">
-            <label>Jantina <span class="req">*</span></label>
-            <div class="radio-group">
-              <label><input type="radio" name="jantina" value="Lelaki" /> Lelaki</label>
-              <label><input type="radio" name="jantina" value="Perempuan" /> Perempuan</label>
+              <label>No. Tel (H/p)</label>
+              <input type="text" placeholder="Contoh: 012-3456789" />
             </div>
           </div>
 
-          <div class="form-group">
-            <label>Umur <span class="req">*</span></label>
-            <input type="text" placeholder="Automatik dikira dari No. MyKad" readonly />
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="tukarTabKS('butiran-ks')">← Kembali ke Butiran KS</button>
           </div>
-
-          <div class="form-group">
-            <label>Bangsa <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>Melayu</option>
-              <option>Cina</option>
-              <option>India</option>
-              <option>Lain-lain</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Kategori Pekerjaan <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>Pentadbiran, Pengurusan (Administration, Management)</option>
-              <option>Professional (Professionals)</option>
-              <option>Juruteknik (Technicians and Related Works)</option>
-              <option>Kerja Perkeranian (Clerical Works)</option>
-              <option>Kerja Perkhidmatan, Kedai dan Jualan (Service, Shop and Sales Works)</option>
-              <option>Kerja Kemahiran Pertanian Dan Perikanan (Skilled Agricultural and Fishery Works)</option>
-              <option>Pekerja Pertukangan Dan yang berkaitan (Craft and Related Works)</option>
-              <option>Operator dan Pemasang Logi dan Mesin (Plant and Machine Operators and Assemblers)</option>
-              <option>Pekerja Am (General Occupations)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Jawatan <span class="req">*</span></label>
-            <input type="text" placeholder="Jawatan" />
-          </div>
-
-          <div class="form-group">
-            <label>Tarikh Mula Berkhidmat</label>
-            <input type="date" />
-          </div>
-
-          <div class="form-group">
-            <label>Gaji Pokok (RM) <span class="req">*</span></label>
-            <input type="text" placeholder="Contoh: 1500.00" />
-          </div>
-
-          <div class="form-group">
-            <label>Jenis Gaji <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>Sebulan</option>
-              <option>Sehari</option>
-              <option>Sejam</option>
-              <option>Lain-lain</option>
-            </select>
-          </div>
-
-          <div class="form-group full-width">
-            <label>Alamat Kediaman <span class="req">*</span></label>
-            <div class="address-stack">
-              <input type="text" placeholder="Baris 1" />
-              <input type="text" placeholder="Baris 2" />
-              <input type="text" placeholder="Baris 3" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Poskod <span class="req">*</span></label>
-            <input type="text" placeholder="Contoh: 86000" />
-          </div>
-
-          <div class="form-group">
-            <label>Negeri <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>Johor</option>
-              <option>Kedah</option>
-              <option>Kelantan</option>
-              <option>Melaka</option>
-              <option>Negeri Sembilan</option>
-              <option>Pahang</option>
-              <option>Perak</option>
-              <option>Perlis</option>
-              <option>Pulau Pinang</option>
-              <option>Sabah</option>
-              <option>Sarawak</option>
-              <option>Selangor</option>
-              <option>Terengganu</option>
-              <option>W.P. Kuala Lumpur</option>
-              <option>W.P. Labuan</option>
-              <option>W.P. Putrajaya</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Bandar <span class="req">*</span></label>
-            <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
-          </div>
-
-          <div class="form-group">
-            <label>No. Tel (H/p)</label>
-            <input type="text" placeholder="Contoh: 012-3456789" />
-          </div>
-        </div>
-      </section>
-
-      <!-- KAD 2: MAKLUMAT MAJIKAN / OKS (1 ROW PENUH) -->
-      <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">Maklumat Majikan / OKS</h2>
-          <div class="header-links">
-            <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
-            <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Jenis Pendaftaran <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>SSM (Sdn. Bhd./Bhd.)</option>
-              <option>SSM (Enterprise)</option>
-              <option>MyKad</option>
-              <option>Lain-lain</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Nombor Pendaftaran <span class="req">*</span></label>
-            <input type="text" placeholder="Masukkan nombor pendaftaran syarikat/OKS" />
-          </div>
-
-          <div class="form-group full-width">
-            <label>Nama Syarikat / Nama Organisasi (OKS) <span class="req">*</span></label>
-            <input 
-              type="text" 
-              id="namaMajikanInput" 
-              placeholder="Contoh: ALPHA GUARD SECURITY SERVICES SDN. BHD." 
-              oninput="syncOksName(this.value)"
-            />
-            <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
-          </div>
-
-          <div class="form-group full-width">
-            <label>Alamat Majikan / OKS <span class="req">*</span></label>
-            <div class="address-stack">
-              <input type="text" placeholder="Baris 1" />
-              <input type="text" placeholder="Baris 2" />
-              <input type="text" placeholder="Baris 3" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Poskod <span class="req">*</span></label>
-            <input type="text" placeholder="Contoh: 86000" />
-          </div>
-
-          <div class="form-group">
-            <label>Negeri <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>Johor</option>
-              <option>Kedah</option>
-              <option>Kelantan</option>
-              <option>Melaka</option>
-              <option>Negeri Sembilan</option>
-              <option>Pahang</option>
-              <option>Perak</option>
-              <option>Perlis</option>
-              <option>Pulau Pinang</option>
-              <option>Sabah</option>
-              <option>Sarawak</option>
-              <option>Selangor</option>
-              <option>Terengganu</option>
-              <option>W.P. Kuala Lumpur</option>
-              <option>W.P. Labuan</option>
-              <option>W.P. Putrajaya</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Bandar <span class="req">*</span></label>
-            <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
-          </div>
-
-          <div class="form-group">
-            <label>No. Tel Pejabat</label>
-            <input type="text" placeholder="Contoh: 07-1234567" />
-          </div>
-
-          <div class="form-group">
-            <label>No. Tel (H/p)</label>
-            <input type="text" placeholder="Contoh: 012-3456789" />
-          </div>
-
-          <div class="form-group">
-            <label>E-mel</label>
-            <input type="email" placeholder="Contoh: syarikat@email.com" />
-          </div>
-
-          <div class="form-group">
-            <label>Nama Pengurus / Wakil OKS</label>
-            <input type="text" placeholder="Nama pengurus atau individu untuk dihubungi" />
-          </div>
-
-          <div class="form-group">
-            <label>Sektor <span class="req">*</span></label>
-            <select>
-              <option value="">-Sila Pilih-</option>
-              <option>Perkhidmatan</option>
-              <option>Pembuatan</option>
-              <option>Pembinaan</option>
-              <option>Perladangan</option>
-              <option>Lain-lain</option>
-            </select>
-          </div>
-
-          <div class="form-group full-width">
-            <label>Jenis Perniagaan <span class="req">*</span></label>
-            <input type="text" placeholder="Masukkan jenis perniagaan" />
-          </div>
-        </div>
-      </section>
-
-      <!-- KAD 3: MAKLUMAT KESALAHAN / SIASATAN & ULASAN PEGAWAI -->
-      <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">Butiran Kesalahan & Ulasan Pegawai Penyiasat</h2>
-          <button type="button" class="btn btn-outline">+ Tambah Kesalahan / Seksyen</button>
-        </div>
-
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 60px;">Bil.</th>
-              <th>Akta / Seksyen Kesalahan</th>
-              <th>Keterangan Ringkas Kesalahan</th>
-              <th style="width: 140px;">Tindakan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="4" style="text-align: center; color: #64748b;">
-                Tiada maklumat kesalahan direkodkan.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="form-group full-width" style="margin-top: 20px;">
-          <label>Ulasan / Catatan Pegawai Penyiasat</label>
-          <textarea rows="3" placeholder="Taipkan ulasan rasmi atau catatan kertas siasatan di sini..."></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-primary">Daftar Kertas Siasatan</button>
-        </div>
-      </section>
+        </section>
+      </div>
 
     </div>
 
@@ -1113,7 +1168,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <tr>
               <th style="width: 22%;">No. Kertas Siasatan</th>
               <th style="width: 28%;">Nama Majikan / OKS</th>
-              <th style="width: 22%;">Pekerja / Saksi</th>
+              <th style="width: 22%;">Saksi</th>
               <th style="width: 14%;">Tarikh Daftar</th>
               <th style="width: 14%; text-align: center;">Tindakan</th>
             </tr>
@@ -1172,18 +1227,29 @@ Portal rasmi : jtksm.mohr.gov.my
         viewSenarai.style.display = "block";
       } else {
         viewSenarai.style.display = "none";
-        viewPendaftaran.style.display = "flex";
+        viewPendaftaran.style.display = "block";
       }
     }
 
-    // 3. Auto-extract Nama Majikan / OKS ke Header
+    // 3. Kawalan Tab (Butiran KS vs Maklumat Saksi)
+    function tukarTabKS(namaTab) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+      document.getElementById("tabBtn-" + namaTab).classList.add("active");
+
+      document.getElementById("tabPanel-butiran-ks").style.display =
+        namaTab === "butiran-ks" ? "flex" : "none";
+      document.getElementById("tabPanel-maklumat-saksi").style.display =
+        namaTab === "maklumat-saksi" ? "flex" : "none";
+    }
+
+    // 4. Auto-extract Nama Majikan / OKS ke Header
     function syncOksName(value) {
       const oksDisplay = document.getElementById("oksDisplay");
       const trimmed = value.trim();
       oksDisplay.textContent = trimmed ? trimmed.toUpperCase() : "-";
     }
 
-    // 4. Kawalan Butir-butir Pengadu (MyKad / Pasport, Umur, Jantina & Poskod)
+    // 5. Kawalan Butir-butir Pengadu (MyKad / Pasport, Umur, Jantina & Poskod)
     function kawalJenisDaftarPengaduKS() {
       const jenis = document.getElementById("jenisDaftarPengaduKS").value;
       const inpId = document.getElementById("noIdPengaduKS");
@@ -1288,7 +1354,7 @@ Portal rasmi : jtksm.mohr.gov.my
       }
     }
 
-    // 5. Kawalan Dropdown Multi-Select Checkbox Akta JTKSM
+    // 6. Kawalan Dropdown Multi-Select Checkbox Akta JTKSM
     const aktaTrigger = document.getElementById("aktaTrigger");
     const aktaDropdown = document.getElementById("aktaDropdown");
     const aktaMultiselect = document.getElementById("aktaMultiselect");
