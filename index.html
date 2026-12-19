@@ -1008,148 +1008,126 @@ Portal rasmi : jtksm.mohr.gov.my
       <!-- ================= TAB 2: FOLIO A (PENGADU & MAKLUMAT SAKSI) ================= -->
       <div id="tabPanel-folio-a" class="cards-stack" style="display: none;">
 
-        <!-- KAD ATAS: PENGADU (SALINAN DARI MAKLUMAT SAKSI) -->
+        <!-- KAD ATAS: PENGADU (2 LAJUR SEIMBANG + BUTIR-BUTIR PENGADUAN) -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Pengadu</h2>
           </div>
 
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Jenis Pendaftaran <span class="req">*</span></label>
-              <select>
-                <option value="MyKad" selected>MyKad</option>
-                <option value="Pasport">Pasport</option>
-              </select>
-            </div>
+          <div class="form-grid" style="align-items: start;">
+            <!-- LAJUR KIRI: BUTIRAN PENGENALAN, JAWATAN & HUBUNGAN -->
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Jenis Pendaftaran <span class="req">*</span></label>
+                  <select id="jenisDaftarPengaduFA">
+                    <option value="MyKad" selected>MyKad</option>
+                    <option value="Pasport">Pasport</option>
+                  </select>
+                </div>
 
-            <div class="form-group">
-              <label>No. MyKad / Pasport <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 880101-01-1234" />
-            </div>
+                <div class="form-group">
+                  <label>No. MyKad / Pasport <span class="req">*</span></label>
+                  <input type="text" id="noIdPengaduFA" placeholder="Contoh: 820608-01-6011" />
+                </div>
+              </div>
 
-            <div class="form-group">
-              <label>Warganegara <span class="req">*</span></label>
-              <input type="text" value="Malaysia" />
-            </div>
+              <div class="form-group">
+                <label>Nama Penuh <span class="req">*</span></label>
+                <input type="text" id="namaPengaduFA" placeholder="Nama penuh pengadu" />
+              </div>
 
-            <div class="form-group">
-              <label>Nama Penuh <span class="req">*</span></label>
-              <input type="text" placeholder="Nama penuh pengadu" />
-            </div>
+              <div class="form-group">
+                <label>Jawatan <span class="req">*</span></label>
+                <input type="text" id="jawatanPengaduFA" placeholder="Contoh: Ketua Pejabat Tenaga Kerja Kluang" oninput="kemaskiniButirPengaduanFA()" />
+              </div>
 
-            <div class="form-group">
-              <label>Jantina <span class="req">*</span></label>
-              <div class="radio-group">
-                <label><input type="radio" name="jantinaPengaduFolioA" value="Lelaki" /> Lelaki</label>
-                <label><input type="radio" name="jantinaPengaduFolioA" value="Perempuan" /> Perempuan</label>
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>No. Tel (H/p)</label>
+                  <input type="text" id="telPengaduFA" placeholder="Contoh: 019-7303020" />
+                </div>
+
+                <div class="form-group">
+                  <label>Emel</label>
+                  <input type="email" id="emelPengaduFA" placeholder="Contoh: nama@mohr.gov.my" />
+                </div>
               </div>
             </div>
 
-            <div class="form-group">
-              <label>Umur <span class="req">*</span></label>
-              <input type="text" placeholder="Automatik dikira dari No. MyKad" readonly />
-            </div>
+            <!-- LAJUR KANAN: ALAMAT KEDIAMAN & POSKOD / NEGERI / BANDAR -->
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="form-group">
+                <label>Alamat Kediaman <span class="req">*</span></label>
+                <div class="address-stack">
+                  <input type="text" id="alamatPengaduFA1" placeholder="Baris 1" />
+                  <input type="text" id="alamatPengaduFA2" placeholder="Baris 2" />
+                  <input type="text" id="alamatPengaduFA3" placeholder="Baris 3" />
+                </div>
+              </div>
 
-            <div class="form-group">
-              <label>Bangsa <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Melayu</option>
-                <option>Cina</option>
-                <option>India</option>
-                <option>Lain-lain</option>
-              </select>
-            </div>
+              <div style="display: grid; grid-template-columns: 110px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <label>Poskod <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="poskodPengaduFA"
+                    placeholder="86000"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriPengaduFA', 'bandarPengaduFA');"
+                  />
+                </div>
 
-            <div class="form-group">
-              <label>Kategori Pekerjaan <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Pentadbiran, Pengurusan (Administration, Management)</option>
-                <option>Professional (Professionals)</option>
-                <option>Juruteknik (Technicians and Related Works)</option>
-                <option>Kerja Perkeranian (Clerical Works)</option>
-                <option>Kerja Perkhidmatan, Kedai dan Jualan (Service, Shop and Sales Works)</option>
-                <option>Kerja Kemahiran Pertanian Dan Perikanan (Skilled Agricultural and Fishery Works)</option>
-                <option>Pekerja Pertukangan Dan yang berkaitan (Craft and Related Works)</option>
-                <option>Operator dan Pemasang Logi dan Mesin (Plant and Machine Operators and Assemblers)</option>
-                <option>Pekerja Am (General Occupations)</option>
-              </select>
-            </div>
+                <div class="form-group">
+                  <label>Negeri <span class="req">*</span></label>
+                  <select id="negeriPengaduFA">
+                    <option value="">-Sila Pilih-</option>
+                    <option>Johor</option>
+                    <option>Kedah</option>
+                    <option>Kelantan</option>
+                    <option>Melaka</option>
+                    <option>Negeri Sembilan</option>
+                    <option>Pahang</option>
+                    <option>Perak</option>
+                    <option>Perlis</option>
+                    <option>Pulau Pinang</option>
+                    <option>Sabah</option>
+                    <option>Sarawak</option>
+                    <option>Selangor</option>
+                    <option>Terengganu</option>
+                    <option>W.P. Kuala Lumpur</option>
+                    <option>W.P. Labuan</option>
+                    <option>W.P. Putrajaya</option>
+                  </select>
+                </div>
 
-            <div class="form-group">
-              <label>Jawatan <span class="req">*</span></label>
-              <input type="text" placeholder="Jawatan" />
-            </div>
-
-            <div class="form-group">
-              <label>Tarikh Mula Berkhidmat</label>
-              <input type="date" />
-            </div>
-
-            <div class="form-group">
-              <label>Gaji Pokok (RM) <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 1500.00" />
-            </div>
-
-            <div class="form-group">
-              <label>Jenis Gaji <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Sebulan</option>
-                <option>Sehari</option>
-                <option>Sejam</option>
-                <option>Lain-lain</option>
-              </select>
-            </div>
-
-            <div class="form-group full-width">
-              <label>Alamat Kediaman <span class="req">*</span></label>
-              <div class="address-stack">
-                <input type="text" placeholder="Baris 1" />
-                <input type="text" placeholder="Baris 2" />
-                <input type="text" placeholder="Baris 3" />
+                <div class="form-group">
+                  <label>Bandar <span class="req">*</span></label>
+                  <input type="text" id="bandarPengaduFA" placeholder="Bandar" />
+                </div>
               </div>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label>Poskod <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 86000" />
-            </div>
+          <hr class="sub-divider" />
 
-            <div class="form-group">
-              <label>Negeri <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Johor</option>
-                <option>Kedah</option>
-                <option>Kelantan</option>
-                <option>Melaka</option>
-                <option>Negeri Sembilan</option>
-                <option>Pahang</option>
-                <option>Perak</option>
-                <option>Perlis</option>
-                <option>Pulau Pinang</option>
-                <option>Sabah</option>
-                <option>Sarawak</option>
-                <option>Selangor</option>
-                <option>Terengganu</option>
-                <option>W.P. Kuala Lumpur</option>
-                <option>W.P. Labuan</option>
-                <option>W.P. Putrajaya</option>
-              </select>
+          <!-- BUTIR-BUTIR PENGADUAN (AUTO-EXTRACT MAKLUMAT SISTEM) -->
+          <div class="form-group full-width">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
+              <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENGADUAN</label>
+              <button type="button" class="btn btn-outline" style="padding: 5px 12px; font-size: 12px;" onclick="kemaskiniButirPengaduanFA(true)">
+                🔄 Segerak Maklumat dari Sistem
+              </button>
             </div>
-
-            <div class="form-group">
-              <label>Bandar <span class="req">*</span></label>
-              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
-            </div>
-
-            <div class="form-group">
-              <label>No. Tel (H/p)</label>
-              <input type="text" placeholder="Contoh: 012-3456789" />
-            </div>
+            <textarea
+              id="butirPengaduanFA"
+              rows="6"
+              style="line-height: 1.55; text-align: justify;"
+              oninput="this.dataset.manualEdit = 'true';"
+            >Aduan kata—
+Pada 7 Oktober 2026, sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor di Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W)) yang beralamat di NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.
+Itu sahaja aduan saya.</textarea>
+            <span class="helper-text">*Maklumat nama OKS, no. pendaftaran syarikat, alamat OKS, jawatan pengadu, dan alamat tempat bekerja akan dikemas kini secara automatik daripada sistem apabila diisi.</span>
           </div>
         </section>
 
@@ -1655,6 +1633,90 @@ Portal rasmi : jtksm.mohr.gov.my
         });
       }
     }
+
+    // 7. Auto-Extract Maklumat Sistem ke BUTIR-BUTIR PENGADUAN (Folio A)
+    function kemaskiniButirPengaduanFA(paksaReset = false) {
+      const boxTeks = document.getElementById("butirPengaduanFA");
+      if (!boxTeks) return;
+      if (boxTeks.dataset.manualEdit === "true" && !paksaReset) return;
+      if (paksaReset) boxTeks.dataset.manualEdit = "false";
+
+      // Ekstrak Jawatan Pengadu (Folio A)
+      const jawatanVal =
+        document.getElementById("jawatanPengaduFA")?.value.trim() ||
+        "Ketua Pejabat Tenaga Kerja Kluang";
+
+      // Ekstrak Alamat Tempat Bekerja Pengadu (dari Tab Butiran KS)
+      const alamatKerjaGabung = [
+        document.getElementById("alamatKerjaPengadu1")?.value.trim(),
+        document.getElementById("alamatKerjaPengadu2")?.value.trim(),
+        document.getElementById("alamatKerjaPengadu3")?.value.trim(),
+        [
+          document.getElementById("poskodKerjaPengadu")?.value.trim(),
+          document.getElementById("bandarKerjaPengadu")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriKerjaPengadu")?.value.trim()
+      ].filter(Boolean).join(", ") || "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
+
+      // Ekstrak Nama OKS
+      const namaOksVal =
+        document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() ||
+        "ALPHA GUARD SECURITY SERVICES SDN. BHD.";
+
+      // Ekstrak No. Pendaftaran OKS & Alamat OKS dari kad Orang Kena Saman (OKS)
+      const kadOks = document.getElementById("namaMajikanInput")?.closest(".card");
+      const inputsOks = kadOks ? kadOks.querySelectorAll('input[type="text"]') : [];
+      const noPendOksVal =
+        inputsOks[0]?.value.trim().toUpperCase() || "199401010996 (296675-W)";
+
+      const alamatOksGabung = [
+        inputsOks[2]?.value.trim(),
+        inputsOks[3]?.value.trim(),
+        inputsOks[4]?.value.trim(),
+        [
+          document.getElementById("poskodOks1")?.value.trim(),
+          document.getElementById("bandarOks1")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriOks1")?.value.trim()
+      ].filter(Boolean).join(", ").toUpperCase() ||
+        "NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR";
+
+      boxTeks.value =
+        `Aduan kata—\n` +
+        `Pada 7 Oktober 2026, sebagai ${jawatanVal}, Johor di ${alamatKerjaGabung}, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ${namaOksVal} (No. Pendaftaran Syarikat: ${noPendOksVal}) yang beralamat di ${alamatOksGabung} yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.\n` +
+        `Itu sahaja aduan saya.`;
+    }
+
+    // Segerakkan Butir-butir Pengadu secara automatik apabila bertukar ke Tab Folio A
+    const _asalTukarTabKS = tukarTabKS;
+    tukarTabKS = function (namaTab) {
+      _asalTukarTabKS(namaTab);
+      if (namaTab === "folio-a") {
+        // Auto-isi Nama, No. ID, No. Tel & Alamat Rumah Pengadu dari Butiran KS jika Folio A masih kosong
+        const namaKS = document.getElementById("namaPengaduKS")?.value.trim();
+        const idKS = document.getElementById("noIdPengaduKS")?.value.trim();
+        const telKS = document.getElementById("telRumahPengadu")?.value.trim();
+
+        if (namaKS && !document.getElementById("namaPengaduFA").value) {
+          document.getElementById("namaPengaduFA").value = namaKS;
+        }
+        if (idKS && !document.getElementById("noIdPengaduFA").value) {
+          document.getElementById("noIdPengaduFA").value = idKS;
+        }
+        if (telKS && !document.getElementById("telPengaduFA").value) {
+          document.getElementById("telPengaduFA").value = telKS;
+        }
+        if (!document.getElementById("alamatPengaduFA1").value) {
+          document.getElementById("alamatPengaduFA1").value = document.getElementById("alamatRumahPengadu1")?.value || "";
+          document.getElementById("alamatPengaduFA2").value = document.getElementById("alamatRumahPengadu2")?.value || "";
+          document.getElementById("alamatPengaduFA3").value = document.getElementById("alamatRumahPengadu3")?.value || "";
+          document.getElementById("poskodPengaduFA").value = document.getElementById("poskodRumahPengadu")?.value || "";
+          document.getElementById("negeriPengaduFA").value = document.getElementById("negeriRumahPengadu")?.value || "";
+          document.getElementById("bandarPengaduFA").value = document.getElementById("bandarRumahPengadu")?.value || "";
+        }
+        kemaskiniButirPengaduanFA(false);
+      }
+    };
   </script>
 </body>
 </html>
