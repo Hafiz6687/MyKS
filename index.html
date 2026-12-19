@@ -1044,12 +1044,12 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
 
                 <div class="form-group">
-                  <input type="email" id="emelPengaduFA" placeholder="Emel" />
+                  <input type="text" id="telKerjaPengaduFA" placeholder="No. Tel (Pej) *" />
                 </div>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: NAMA PENUH PENGADU & JAWATAN (MENGGANTIKAN TEMPAT ATTACHMENT 1) -->
+            <!-- LAJUR KANAN: NAMA PENUH PENGADU & JAWATAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
                 <input type="text" id="namaPengaduFA" placeholder="Nama penuh pengadu" />
@@ -1061,7 +1061,7 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
           </div>
 
-          <!-- BARIS DEMOGRAFI PENGADU (WARGANEGARA, BANGSA, JANTINA & UMUR) -->
+          <!-- BARIS DEMOGRAFI PENGADU: (KIRI: WARGANEGARA & BANGSA | KANAN: [JANTINA & UMUR] + [EMEL]) -->
           <div class="form-grid" style="align-items: start; margin-top: 16px;">
             <div class="nested-2col">
               <div class="form-group">
@@ -1088,17 +1088,27 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
 
             <div class="nested-2col">
-              <div class="form-group">
-                <label>Jantina <span class="req">*</span></label>
-                <div class="radio-group">
-                  <label><input type="radio" name="jantinaPengaduFA" value="Lelaki" /> Lelaki</label>
-                  <label><input type="radio" name="jantinaPengaduFA" value="Perempuan" /> Perempuan</label>
+              <!-- LAJUR KIRI DIBAHAGI 2 LAGI: JANTINA (DROPDOWN) & UMUR ('Auto' / 'Umur') -->
+              <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
+                <div class="form-group">
+                  <label>Jantina <span class="req">*</span></label>
+                  <select id="jantinaPengaduFA">
+                    <option value="">-Pilih-</option>
+                    <option value="Lelaki">Lelaki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Umur <span class="req">*</span></label>
+                  <input type="text" id="umurPengaduFA" placeholder="Auto" readonly />
                 </div>
               </div>
 
+              <!-- RUANG UMUR ASAL DIAMBIL OLEH EMEL -->
               <div class="form-group">
-                <label>Umur <span class="req">*</span></label>
-                <input type="text" id="umurPengaduFA" placeholder="Automatik dari MyKad" readonly />
+                <label>Emel</label>
+                <input type="email" id="emelPengaduFA" placeholder="Emel" />
               </div>
             </div>
           </div>
@@ -1107,7 +1117,7 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <!-- BAHAGIAN 2 (DI ATAS BUTIR-BUTIR PENGADUAN): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: ATTACHMENT 1 (ALAMAT KEDIAMAN) -->
+            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatPengaduFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1136,7 +1146,7 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR KANAN: ATTACHMENT 2 (ALAMAT TEMPAT BEKERJA) -->
+            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA (SELARI 3 MEDAN DI BAWAH) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatKerjaPengaduFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" oninput="kemaskiniButirPengaduanFA()" />
@@ -1144,7 +1154,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 <input type="text" id="alamatKerjaPengaduFA3" placeholder="Baris 3" oninput="kemaskiniButirPengaduanFA()" />
               </div>
 
-              <div style="display: grid; grid-template-columns: 95px 1fr 1fr 135px; gap: 10px;">
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
                 <div class="form-group">
                   <input
                     type="text"
@@ -1161,10 +1171,6 @@ Portal rasmi : jtksm.mohr.gov.my
 
                 <div class="form-group">
                   <input type="text" id="bandarKerjaPengaduFA" placeholder="Bandar *" oninput="kemaskiniButirPengaduanFA()" />
-                </div>
-
-                <div class="form-group">
-                  <input type="text" id="telKerjaPengaduFA" placeholder="No. Tel (Pej) *" />
                 </div>
               </div>
             </div>
@@ -1841,9 +1847,8 @@ Itu sahaja aduan saya.</textarea>
           const umurKS = document.getElementById("umurPengaduKS")?.value;
           if (umurKS) document.getElementById("umurPengaduFA").value = umurKS;
           const jantinaKS = document.querySelector('input[name="jantinaPengaduKS"]:checked')?.value;
-          if (jantinaKS) {
-            const radFA = document.querySelector(`input[name="jantinaPengaduFA"][value="${jantinaKS}"]`);
-            if (radFA) radFA.checked = true;
+          if (jantinaKS && document.getElementById("jantinaPengaduFA")) {
+            document.getElementById("jantinaPengaduFA").value = jantinaKS;
           }
         }
         if (telKS && !document.getElementById("telPengaduFA").value) {
@@ -1905,7 +1910,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "Malaysia";
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Automatik dari MyKad";
+          inpUmur.placeholder = "Auto";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -1920,7 +1925,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "";
         if (inpUmur) {
           inpUmur.readOnly = false;
-          inpUmur.placeholder = "Masukkan umur";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "none";
@@ -1999,8 +2004,8 @@ Itu sahaja aduan saya.</textarea>
         if (digits.length === 12) {
           const lastDigit = parseInt(digits.charAt(11), 10);
           const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
-          const radio = document.querySelector(`input[name="jantinaPengaduFA"][value="${jantinaAuto}"]`);
-          if (radio) radio.checked = true;
+          const selJantina = document.getElementById("jantinaPengaduFA");
+          if (selJantina) selJantina.value = jantinaAuto;
         }
       } else {
         el.value = el.value.toUpperCase();
