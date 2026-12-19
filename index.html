@@ -1413,11 +1413,20 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
+          <!-- BUTANG TAMBAH SAKSI DI DALAM KAD MAKLUMAT SAKSI -->
           <div class="form-actions">
-            <button type="button" class="btn btn-outline" onclick="tukarTabKS('butiran-ks')">← Kembali ke Butiran KS</button>
-            <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-b')">Seterusnya: Folio B →</button>
+            <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
         </section>
+
+        <!-- BEKAS UNTUK KAD SAKSI TAMBAHAN (SAKSI 2, SAKSI 3, ...) -->
+        <div id="senaraiSaksiTambahanFA" class="cards-stack"></div>
+
+        <!-- BUTANG NAVIGASI FOLIO A (DI LUAR BAHAGIAN MAKLUMAT SAKSI) -->
+        <div class="form-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline" onclick="tukarTabKS('butiran-ks')">← Kembali ke Butiran KS</button>
+          <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-b')">Seterusnya: Folio B →</button>
+        </div>
       </div>
 
       <!-- ================= TAB 3: FOLIO B (ORANG KENA SAMAN (OKS)) ================= -->
@@ -2092,8 +2101,12 @@ Itu sahaja aduan saya.</textarea>
       }
     }
 
+    let dropdownBangsaSaksiAktif = null;
+    let kaunterSaksiFA = 1;
+
     function kawalPilihanBangsaSaksiFA(selEl) {
       if (selEl.value === "Lain-lain") {
+        dropdownBangsaSaksiAktif = selEl;
         const inpModal = document.getElementById("inputBangsaLainModalFA");
         inpModal.value = "";
         document.getElementById("modalBangsaLainSaksi").style.display = "flex";
@@ -2110,7 +2123,7 @@ Itu sahaja aduan saya.</textarea>
         return;
       }
 
-      const selBangsa = document.getElementById("bangsaSaksiFA");
+      const selBangsa = dropdownBangsaSaksiAktif || document.getElementById("bangsaSaksiFA");
       let optCustom = selBangsa.querySelector('option[data-custom="true"]');
       if (!optCustom) {
         optCustom = document.createElement("option");
@@ -2126,10 +2139,258 @@ Itu sahaja aduan saya.</textarea>
     }
 
     function batalBangsaLainSaksiFA() {
-      const selBangsa = document.getElementById("bangsaSaksiFA");
+      const selBangsa = dropdownBangsaSaksiAktif || document.getElementById("bangsaSaksiFA");
       const optCustom = selBangsa.querySelector('option[data-custom="true"]');
       selBangsa.value = optCustom ? optCustom.value : "";
       document.getElementById("modalBangsaLainSaksi").style.display = "none";
+    }
+
+    // 11. Tambah & Padam Kad Maklumat Saksi Tambahan (Saksi 2, Saksi 3, ...)
+    function tambahKadSaksiFA() {
+      kaunterSaksiFA++;
+      const idx = kaunterSaksiFA;
+      const bekas = document.getElementById("senaraiSaksiTambahanFA");
+      const jumlahSemasa = bekas.querySelectorAll(".kad-saksi-tambahan").length + 2;
+
+      const kad = document.createElement("section");
+      kad.className = "card kad-saksi-tambahan";
+      kad.innerHTML = `
+        <div class="card-header">
+          <h2 class="card-title tajuk-saksi-item">Maklumat Saksi ${jumlahSemasa}</h2>
+          <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2; padding: 6px 12px; font-size: 12.5px;" onclick="padamKadSaksiFA(this)">
+            🗑️ Padam Saksi
+          </button>
+        </div>
+
+        <div class="form-grid" style="align-items: stretch;">
+          <!-- LAJUR KIRI -->
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="nested-2col">
+              <div class="form-group">
+                <select id="jenisDaftarSaksiFA_${idx}" onchange="kawalJenisDaftarSaksiDinamik(${idx})">
+                  <option value="">Jenis Pendaftaran</option>
+                  <option value="MyKad">MyKad</option>
+                  <option value="Pasport">Pasport</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="noIdSaksiFA_${idx}"
+                  placeholder="No. MyKad / Pasport"
+                  oninput="formatDanKiraUmurSaksiDinamik(this, ${idx})"
+                  disabled
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <input type="text" id="namaSaksiFA_${idx}" placeholder="Nama penuh saksi" />
+            </div>
+
+            <div class="form-group">
+              <input type="text" id="jawatanSaksiFA_${idx}" placeholder="Jawatan" />
+            </div>
+
+            <div class="nested-2col">
+              <div class="form-group">
+                <input type="text" id="telSaksiFA_${idx}" placeholder="No. Tel (H/p)" />
+              </div>
+
+              <div class="form-group">
+                <input type="email" id="emelSaksiFA_${idx}" placeholder="Emel" />
+              </div>
+            </div>
+          </div>
+
+          <!-- LAJUR KANAN -->
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+              <input type="text" id="alamatSaksiFA1_${idx}" placeholder="Alamat Kediaman (Baris 1)" />
+              <input type="text" id="alamatSaksiFA2_${idx}" placeholder="Baris 2" />
+              <input type="text" id="alamatSaksiFA3_${idx}" placeholder="Baris 3" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="poskodSaksiFA_${idx}"
+                  placeholder="Poskod *"
+                  maxlength="5"
+                  oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriSaksiFA_${idx}', 'bandarSaksiFA_${idx}');"
+                />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="negeriSaksiFA_${idx}" placeholder="Negeri *" />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="bandarSaksiFA_${idx}" placeholder="Bandar *" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
+
+        <div class="form-grid" style="align-items: start;">
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Warganegara <span class="req">*</span></label>
+              <input type="text" id="warganegaraSaksiFA_${idx}" value="Malaysia" />
+            </div>
+
+            <div class="form-group">
+              <label>Bangsa <span class="req">*</span></label>
+              <select id="bangsaSaksiFA_${idx}" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
+                <option value="">Bangsa</option>
+                <option value="Melayu">Melayu</option>
+                <option value="Cina">Cina</option>
+                <option value="India">India</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+              <input
+                type="text"
+                id="bangsaSaksiManualFA_${idx}"
+                placeholder="Nyatakan bangsa (cth: Jawa / Bengali)"
+                style="display: none;"
+              />
+            </div>
+          </div>
+
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Jantina <span class="req">*</span></label>
+              <div class="radio-group">
+                <label><input type="radio" name="jantinaSaksi_${idx}" value="Lelaki" /> Lelaki</label>
+                <label><input type="radio" name="jantinaSaksi_${idx}" value="Perempuan" /> Perempuan</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Umur <span class="req">*</span></label>
+              <input type="text" id="umurSaksiFA_${idx}" placeholder="Automatik dari MyKad" readonly />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
+        </div>
+      `;
+
+      bekas.appendChild(kad);
+      kad.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function padamKadSaksiFA(btnEl) {
+      const kad = btnEl.closest(".kad-saksi-tambahan");
+      if (kad) kad.remove();
+      document.querySelectorAll("#senaraiSaksiTambahanFA .tajuk-saksi-item").forEach((el, i) => {
+        el.textContent = `Maklumat Saksi ${i + 2}`;
+      });
+    }
+
+    function kawalJenisDaftarSaksiDinamik(idx) {
+      const jenis = document.getElementById(`jenisDaftarSaksiFA_${idx}`).value;
+      const inpId = document.getElementById(`noIdSaksiFA_${idx}`);
+      const inpWarga = document.getElementById(`warganegaraSaksiFA_${idx}`);
+      const inpUmur = document.getElementById(`umurSaksiFA_${idx}`);
+      const selBangsa = document.getElementById(`bangsaSaksiFA_${idx}`);
+      const inpBangsaManual = document.getElementById(`bangsaSaksiManualFA_${idx}`);
+      if (!inpId) return;
+
+      inpId.value = "";
+      if (inpUmur) inpUmur.value = "";
+      if (inpBangsaManual) inpBangsaManual.value = "";
+
+      if (selBangsa) {
+        const optCustom = selBangsa.querySelector('option[data-custom="true"]');
+        if (optCustom) optCustom.remove();
+        selBangsa.value = "";
+      }
+
+      if (!jenis) {
+        inpId.disabled = true;
+        inpId.placeholder = "No. MyKad / Pasport";
+        if (selBangsa) {
+          selBangsa.style.display = "block";
+          selBangsa.disabled = true;
+          selBangsa.options[0].textContent = "Bangsa";
+        }
+        if (inpBangsaManual) inpBangsaManual.style.display = "none";
+      } else if (jenis === "MyKad") {
+        inpId.disabled = false;
+        inpId.maxLength = 14;
+        inpId.placeholder = "Cth: 880101-01-1234";
+        if (inpWarga) inpWarga.value = "Malaysia";
+        if (inpUmur) {
+          inpUmur.readOnly = true;
+          inpUmur.placeholder = "Automatik dari MyKad";
+        }
+        if (selBangsa) {
+          selBangsa.style.display = "block";
+          selBangsa.disabled = false;
+          selBangsa.options[0].textContent = "-Sila Pilih-";
+        }
+        if (inpBangsaManual) inpBangsaManual.style.display = "none";
+        inpId.focus();
+      } else {
+        inpId.disabled = false;
+        inpId.maxLength = 20;
+        inpId.placeholder = "Cth: A12345678";
+        if (inpWarga) inpWarga.value = "";
+        if (inpUmur) {
+          inpUmur.readOnly = false;
+          inpUmur.placeholder = "Masukkan umur";
+        }
+        if (selBangsa) {
+          selBangsa.style.display = "none";
+          selBangsa.disabled = true;
+        }
+        if (inpBangsaManual) inpBangsaManual.style.display = "block";
+        inpId.focus();
+      }
+    }
+
+    function formatDanKiraUmurSaksiDinamik(el, idx) {
+      const jenis = document.getElementById(`jenisDaftarSaksiFA_${idx}`).value;
+      if (jenis !== "MyKad") {
+        el.value = el.value.toUpperCase();
+        return;
+      }
+
+      let digits = el.value.replace(/\D/g, "").slice(0, 12);
+      if (digits.length > 8) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+      } else if (digits.length > 6) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
+      } else {
+        el.value = digits;
+      }
+
+      const inpUmur = document.getElementById(`umurSaksiFA_${idx}`);
+      if (inpUmur) {
+        if (digits.length >= 6) {
+          const yy = parseInt(digits.slice(0, 2), 10);
+          const currentYear = new Date().getFullYear();
+          const currentYY = currentYear % 100;
+          const birthYear = yy <= currentYY ? 2000 + yy : 1900 + yy;
+          inpUmur.value = `${currentYear - birthYear} Tahun`;
+        } else {
+          inpUmur.value = "";
+        }
+      }
+
+      if (digits.length === 12) {
+        const lastDigit = parseInt(digits.charAt(11), 10);
+        const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+        const radio = document.querySelector(`input[name="jantinaSaksi_${idx}"][value="${jantinaAuto}"]`);
+        if (radio) radio.checked = true;
+      }
     }
 
     function formatDanKiraUmurSaksiFA(el) {
@@ -2173,7 +2434,7 @@ Itu sahaja aduan saya.</textarea>
   <!-- MODAL POP-UP BANGSA LAIN (MAKLUMAT SAKSI) -->
   <div id="modalBangsaLainSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; align-items: center; justify-content: center; padding: 16px;">
     <div style="background: #ffffff; width: 100%; max-width: 420px; border-radius: 10px; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);">
-      <div style="font-size: 15.5px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
+      <div id="tajukModalBangsaSaksi" style="font-size: 15.5px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
         Nyatakan Bangsa Saksi
       </div>
       <div class="form-group" style="margin-bottom: 16px;">
