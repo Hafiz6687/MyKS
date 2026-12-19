@@ -1201,28 +1201,86 @@ Itu sahaja aduan saya.</textarea>
             <h2 class="card-title">Maklumat Saksi</h2>
           </div>
 
+          <!-- BAHAGIAN ATAS: SUSUNAN SEPERTI PENGADU (2 LAJUR SEIMBANG) -->
+          <div class="form-grid" style="align-items: stretch;">
+            <!-- LAJUR KIRI -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="nested-2col">
+                <div class="form-group">
+                  <select id="jenisDaftarSaksiFA" onchange="kawalJenisDaftarSaksiFA()">
+                    <option value="">Jenis Pendaftaran</option>
+                    <option value="MyKad">MyKad</option>
+                    <option value="Pasport">Pasport</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="noIdSaksiFA"
+                    placeholder="No. MyKad / Pasport"
+                    oninput="formatDanKiraUmurSaksiFA(this)"
+                    disabled
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="namaSaksiFA" placeholder="Nama penuh saksi" />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="jawatanSaksiFA" placeholder="Jawatan" />
+              </div>
+
+              <div class="nested-2col">
+                <div class="form-group">
+                  <input type="text" id="telSaksiFA" placeholder="No. Tel (H/p)" />
+                </div>
+
+                <div class="form-group">
+                  <input type="email" id="emelSaksiFA" placeholder="Emel" />
+                </div>
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatSaksiFA1" placeholder="Alamat Kediaman (Baris 1)" />
+                <input type="text" id="alamatSaksiFA2" placeholder="Baris 2" />
+                <input type="text" id="alamatSaksiFA3" placeholder="Baris 3" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodSaksiFA"
+                    placeholder="Poskod *"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriSaksiFA', 'bandarSaksiFA');"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="negeriSaksiFA" placeholder="Negeri *" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarSaksiFA" placeholder="Bandar *" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- MAKLUMAT LAIN SAKSI YANG DIKEKALKAN (UNTUK DISUSUN SEMULA NANTI) -->
           <div class="form-grid">
             <div class="form-group">
-              <label>Jenis Pendaftaran <span class="req">*</span></label>
-              <select>
-                <option value="MyKad" selected>MyKad</option>
-                <option value="Pasport">Pasport</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>No. MyKad / Pasport <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 880101-01-1234" />
-            </div>
-
-            <div class="form-group">
               <label>Warganegara <span class="req">*</span></label>
-              <input type="text" value="Malaysia" />
-            </div>
-
-            <div class="form-group">
-              <label>Nama Penuh <span class="req">*</span></label>
-              <input type="text" placeholder="Nama penuh saksi" />
+              <input type="text" id="warganegaraSaksiFA" value="Malaysia" />
             </div>
 
             <div class="form-group">
@@ -1235,12 +1293,12 @@ Itu sahaja aduan saya.</textarea>
 
             <div class="form-group">
               <label>Umur <span class="req">*</span></label>
-              <input type="text" placeholder="Automatik dikira dari No. MyKad" readonly />
+              <input type="text" id="umurSaksiFA" placeholder="Automatik dikira dari No. MyKad" readonly />
             </div>
 
             <div class="form-group">
               <label>Bangsa <span class="req">*</span></label>
-              <select>
+              <select id="bangsaSaksiFA">
                 <option value="">-Sila Pilih-</option>
                 <option>Melayu</option>
                 <option>Cina</option>
@@ -1251,7 +1309,7 @@ Itu sahaja aduan saya.</textarea>
 
             <div class="form-group">
               <label>Kategori Pekerjaan <span class="req">*</span></label>
-              <select>
+              <select id="kategoriPekerjaanSaksiFA">
                 <option value="">-Sila Pilih-</option>
                 <option>Pentadbiran, Pengurusan (Administration, Management)</option>
                 <option>Professional (Professionals)</option>
@@ -1266,76 +1324,24 @@ Itu sahaja aduan saya.</textarea>
             </div>
 
             <div class="form-group">
-              <label>Jawatan <span class="req">*</span></label>
-              <input type="text" placeholder="Jawatan" />
-            </div>
-
-            <div class="form-group">
               <label>Tarikh Mula Berkhidmat</label>
-              <input type="date" />
+              <input type="date" id="tarikhMulaSaksiFA" />
             </div>
 
             <div class="form-group">
               <label>Gaji Pokok (RM) <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 1500.00" />
+              <input type="text" id="gajiPokokSaksiFA" placeholder="Contoh: 1500.00" />
             </div>
 
             <div class="form-group">
               <label>Jenis Gaji <span class="req">*</span></label>
-              <select>
+              <select id="jenisGajiSaksiFA">
                 <option value="">-Sila Pilih-</option>
                 <option>Sebulan</option>
                 <option>Sehari</option>
                 <option>Sejam</option>
                 <option>Lain-lain</option>
               </select>
-            </div>
-
-            <div class="form-group full-width">
-              <label>Alamat Kediaman <span class="req">*</span></label>
-              <div class="address-stack">
-                <input type="text" placeholder="Baris 1" />
-                <input type="text" placeholder="Baris 2" />
-                <input type="text" placeholder="Baris 3" />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>Poskod <span class="req">*</span></label>
-              <input type="text" placeholder="Contoh: 86000" />
-            </div>
-
-            <div class="form-group">
-              <label>Negeri <span class="req">*</span></label>
-              <select>
-                <option value="">-Sila Pilih-</option>
-                <option>Johor</option>
-                <option>Kedah</option>
-                <option>Kelantan</option>
-                <option>Melaka</option>
-                <option>Negeri Sembilan</option>
-                <option>Pahang</option>
-                <option>Perak</option>
-                <option>Perlis</option>
-                <option>Pulau Pinang</option>
-                <option>Sabah</option>
-                <option>Sarawak</option>
-                <option>Selangor</option>
-                <option>Terengganu</option>
-                <option>W.P. Kuala Lumpur</option>
-                <option>W.P. Labuan</option>
-                <option>W.P. Putrajaya</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Bandar <span class="req">*</span></label>
-              <input type="text" placeholder="Auto-isi dari poskod atau taip bandar" />
-            </div>
-
-            <div class="form-group">
-              <label>No. Tel (H/p)</label>
-              <input type="text" placeholder="Contoh: 012-3456789" />
             </div>
           </div>
 
@@ -1834,6 +1840,80 @@ Itu sahaja aduan saya.</textarea>
         el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
       } else {
         el.value = digits;
+      }
+    }
+
+    // 10. Kawalan Medan No. MyKad / Pasport & Auto-Kira Umur/Jantina Saksi (Folio A)
+    function kawalJenisDaftarSaksiFA() {
+      const jenis = document.getElementById("jenisDaftarSaksiFA").value;
+      const inpId = document.getElementById("noIdSaksiFA");
+      const inpWarga = document.getElementById("warganegaraSaksiFA");
+      const inpUmur = document.getElementById("umurSaksiFA");
+      if (!inpId) return;
+
+      inpId.value = "";
+      if (inpUmur) inpUmur.value = "";
+
+      if (!jenis) {
+        inpId.disabled = true;
+        inpId.placeholder = "No. MyKad / Pasport";
+      } else if (jenis === "MyKad") {
+        inpId.disabled = false;
+        inpId.maxLength = 14;
+        inpId.placeholder = "Cth: 880101-01-1234";
+        if (inpWarga) inpWarga.value = "Malaysia";
+        if (inpUmur) {
+          inpUmur.readOnly = true;
+          inpUmur.placeholder = "Automatik dikira dari No. MyKad";
+        }
+        inpId.focus();
+      } else {
+        inpId.disabled = false;
+        inpId.maxLength = 20;
+        inpId.placeholder = "Cth: A12345678";
+        if (inpWarga) inpWarga.value = "";
+        if (inpUmur) {
+          inpUmur.readOnly = false;
+          inpUmur.placeholder = "Masukkan umur";
+        }
+        inpId.focus();
+      }
+    }
+
+    function formatDanKiraUmurSaksiFA(el) {
+      const jenis = document.getElementById("jenisDaftarSaksiFA").value;
+      if (jenis !== "MyKad") {
+        el.value = el.value.toUpperCase();
+        return;
+      }
+
+      let digits = el.value.replace(/\D/g, "").slice(0, 12);
+      if (digits.length > 8) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+      } else if (digits.length > 6) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
+      } else {
+        el.value = digits;
+      }
+
+      const inpUmur = document.getElementById("umurSaksiFA");
+      if (inpUmur) {
+        if (digits.length >= 6) {
+          const yy = parseInt(digits.slice(0, 2), 10);
+          const currentYear = new Date().getFullYear();
+          const currentYY = currentYear % 100;
+          const birthYear = yy <= currentYY ? 2000 + yy : 1900 + yy;
+          inpUmur.value = `${currentYear - birthYear} Tahun`;
+        } else {
+          inpUmur.value = "";
+        }
+      }
+
+      if (digits.length === 12) {
+        const lastDigit = parseInt(digits.charAt(11), 10);
+        const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+        const radio = document.querySelector(`input[name="jantinaSaksi"][value="${jantinaAuto}"]`);
+        if (radio) radio.checked = true;
       }
     }
   </script>
