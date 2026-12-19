@@ -1019,7 +1019,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="nested-2col">
                 <div class="form-group">
-                  <select id="jenisDaftarPengaduFA">
+                  <select id="jenisDaftarPengaduFA" onchange="kawalJenisDaftarPengaduFA()">
                     <option value="">Jenis Pendaftaran</option>
                     <option value="MyKad">MyKad</option>
                     <option value="Pasport">Pasport</option>
@@ -1027,7 +1027,13 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="noIdPengaduFA" placeholder="No. MyKad / Pasport" />
+                  <input
+                    type="text"
+                    id="noIdPengaduFA"
+                    placeholder="No. MyKad / Pasport"
+                    oninput="formatIdPengaduFA(this)"
+                    disabled
+                  />
                 </div>
               </div>
 
@@ -1672,6 +1678,9 @@ Itu sahaja aduan saya.</textarea>
           document.getElementById("namaPengaduFA").value = namaKS;
         }
         if (idKS && !document.getElementById("noIdPengaduFA").value) {
+          const jenisKS = document.getElementById("jenisDaftarPengaduKS")?.value || "MyKad";
+          document.getElementById("jenisDaftarPengaduFA").value = jenisKS;
+          kawalJenisDaftarPengaduFA();
           document.getElementById("noIdPengaduFA").value = idKS;
         }
         if (telKS && !document.getElementById("telPengaduFA").value) {
@@ -1688,6 +1697,46 @@ Itu sahaja aduan saya.</textarea>
         kemaskiniButirPengaduanFA(false);
       }
     };
+
+    // 8. Kawalan Medan No. MyKad / Pasport Pengadu (Folio A)
+    function kawalJenisDaftarPengaduFA() {
+      const jenis = document.getElementById("jenisDaftarPengaduFA").value;
+      const inpId = document.getElementById("noIdPengaduFA");
+      if (!inpId) return;
+
+      inpId.value = "";
+
+      if (!jenis) {
+        inpId.disabled = true;
+        inpId.placeholder = "No. MyKad / Pasport";
+      } else if (jenis === "MyKad") {
+        inpId.disabled = false;
+        inpId.maxLength = 14;
+        inpId.placeholder = "Cth: 820608-01-6011";
+        inpId.focus();
+      } else {
+        inpId.disabled = false;
+        inpId.maxLength = 20;
+        inpId.placeholder = "Cth: A12345678";
+        inpId.focus();
+      }
+    }
+
+    function formatIdPengaduFA(el) {
+      const jenis = document.getElementById("jenisDaftarPengaduFA").value;
+      if (jenis === "MyKad") {
+        let digits = el.value.replace(/\D/g, "").slice(0, 12);
+        if (digits.length > 8) {
+          el.value = `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+        } else if (digits.length > 6) {
+          el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
+        } else {
+          el.value = digits;
+        }
+      } else {
+        el.value = el.value.toUpperCase();
+      }
+    }
   </script>
 </body>
 </html>
