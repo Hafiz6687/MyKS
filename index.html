@@ -1106,6 +1106,75 @@ Pada 7 Oktober 2026, sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor di Pejabat
 Itu sahaja aduan saya.</textarea>
             <span class="helper-text">*Maklumat nama OKS, no. pendaftaran syarikat, alamat OKS, jawatan pengadu, dan alamat tempat bekerja akan dikemas kini secara automatik daripada sistem apabila diisi.</span>
           </div>
+
+          <hr class="sub-divider" />
+
+          <!-- BUTIR-BUTIR PENERIMA ADUAN (DI BAWAH BUTIR-BUTIR PENGADUAN) -->
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENERIMA ADUAN</label>
+          </div>
+
+          <div class="form-grid" style="align-items: stretch;">
+            <!-- LAJUR 1: NAMA PENERIMA ADUAN, NO. MYKAD, JAWATAN, NO. TEL (H/P) & EMEL -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="form-group">
+                <input type="text" id="namaPenerimaAduanFA" placeholder="Nama Penerima Aduan" />
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="noMyKadPenerimaAduanFA"
+                  placeholder="No. MyKad"
+                  maxlength="14"
+                  oninput="formatMyKadPenerimaFA(this)"
+                />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="jawatanPenerimaAduanFA" placeholder="Jawatan" />
+              </div>
+
+              <div class="nested-2col">
+                <div class="form-group">
+                  <input type="text" id="telPenerimaAduanFA" placeholder="No. Tel (H/p)" />
+                </div>
+
+                <div class="form-group">
+                  <input type="email" id="emelPenerimaAduanFA" placeholder="Emel" />
+                </div>
+              </div>
+            </div>
+
+            <!-- LAJUR 2: ALAMAT KEDIAMAN (BARIS 1-3) & POSKOD / NEGERI / BANDAR (TIADA PERUBAHAN) -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatPenerimaAduanFA1" placeholder="Alamat Kediaman (Baris 1)" />
+                <input type="text" id="alamatPenerimaAduanFA2" placeholder="Baris 2" />
+                <input type="text" id="alamatPenerimaAduanFA3" placeholder="Baris 3" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodPenerimaAduanFA"
+                    placeholder="Poskod *"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriPenerimaAduanFA', 'bandarPenerimaAduanFA');"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="negeriPenerimaAduanFA" placeholder="Negeri *" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarPenerimaAduanFA" placeholder="Bandar *" />
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- KAD BAWAH: MAKLUMAT SAKSI -->
@@ -1735,6 +1804,18 @@ Itu sahaja aduan saya.</textarea>
         }
       } else {
         el.value = el.value.toUpperCase();
+      }
+    }
+
+    // 9. Auto-format No. MyKad Penerima Aduan (Folio A)
+    function formatMyKadPenerimaFA(el) {
+      let digits = el.value.replace(/\D/g, "").slice(0, 12);
+      if (digits.length > 8) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+      } else if (digits.length > 6) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
+      } else {
+        el.value = digits;
       }
     }
   </script>
