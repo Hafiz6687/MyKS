@@ -1088,6 +1088,52 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <hr class="sub-divider" />
 
+          <!-- BARIS DEMOGRAFI PENGADU (SEPERTI MAKLUMAT SAKSI) DI ATAS BUTIR-BUTIR PENGADUAN -->
+          <div class="form-grid" style="align-items: start;">
+            <!-- LAJUR KIRI: WARGANEGARA * & BANGSA * -->
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Warganegara <span class="req">*</span></label>
+                <input type="text" id="warganegaraPengaduFA" value="Malaysia" />
+              </div>
+
+              <div class="form-group">
+                <label>Bangsa <span class="req">*</span></label>
+                <select id="bangsaPengaduFA" onchange="kawalPilihanBangsaPengaduFA(this)" disabled>
+                  <option value="">-Sila Pilih-</option>
+                  <option value="Melayu">Melayu</option>
+                  <option value="Cina">Cina</option>
+                  <option value="India">India</option>
+                  <option value="Lain-lain">Lain-lain</option>
+                </select>
+                <input
+                  type="text"
+                  id="bangsaPengaduManualFA"
+                  placeholder="Nyatakan bangsa (cth: Jawa / Bengali)"
+                  style="display: none;"
+                />
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: JANTINA * & UMUR * -->
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Jantina <span class="req">*</span></label>
+                <div class="radio-group">
+                  <label><input type="radio" name="jantinaPengaduFA" value="Lelaki" /> Lelaki</label>
+                  <label><input type="radio" name="jantinaPengaduFA" value="Perempuan" /> Perempuan</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Umur <span class="req">*</span></label>
+                <input type="text" id="umurPengaduFA" placeholder="Automatik dari MyKad" readonly />
+              </div>
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
           <!-- BUTIR-BUTIR PENGADUAN (AUTO-EXTRACT MAKLUMAT SISTEM) -->
           <div class="form-group full-width">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
@@ -1749,7 +1795,18 @@ Itu sahaja aduan saya.</textarea>
           const jenisKS = document.getElementById("jenisDaftarPengaduKS")?.value || "MyKad";
           document.getElementById("jenisDaftarPengaduFA").value = jenisKS;
           kawalJenisDaftarPengaduFA();
-          document.getElementById("noIdPengaduFA").value = idKS;
+          const inpIdFA = document.getElementById("noIdPengaduFA");
+          inpIdFA.value = idKS;
+          formatIdPengaduFA(inpIdFA);
+          const wargaKS = document.getElementById("warganegaraPengaduKS")?.value;
+          if (wargaKS) document.getElementById("warganegaraPengaduFA").value = wargaKS;
+          const umurKS = document.getElementById("umurPengaduKS")?.value;
+          if (umurKS) document.getElementById("umurPengaduFA").value = umurKS;
+          const jantinaKS = document.querySelector('input[name="jantinaPengaduKS"]:checked')?.value;
+          if (jantinaKS) {
+            const radFA = document.querySelector(`input[name="jantinaPengaduFA"][value="${jantinaKS}"]`);
+            if (radFA) radFA.checked = true;
+          }
         }
         if (telKS && !document.getElementById("telPengaduFA").value) {
           document.getElementById("telPengaduFA").value = telKS;
@@ -1766,28 +1823,105 @@ Itu sahaja aduan saya.</textarea>
       }
     };
 
-    // 8. Kawalan Medan No. MyKad / Pasport Pengadu (Folio A)
+    // 8. Kawalan Medan No. MyKad / Pasport, Bangsa & Auto-Kira Umur/Jantina Pengadu (Folio A)
     function kawalJenisDaftarPengaduFA() {
       const jenis = document.getElementById("jenisDaftarPengaduFA").value;
       const inpId = document.getElementById("noIdPengaduFA");
+      const inpWarga = document.getElementById("warganegaraPengaduFA");
+      const inpUmur = document.getElementById("umurPengaduFA");
+      const selBangsa = document.getElementById("bangsaPengaduFA");
+      const inpBangsaManual = document.getElementById("bangsaPengaduManualFA");
       if (!inpId) return;
 
       inpId.value = "";
+      if (inpUmur) inpUmur.value = "";
+      if (inpBangsaManual) inpBangsaManual.value = "";
+
+      if (selBangsa) {
+        const optCustom = selBangsa.querySelector('option[data-custom="true"]');
+        if (optCustom) optCustom.remove();
+        selBangsa.value = "";
+      }
 
       if (!jenis) {
         inpId.disabled = true;
         inpId.placeholder = "No. MyKad / Pasport";
+        if (selBangsa) {
+          selBangsa.style.display = "block";
+          selBangsa.disabled = true;
+        }
+        if (inpBangsaManual) inpBangsaManual.style.display = "none";
       } else if (jenis === "MyKad") {
         inpId.disabled = false;
         inpId.maxLength = 14;
         inpId.placeholder = "Cth: 820608-01-6011";
+        if (inpWarga) inpWarga.value = "Malaysia";
+        if (inpUmur) {
+          inpUmur.readOnly = true;
+          inpUmur.placeholder = "Automatik dari MyKad";
+        }
+        if (selBangsa) {
+          selBangsa.style.display = "block";
+          selBangsa.disabled = false;
+        }
+        if (inpBangsaManual) inpBangsaManual.style.display = "none";
         inpId.focus();
       } else {
         inpId.disabled = false;
         inpId.maxLength = 20;
         inpId.placeholder = "Cth: A12345678";
+        if (inpWarga) inpWarga.value = "";
+        if (inpUmur) {
+          inpUmur.readOnly = false;
+          inpUmur.placeholder = "Masukkan umur";
+        }
+        if (selBangsa) {
+          selBangsa.style.display = "none";
+          selBangsa.disabled = true;
+        }
+        if (inpBangsaManual) inpBangsaManual.style.display = "block";
         inpId.focus();
       }
+    }
+
+    function kawalPilihanBangsaPengaduFA(selEl) {
+      if (selEl.value === "Lain-lain") {
+        const inpModal = document.getElementById("inputBangsaLainModalPengaduFA");
+        inpModal.value = "";
+        document.getElementById("modalBangsaLainPengaduFA").style.display = "flex";
+        setTimeout(() => inpModal.focus(), 50);
+      }
+    }
+
+    function simpanBangsaLainPengaduFA() {
+      const inpModal = document.getElementById("inputBangsaLainModalPengaduFA");
+      const valBangsa = inpModal.value.trim();
+      if (!valBangsa) {
+        alert("Sila nyatakan nama bangsa terlebih dahulu.");
+        inpModal.focus();
+        return;
+      }
+
+      const selBangsa = document.getElementById("bangsaPengaduFA");
+      let optCustom = selBangsa.querySelector('option[data-custom="true"]');
+      if (!optCustom) {
+        optCustom = document.createElement("option");
+        optCustom.dataset.custom = "true";
+        const optLain = selBangsa.querySelector('option[value="Lain-lain"]');
+        selBangsa.insertBefore(optCustom, optLain);
+      }
+
+      optCustom.value = valBangsa;
+      optCustom.textContent = `Lain-lain (${valBangsa})`;
+      selBangsa.value = valBangsa;
+      document.getElementById("modalBangsaLainPengaduFA").style.display = "none";
+    }
+
+    function batalBangsaLainPengaduFA() {
+      const selBangsa = document.getElementById("bangsaPengaduFA");
+      const optCustom = selBangsa.querySelector('option[data-custom="true"]');
+      selBangsa.value = optCustom ? optCustom.value : "";
+      document.getElementById("modalBangsaLainPengaduFA").style.display = "none";
     }
 
     function formatIdPengaduFA(el) {
@@ -1800,6 +1934,26 @@ Itu sahaja aduan saya.</textarea>
           el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
         } else {
           el.value = digits;
+        }
+
+        const inpUmur = document.getElementById("umurPengaduFA");
+        if (inpUmur) {
+          if (digits.length >= 6) {
+            const yy = parseInt(digits.slice(0, 2), 10);
+            const currentYear = new Date().getFullYear();
+            const currentYY = currentYear % 100;
+            const birthYear = yy <= currentYY ? 2000 + yy : 1900 + yy;
+            inpUmur.value = `${currentYear - birthYear} Tahun`;
+          } else {
+            inpUmur.value = "";
+          }
+        }
+
+        if (digits.length === 12) {
+          const lastDigit = parseInt(digits.charAt(11), 10);
+          const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+          const radio = document.querySelector(`input[name="jantinaPengaduFA"][value="${jantinaAuto}"]`);
+          if (radio) radio.checked = true;
         }
       } else {
         el.value = el.value.toUpperCase();
@@ -1975,6 +2129,28 @@ Itu sahaja aduan saya.</textarea>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button type="button" class="btn btn-outline" onclick="batalBangsaLainSaksiFA()">Batal</button>
         <button type="button" class="btn btn-primary" onclick="simpanBangsaLainSaksiFA()">✔ Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP BANGSA LAIN (PENGADU - FOLIO A) -->
+  <div id="modalBangsaLainPengaduFA" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 420px; border-radius: 10px; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);">
+      <div style="font-size: 15.5px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
+        Nyatakan Bangsa Pengadu
+      </div>
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>Sila nyatakan bangsa lain <span class="req">*</span></label>
+        <input
+          type="text"
+          id="inputBangsaLainModalPengaduFA"
+          placeholder="Contoh: Iban / Kadazan / Sikh / Siam"
+          onkeydown="if(event.key === 'Enter'){ event.preventDefault(); simpanBangsaLainPengaduFA(); }"
+        />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-outline" onclick="batalBangsaLainPengaduFA()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="simpanBangsaLainPengaduFA()">✔ Simpan</button>
       </div>
     </div>
   </div>
