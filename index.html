@@ -1292,6 +1292,7 @@ Itu sahaja aduan saya.</textarea>
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Maklumat Saksi</h2>
+            <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
 
           <!-- BAHAGIAN ATAS: SUSUNAN SEPERTI PENGADU (2 LAJUR SEIMBANG) -->
@@ -1369,7 +1370,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BARIS DEMOGRAFI SAKSI: (LAJUR KIRI: WARGANEGARA & BANGSA | LAJUR KANAN: JANTINA & UMUR) -->
+          <!-- BARIS DEMOGRAFI SAKSI: (LAJUR KIRI: WARGANEGARA & BANGSA | LAJUR KANAN: [JANTINA & UMUR] + [Q&A SIASATAN]) -->
           <div class="form-grid" style="align-items: start;">
             <!-- LAJUR KIRI: WARGANEGARA * & BANGSA * -->
             <div class="nested-2col">
@@ -1396,26 +1397,37 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: JANTINA * & UMUR * -->
+            <!-- LAJUR KANAN: (JANTINA & UMUR) + BUTTON Q&A SIASATAN -->
             <div class="nested-2col">
-              <div class="form-group">
-                <label>Jantina <span class="req">*</span></label>
-                <div class="radio-group">
-                  <label><input type="radio" name="jantinaSaksi" value="Lelaki" /> Lelaki</label>
-                  <label><input type="radio" name="jantinaSaksi" value="Perempuan" /> Perempuan</label>
+              <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
+                <div class="form-group">
+                  <label>Jantina <span class="req">*</span></label>
+                  <select id="jantinaSaksiFA">
+                    <option value="">-Pilih-</option>
+                    <option value="Lelaki">Lelaki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Umur <span class="req">*</span></label>
+                  <input type="text" id="umurSaksiFA" placeholder="Auto" readonly />
                 </div>
               </div>
 
               <div class="form-group">
-                <label>Umur <span class="req">*</span></label>
-                <input type="text" id="umurSaksiFA" placeholder="Automatik dari MyKad" readonly />
+                <label>Rakaman Percakapan</label>
+                <button
+                  type="button"
+                  id="btnQaSaksiFA_1"
+                  class="btn btn-primary"
+                  style="width: 100%; height: 38px;"
+                  onclick="bukaModalQaSaksi(1)"
+                >
+                  📋 Q&A Siasatan
+                </button>
               </div>
             </div>
-          </div>
-
-          <!-- BUTANG TAMBAH SAKSI DI DALAM KAD MAKLUMAT SAKSI -->
-          <div class="form-actions">
-            <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
         </section>
 
@@ -2074,7 +2086,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "Malaysia";
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Automatik dari MyKad";
+          inpUmur.placeholder = "Auto";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -2090,7 +2102,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "";
         if (inpUmur) {
           inpUmur.readOnly = false;
-          inpUmur.placeholder = "Masukkan umur";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "none";
@@ -2157,9 +2169,12 @@ Itu sahaja aduan saya.</textarea>
       kad.innerHTML = `
         <div class="card-header">
           <h2 class="card-title tajuk-saksi-item">Maklumat Saksi ${jumlahSemasa}</h2>
-          <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2; padding: 6px 12px; font-size: 12.5px;" onclick="padamKadSaksiFA(this)">
-            🗑️ Padam Saksi
-          </button>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
+            <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamKadSaksiFA(this)">
+              🗑️ Padam Saksi
+            </button>
+          </div>
         </div>
 
         <div class="form-grid" style="align-items: stretch;">
@@ -2262,23 +2277,35 @@ Itu sahaja aduan saya.</textarea>
           </div>
 
           <div class="nested-2col">
-            <div class="form-group">
-              <label>Jantina <span class="req">*</span></label>
-              <div class="radio-group">
-                <label><input type="radio" name="jantinaSaksi_${idx}" value="Lelaki" /> Lelaki</label>
-                <label><input type="radio" name="jantinaSaksi_${idx}" value="Perempuan" /> Perempuan</label>
+            <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
+              <div class="form-group">
+                <label>Jantina <span class="req">*</span></label>
+                <select id="jantinaSaksiFA_${idx}">
+                  <option value="">-Pilih-</option>
+                  <option value="Lelaki">Lelaki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Umur <span class="req">*</span></label>
+                <input type="text" id="umurSaksiFA_${idx}" placeholder="Auto" readonly />
               </div>
             </div>
 
             <div class="form-group">
-              <label>Umur <span class="req">*</span></label>
-              <input type="text" id="umurSaksiFA_${idx}" placeholder="Automatik dari MyKad" readonly />
+              <label>Rakaman Percakapan</label>
+              <button
+                type="button"
+                id="btnQaSaksiFA_${idx}"
+                class="btn btn-primary"
+                style="width: 100%; height: 38px;"
+                onclick="bukaModalQaSaksi(${idx})"
+              >
+                📋 Q&A Siasatan
+              </button>
             </div>
           </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
         </div>
       `;
 
@@ -2329,7 +2356,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "Malaysia";
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Automatik dari MyKad";
+          inpUmur.placeholder = "Auto";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -2345,7 +2372,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "";
         if (inpUmur) {
           inpUmur.readOnly = false;
-          inpUmur.placeholder = "Masukkan umur";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "none";
@@ -2388,8 +2415,8 @@ Itu sahaja aduan saya.</textarea>
       if (digits.length === 12) {
         const lastDigit = parseInt(digits.charAt(11), 10);
         const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
-        const radio = document.querySelector(`input[name="jantinaSaksi_${idx}"][value="${jantinaAuto}"]`);
-        if (radio) radio.checked = true;
+        const selJantina = document.getElementById(`jantinaSaksiFA_${idx}`);
+        if (selJantina) selJantina.value = jantinaAuto;
       }
     }
 
@@ -2425,11 +2452,234 @@ Itu sahaja aduan saya.</textarea>
       if (digits.length === 12) {
         const lastDigit = parseInt(digits.charAt(11), 10);
         const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
-        const radio = document.querySelector(`input[name="jantinaSaksi"][value="${jantinaAuto}"]`);
-        if (radio) radio.checked = true;
+        const selJantina = document.getElementById("jantinaSaksiFA");
+        if (selJantina) selJantina.value = jantinaAuto;
       }
     }
+
+    // 12. Kawalan Modal Pop-up Q&A Siasatan Saksi (Auto-Meluas, Simpan & Salin Format Rasmi)
+    const rekodQaSaksi = {};
+    let saksiQaAktif = 1;
+
+    function autoMeluasTextarea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }
+
+    function bukaModalQaSaksi(idxSaksi) {
+      saksiQaAktif = idxSaksi;
+      const namaSaksi =
+        (idxSaksi === 1
+          ? document.getElementById("namaSaksiFA")?.value.trim()
+          : document.getElementById(`namaSaksiFA_${idxSaksi}`)?.value.trim()) ||
+        `Saksi ${idxSaksi}`;
+
+      document.getElementById("tajukModalQaSaksi").textContent = `Q&A Siasatan — ${namaSaksi.toUpperCase()}`;
+
+      const senarai = rekodQaSaksi[idxSaksi] && rekodQaSaksi[idxSaksi].length > 0
+        ? rekodQaSaksi[idxSaksi]
+        : [{ soalan: "", jawapan: "" }];
+
+      const bekas = document.getElementById("senaraiItemQaModal");
+      bekas.innerHTML = "";
+      senarai.forEach((item) => {
+        tambahBarisQaModal(item.soalan, item.jawapan, false);
+      });
+
+      kemaskiniLabelNomborQa();
+      document.getElementById("modalQaSiasatanSaksi").style.display = "flex";
+
+      setTimeout(() => {
+        bekas.querySelectorAll("textarea").forEach(autoMeluasTextarea);
+      }, 30);
+    }
+
+    function tambahBarisQaModal(teksSoalan = "", teksJawapan = "", fokusSoalan = true) {
+      const bekas = document.getElementById("senaraiItemQaModal");
+      const kadItem = document.createElement("div");
+      kadItem.className = "qa-item-box";
+      kadItem.style.cssText =
+        "background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;";
+
+      kadItem.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <span class="qa-badge-nombor" style="font-size: 13px; font-weight: 700; color: #1e40af; background: #dbeafe; padding: 3px 10px; border-radius: 999px;">
+            Soalan & Jawapan 1
+          </span>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-outline" style="padding: 4px 9px; font-size: 12px;" title="Naikkan ke atas" onclick="gerakItemQa(this, -1)">↑</button>
+            <button type="button" class="btn btn-outline" style="padding: 4px 9px; font-size: 12px;" title="Turunkan ke bawah" onclick="gerakItemQa(this, 1)">↓</button>
+            <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; color: #dc2626; border-color: #fecaca; background: #fef2f2;" onclick="padamItemQa(this)">🗑️ Padam</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="lbl-soalan-qa" style="color: #1e293b;">Soalan 1</label>
+          <textarea
+            class="qa-input-soalan"
+            rows="2"
+            placeholder="Taipkan soalan pegawai penyiasat di sini..."
+            style="resize: none; overflow: hidden; line-height: 1.5; background: #ffffff;"
+            oninput="autoMeluasTextarea(this)"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="lbl-jawapan-qa" style="color: #0f766e;">Jawapan 1</label>
+          <textarea
+            class="qa-input-jawapan"
+            rows="3"
+            placeholder="Taipkan jawapan saksi di sini (kotak akan membesar secara automatik mengikut panjang teks)..."
+            style="resize: none; overflow: hidden; line-height: 1.55; background: #ffffff;"
+            oninput="autoMeluasTextarea(this)"
+          ></textarea>
+        </div>
+      `;
+
+      const taSoalan = kadItem.querySelector(".qa-input-soalan");
+      const taJawapan = kadItem.querySelector(".qa-input-jawapan");
+      taSoalan.value = teksSoalan;
+      taJawapan.value = teksJawapan;
+
+      bekas.appendChild(kadItem);
+      kemaskiniLabelNomborQa();
+      autoMeluasTextarea(taSoalan);
+      autoMeluasTextarea(taJawapan);
+
+      if (fokusSoalan) {
+        kadItem.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        taSoalan.focus();
+      }
+    }
+
+    function kemaskiniLabelNomborQa() {
+      const items = document.querySelectorAll("#senaraiItemQaModal .qa-item-box");
+      items.forEach((box, i) => {
+        const nombor = i + 1;
+        box.querySelector(".qa-badge-nombor").textContent = `Q&A #${nombor}`;
+        box.querySelector(".lbl-soalan-qa").textContent = `Soalan ${nombor}`;
+        box.querySelector(".lbl-jawapan-qa").textContent = `Jawapan ${nombor}`;
+      });
+      const infoBil = document.getElementById("bilanganQaModalInfo");
+      if (infoBil) infoBil.textContent = `Jumlah direkodkan: ${items.length} Q&A`;
+    }
+
+    function gerakItemQa(btnEl, arah) {
+      const box = btnEl.closest(".qa-item-box");
+      const bekas = document.getElementById("senaraiItemQaModal");
+      if (arah === -1 && box.previousElementSibling) {
+        bekas.insertBefore(box, box.previousElementSibling);
+      } else if (arah === 1 && box.nextElementSibling) {
+        bekas.insertBefore(box.nextElementSibling, box);
+      }
+      kemaskiniLabelNomborQa();
+    }
+
+    function padamItemQa(btnEl) {
+      const bekas = document.getElementById("senaraiItemQaModal");
+      const box = btnEl.closest(".qa-item-box");
+      if (bekas.querySelectorAll(".qa-item-box").length === 1) {
+        box.querySelector(".qa-input-soalan").value = "";
+        box.querySelector(".qa-input-jawapan").value = "";
+        autoMeluasTextarea(box.querySelector(".qa-input-soalan"));
+        autoMeluasTextarea(box.querySelector(".qa-input-jawapan"));
+        return;
+      }
+      box.remove();
+      kemaskiniLabelNomborQa();
+    }
+
+    function simpanQaSaksiModal() {
+      const items = document.querySelectorAll("#senaraiItemQaModal .qa-item-box");
+      const dataDisimpan = [];
+
+      items.forEach((box) => {
+        const s = box.querySelector(".qa-input-soalan").value.trim();
+        const j = box.querySelector(".qa-input-jawapan").value.trim();
+        if (s || j) {
+          dataDisimpan.push({ soalan: s, jawapan: j });
+        }
+      });
+
+      rekodQaSaksi[saksiQaAktif] = dataDisimpan;
+
+      const btnTrigger = document.getElementById(`btnQaSaksiFA_${saksiQaAktif}`);
+      if (btnTrigger) {
+        btnTrigger.textContent =
+          dataDisimpan.length > 0
+            ? `📋 Q&A Siasatan (${dataDisimpan.length})`
+            : `📋 Q&A Siasatan`;
+      }
+
+      document.getElementById("modalQaSiasatanSaksi").style.display = "none";
+    }
+
+    function salinTeksQaSaksi() {
+      const items = document.querySelectorAll("#senaraiItemQaModal .qa-item-box");
+      const barisTeks = [];
+      let bil = 1;
+
+      items.forEach((box) => {
+        const s = box.querySelector(".qa-input-soalan").value.trim();
+        const j = box.querySelector(".qa-input-jawapan").value.trim();
+        if (s || j) {
+          barisTeks.push(`Soalan ${bil}: ${s}\nJawapan ${bil}: ${j}`);
+          bil++;
+        }
+      });
+
+      if (barisTeks.length === 0) {
+        alert("Tiada teks Q&A untuk disalin.");
+        return;
+      }
+
+      navigator.clipboard.writeText(barisTeks.join("\n\n")).then(() => {
+        alert("Keseluruhan teks Soalan & Jawapan telah berjaya disalin!");
+      });
+    }
+
+    function tutupModalQaSaksi() {
+      document.getElementById("modalQaSiasatanSaksi").style.display = "none";
+    }
   </script>
+
+  <!-- MODAL POP-UP Q&A SIASATAN SAKSI (LUAS & MESRA RUJUKAN) -->
+  <div id="modalQaSiasatanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #ffffff; width: 95%; max-width: 960px; height: 88vh; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
+      <!-- Pengepala Modal (Sticky) -->
+      <div style="padding: 18px 24px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div id="tajukModalQaSaksi" style="font-size: 16.5px; font-weight: 700;">Q&A Siasatan</div>
+          <div id="bilanganQaModalInfo" style="font-size: 12.5px; color: #93c5fd; margin-top: 2px;">Jumlah direkodkan: 1 Q&A</div>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-outline" style="padding: 7px 13px; font-size: 12.5px;" onclick="salinTeksQaSaksi()">
+            📄 Salin Teks Q&A
+          </button>
+          <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 13px;" onclick="tambahBarisQaModal('', '', true)">
+            + Q&A
+          </button>
+        </div>
+      </div>
+
+      <!-- Badan Modal (Scrollable supaya mudah rujuk soalan & jawapan terdahulu) -->
+      <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f1f5f9;"></div>
+
+      <!-- Pengaki Modal (Sticky) -->
+      <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <button type="button" class="btn btn-outline" onclick="tambahBarisQaModal('', '', true)">
+          + Q&A
+        </button>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-outline" onclick="tutupModalQaSaksi()">Tutup</button>
+          <button type="button" class="btn btn-primary" onclick="simpanQaSaksiModal()">✔ Simpan Q&A</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL POP-UP BANGSA LAIN (MAKLUMAT SAKSI) -->
   <div id="modalBangsaLainSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; align-items: center; justify-content: center; padding: 16px;">
