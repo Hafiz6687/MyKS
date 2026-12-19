@@ -1014,6 +1014,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <h2 class="card-title">Pengadu</h2>
           </div>
 
+          <!-- BAHAGIAN 1: BUTIRAN PENGENALAN, NAMA, JAWATAN, TELEFON & DEMOGRAFI -->
           <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR KIRI -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
@@ -1037,14 +1038,6 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
               </div>
 
-              <div class="form-group">
-                <input type="text" id="namaPengaduFA" placeholder="Nama penuh pengadu" />
-              </div>
-
-              <div class="form-group">
-                <input type="text" id="jawatanPengaduFA" placeholder="Jawatan, Cth: Ketua Pejabat Tenaga Kerja Kluang" oninput="kemaskiniButirPengaduanFA()" />
-              </div>
-
               <div class="nested-2col">
                 <div class="form-group">
                   <input type="text" id="telPengaduFA" placeholder="No. Tel (H/p)" />
@@ -1056,7 +1049,65 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR KANAN -->
+            <!-- LAJUR KANAN: NAMA PENUH PENGADU & JAWATAN (MENGGANTIKAN TEMPAT ATTACHMENT 1) -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="form-group">
+                <input type="text" id="namaPengaduFA" placeholder="Nama penuh pengadu" />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="jawatanPengaduFA" placeholder="Jawatan, Cth: Ketua Pejabat Tenaga Kerja Kluang" oninput="kemaskiniButirPengaduanFA()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- BARIS DEMOGRAFI PENGADU (WARGANEGARA, BANGSA, JANTINA & UMUR) -->
+          <div class="form-grid" style="align-items: start; margin-top: 16px;">
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Warganegara <span class="req">*</span></label>
+                <input type="text" id="warganegaraPengaduFA" value="Malaysia" />
+              </div>
+
+              <div class="form-group">
+                <label>Bangsa <span class="req">*</span></label>
+                <select id="bangsaPengaduFA" onchange="kawalPilihanBangsaPengaduFA(this)" disabled>
+                  <option value="">-Sila Pilih-</option>
+                  <option value="Melayu">Melayu</option>
+                  <option value="Cina">Cina</option>
+                  <option value="India">India</option>
+                  <option value="Lain-lain">Lain-lain</option>
+                </select>
+                <input
+                  type="text"
+                  id="bangsaPengaduManualFA"
+                  placeholder="Nyatakan bangsa (cth: Jawa / Bengali)"
+                  style="display: none;"
+                />
+              </div>
+            </div>
+
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Jantina <span class="req">*</span></label>
+                <div class="radio-group">
+                  <label><input type="radio" name="jantinaPengaduFA" value="Lelaki" /> Lelaki</label>
+                  <label><input type="radio" name="jantinaPengaduFA" value="Perempuan" /> Perempuan</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Umur <span class="req">*</span></label>
+                <input type="text" id="umurPengaduFA" placeholder="Automatik dari MyKad" readonly />
+              </div>
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- BAHAGIAN 2 (DI ATAS BUTIR-BUTIR PENGADUAN): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+          <div class="form-grid" style="align-items: stretch;">
+            <!-- LAJUR KIRI: ATTACHMENT 1 (ALAMAT KEDIAMAN) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatPengaduFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1084,50 +1135,37 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
               </div>
             </div>
-          </div>
 
-          <hr class="sub-divider" />
-
-          <!-- BARIS DEMOGRAFI PENGADU (SEPERTI MAKLUMAT SAKSI) DI ATAS BUTIR-BUTIR PENGADUAN -->
-          <div class="form-grid" style="align-items: start;">
-            <!-- LAJUR KIRI: WARGANEGARA * & BANGSA * -->
-            <div class="nested-2col">
-              <div class="form-group">
-                <label>Warganegara <span class="req">*</span></label>
-                <input type="text" id="warganegaraPengaduFA" value="Malaysia" />
+            <!-- LAJUR KANAN: ATTACHMENT 2 (ALAMAT TEMPAT BEKERJA) -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatKerjaPengaduFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" oninput="kemaskiniButirPengaduanFA()" />
+                <input type="text" id="alamatKerjaPengaduFA2" placeholder="Baris 2" oninput="kemaskiniButirPengaduanFA()" />
+                <input type="text" id="alamatKerjaPengaduFA3" placeholder="Baris 3" oninput="kemaskiniButirPengaduanFA()" />
               </div>
 
-              <div class="form-group">
-                <label>Bangsa <span class="req">*</span></label>
-                <select id="bangsaPengaduFA" onchange="kawalPilihanBangsaPengaduFA(this)" disabled>
-                  <option value="">-Sila Pilih-</option>
-                  <option value="Melayu">Melayu</option>
-                  <option value="Cina">Cina</option>
-                  <option value="India">India</option>
-                  <option value="Lain-lain">Lain-lain</option>
-                </select>
-                <input
-                  type="text"
-                  id="bangsaPengaduManualFA"
-                  placeholder="Nyatakan bangsa (cth: Jawa / Bengali)"
-                  style="display: none;"
-                />
-              </div>
-            </div>
-
-            <!-- LAJUR KANAN: JANTINA * & UMUR * -->
-            <div class="nested-2col">
-              <div class="form-group">
-                <label>Jantina <span class="req">*</span></label>
-                <div class="radio-group">
-                  <label><input type="radio" name="jantinaPengaduFA" value="Lelaki" /> Lelaki</label>
-                  <label><input type="radio" name="jantinaPengaduFA" value="Perempuan" /> Perempuan</label>
+              <div style="display: grid; grid-template-columns: 95px 1fr 1fr 135px; gap: 10px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodKerjaPengaduFA"
+                    placeholder="Poskod *"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengaduFA', 'bandarKerjaPengaduFA'); kemaskiniButirPengaduanFA();"
+                  />
                 </div>
-              </div>
 
-              <div class="form-group">
-                <label>Umur <span class="req">*</span></label>
-                <input type="text" id="umurPengaduFA" placeholder="Automatik dari MyKad" readonly />
+                <div class="form-group">
+                  <input type="text" id="negeriKerjaPengaduFA" placeholder="Negeri *" oninput="kemaskiniButirPengaduanFA()" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarKerjaPengaduFA" placeholder="Bandar *" oninput="kemaskiniButirPengaduanFA()" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="telKerjaPengaduFA" placeholder="No. Tel (Pej) *" />
+                </div>
               </div>
             </div>
           </div>
@@ -1737,16 +1775,16 @@ Itu sahaja aduan saya.</textarea>
         document.getElementById("jawatanPengaduFA")?.value.trim() ||
         "Ketua Pejabat Tenaga Kerja Kluang";
 
-      // Ekstrak Alamat Tempat Bekerja Pengadu (dari Tab Butiran KS)
+      // Ekstrak Alamat Tempat Bekerja Pengadu (utamakan medan Folio A, jika kosong ambil dari Butiran KS)
       const alamatKerjaGabung = [
-        document.getElementById("alamatKerjaPengadu1")?.value.trim(),
-        document.getElementById("alamatKerjaPengadu2")?.value.trim(),
-        document.getElementById("alamatKerjaPengadu3")?.value.trim(),
+        (document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || document.getElementById("alamatKerjaPengadu1")?.value.trim()),
+        (document.getElementById("alamatKerjaPengaduFA2")?.value.trim() || document.getElementById("alamatKerjaPengadu2")?.value.trim()),
+        (document.getElementById("alamatKerjaPengaduFA3")?.value.trim() || document.getElementById("alamatKerjaPengadu3")?.value.trim()),
         [
-          document.getElementById("poskodKerjaPengadu")?.value.trim(),
-          document.getElementById("bandarKerjaPengadu")?.value.trim()
+          (document.getElementById("poskodKerjaPengaduFA")?.value.trim() || document.getElementById("poskodKerjaPengadu")?.value.trim()),
+          (document.getElementById("bandarKerjaPengaduFA")?.value.trim() || document.getElementById("bandarKerjaPengadu")?.value.trim())
         ].filter(Boolean).join(" "),
-        document.getElementById("negeriKerjaPengadu")?.value.trim()
+        (document.getElementById("negeriKerjaPengaduFA")?.value.trim() || document.getElementById("negeriKerjaPengadu")?.value.trim())
       ].filter(Boolean).join(", ") || "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
 
       // Ekstrak Nama OKS
@@ -1818,6 +1856,15 @@ Itu sahaja aduan saya.</textarea>
           document.getElementById("poskodPengaduFA").value = document.getElementById("poskodRumahPengadu")?.value || "";
           document.getElementById("negeriPengaduFA").value = document.getElementById("negeriRumahPengadu")?.value || "";
           document.getElementById("bandarPengaduFA").value = document.getElementById("bandarRumahPengadu")?.value || "";
+        }
+        if (!document.getElementById("alamatKerjaPengaduFA1").value) {
+          document.getElementById("alamatKerjaPengaduFA1").value = document.getElementById("alamatKerjaPengadu1")?.value || "";
+          document.getElementById("alamatKerjaPengaduFA2").value = document.getElementById("alamatKerjaPengadu2")?.value || "";
+          document.getElementById("alamatKerjaPengaduFA3").value = document.getElementById("alamatKerjaPengadu3")?.value || "";
+          document.getElementById("poskodKerjaPengaduFA").value = document.getElementById("poskodKerjaPengadu")?.value || "";
+          document.getElementById("negeriKerjaPengaduFA").value = document.getElementById("negeriKerjaPengadu")?.value || "";
+          document.getElementById("bandarKerjaPengaduFA").value = document.getElementById("bandarKerjaPengadu")?.value || "";
+          document.getElementById("telKerjaPengaduFA").value = document.getElementById("telKerjaPengadu")?.value || "";
         }
         kemaskiniButirPengaduanFA(false);
       }
