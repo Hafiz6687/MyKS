@@ -1109,13 +1109,37 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BUTIR-BUTIR PENERIMA ADUAN (DI BAWAH BUTIR-BUTIR PENGADUAN) -->
-          <div style="margin-bottom: 14px;">
-            <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENERIMA ADUAN</label>
+          <!-- BUTIR-BUTIR PENERIMA ADUAN (SEBARIS DENGAN TARIKH ADUAN & MASA ADUAN DI LAJUR KANAN) -->
+          <div class="form-grid" style="align-items: center; margin-bottom: 14px;">
+            <div>
+              <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENERIMA ADUAN</label>
+            </div>
+
+            <div class="nested-2col">
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="tarikhAduanPenerimaFA"
+                  placeholder="Tarikh Aduan"
+                  onfocus="this.type='date'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="masaAduanPenerimaFA"
+                  placeholder="Masa Aduan"
+                  onfocus="this.type='time'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+            </div>
           </div>
 
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR 1: NAMA PENERIMA ADUAN, NO. MYKAD, JAWATAN, NO. TEL (H/P) & EMEL -->
+            <!-- LAJUR 1: NAMA PENERIMA ADUAN, NO. MYKAD, JAWATAN & NO. TEL (H/P) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
                 <input type="text" id="namaPenerimaAduanFA" placeholder="Nama Penerima Aduan" />
@@ -1135,18 +1159,12 @@ Itu sahaja aduan saya.</textarea>
                 <input type="text" id="jawatanPenerimaAduanFA" placeholder="Jawatan" />
               </div>
 
-              <div class="nested-2col">
-                <div class="form-group">
-                  <input type="text" id="telPenerimaAduanFA" placeholder="No. Tel (H/p)" />
-                </div>
-
-                <div class="form-group">
-                  <input type="email" id="emelPenerimaAduanFA" placeholder="Emel" />
-                </div>
+              <div class="form-group">
+                <input type="text" id="telPenerimaAduanFA" placeholder="No. Tel (H/p)" />
               </div>
             </div>
 
-            <!-- LAJUR 2: ALAMAT KEDIAMAN (BARIS 1-3) & POSKOD / NEGERI / BANDAR (TIADA PERUBAHAN) -->
+            <!-- LAJUR 2: ALAMAT KEDIAMAN (BARIS 1-3) & POSKOD / NEGERI / BANDAR -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatPenerimaAduanFA1" placeholder="Alamat Kediaman (Baris 1)" />
