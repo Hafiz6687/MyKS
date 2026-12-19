@@ -1019,16 +1019,15 @@ Portal rasmi : jtksm.mohr.gov.my
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>Jenis Pendaftaran <span class="req">*</span></label>
                   <select id="jenisDaftarPengaduFA">
-                    <option value="MyKad" selected>MyKad</option>
+                    <option value="">Jenis Pendaftaran</option>
+                    <option value="MyKad">MyKad</option>
                     <option value="Pasport">Pasport</option>
                   </select>
                 </div>
 
                 <div class="form-group">
-                  <label>No. MyKad / Pasport <span class="req">*</span></label>
-                  <input type="text" id="noIdPengaduFA" placeholder="Contoh: 820608-01-6011" />
+                  <input type="text" id="noIdPengaduFA" placeholder="No. MyKad / Pasport" />
                 </div>
               </div>
 
@@ -1053,13 +1052,10 @@ Portal rasmi : jtksm.mohr.gov.my
 
             <!-- LAJUR KANAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <div class="form-group" style="flex: 1;">
-                <label>Alamat Kediaman <span class="req">*</span></label>
-                <div class="address-stack" style="flex: 1; justify-content: space-between; gap: 12px;">
-                  <input type="text" id="alamatPengaduFA1" placeholder="Baris 1" />
-                  <input type="text" id="alamatPengaduFA2" placeholder="Baris 2" />
-                  <input type="text" id="alamatPengaduFA3" placeholder="Baris 3" />
-                </div>
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatPengaduFA1" placeholder="Alamat Kediaman (Baris 1)" />
+                <input type="text" id="alamatPengaduFA2" placeholder="Baris 2" />
+                <input type="text" id="alamatPengaduFA3" placeholder="Baris 3" />
               </div>
 
               <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
