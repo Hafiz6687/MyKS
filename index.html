@@ -410,9 +410,12 @@
       background-color: #ffffff;
     }
 
-    input:read-only {
+    input:read-only,
+    input:disabled,
+    select:disabled {
       background-color: #f1f5f9;
       color: #64748b;
+      cursor: not-allowed;
     }
 
     input:focus,
@@ -1072,7 +1075,7 @@ Portal rasmi : jtksm.mohr.gov.my
               <div class="form-group">
                 <label>Bangsa <span class="req">*</span></label>
                 <select id="bangsaPengaduFA" onchange="kawalPilihanBangsaPengaduFA(this)" disabled>
-                  <option value="">-Sila Pilih-</option>
+                  <option value="">Bangsa</option>
                   <option value="Melayu">Melayu</option>
                   <option value="Cina">Cina</option>
                   <option value="India">India</option>
@@ -1378,7 +1381,7 @@ Itu sahaja aduan saya.</textarea>
               <div class="form-group">
                 <label>Bangsa <span class="req">*</span></label>
                 <select id="bangsaSaksiFA" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
-                  <option value="">-Sila Pilih-</option>
+                  <option value="">Bangsa</option>
                   <option value="Melayu">Melayu</option>
                   <option value="Cina">Cina</option>
                   <option value="India">India</option>
@@ -1901,6 +1904,7 @@ Itu sahaja aduan saya.</textarea>
         if (selBangsa) {
           selBangsa.style.display = "block";
           selBangsa.disabled = true;
+          selBangsa.options[0].textContent = "Bangsa";
         }
         if (inpBangsaManual) inpBangsaManual.style.display = "none";
       } else if (jenis === "MyKad") {
@@ -1915,6 +1919,7 @@ Itu sahaja aduan saya.</textarea>
         if (selBangsa) {
           selBangsa.style.display = "block";
           selBangsa.disabled = false;
+          selBangsa.options[0].textContent = "-Sila Pilih-";
         }
         if (inpBangsaManual) inpBangsaManual.style.display = "none";
         inpId.focus();
@@ -2050,6 +2055,7 @@ Itu sahaja aduan saya.</textarea>
         if (selBangsa) {
           selBangsa.style.display = "block";
           selBangsa.disabled = true;
+          selBangsa.options[0].textContent = "Bangsa";
         }
         if (inpBangsaManual) inpBangsaManual.style.display = "none";
       } else if (jenis === "MyKad") {
@@ -2064,6 +2070,7 @@ Itu sahaja aduan saya.</textarea>
         if (selBangsa) {
           selBangsa.style.display = "block";
           selBangsa.disabled = false;
+          selBangsa.options[0].textContent = "-Sila Pilih-";
         }
         if (inpBangsaManual) inpBangsaManual.style.display = "none";
         inpId.focus();
