@@ -328,14 +328,12 @@
       gap: 16px 24px;
     }
 
-    /* Grid 3 Lajur (Butir-butir Pengadu Bahagian Atas) */
     .form-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px 20px;
     }
 
-    /* Grid 4 Lajur (2 Lajur Alamat Rumah & 2 Lajur Alamat Tempat Bekerja) */
     .form-grid-4-split {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -700,7 +698,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <div class="selected-tags" id="selectedAktaTags"></div>
           </div>
         </section>
-        
+
         <!-- ORANG KENA SAMAN (OKS) - LAJUR KIRI & KANAN SEIMBANG -->
         <section class="card">
           <div class="card-header">
@@ -922,7 +920,6 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
 
             <div class="nested-2col">
-              <!-- LAJUR KIRI DIBAHAGI 2 LAGI: JANTINA (DROPDOWN) & UMUR ('Auto' / 'Umur') -->
               <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
                 <div class="form-group">
                   <label>Jantina <span class="req">*</span></label>
@@ -939,7 +936,6 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
               </div>
 
-              <!-- RUANG UMUR ASAL DIAMBIL OLEH EMEL -->
               <div class="form-group">
                 <label>Emel</label>
                 <input type="email" id="emelPengaduFA" placeholder="Emel" />
@@ -980,7 +976,7 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA (SELARI 3 MEDAN DI BAWAH) -->
+            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatKerjaPengaduFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" oninput="kemaskiniButirPengaduanFA()" />
@@ -1119,14 +1115,14 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
-        <!-- KAD BAWAH: MAKLUMAT SAKSI -->
+        <!-- KAD BAWAH: MAKLUMAT SAKSI (DISUSUN SEPERTI PENGADU: ATTACHMENT 2, 3 & 4) -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Maklumat Saksi</h2>
             <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
 
-          <!-- BAHAGIAN ATAS: SUSUNAN SEPERTI PENGADU (2 LAJUR SEIMBANG) -->
+          <!-- BAHAGIAN 1 (ATTACHMENT 2): PENGENALAN, TELEFON, NAMA & JAWATAN -->
           <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR KIRI -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
@@ -1150,6 +1146,19 @@ Itu sahaja aduan saya.</textarea>
                 </div>
               </div>
 
+              <div class="nested-2col">
+                <div class="form-group">
+                  <input type="text" id="telSaksiFA" placeholder="No. Tel (H/p)" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="telKerjaSaksiFA" placeholder="No. Tel (Pej) *" />
+                </div>
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: NAMA PENUH SAKSI & JAWATAN -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
                 <input type="text" id="namaSaksiFA" placeholder="Nama penuh saksi" />
               </div>
@@ -1157,19 +1166,14 @@ Itu sahaja aduan saya.</textarea>
               <div class="form-group">
                 <input type="text" id="jawatanSaksiFA" placeholder="Jawatan" />
               </div>
-
-              <div class="nested-2col">
-                <div class="form-group">
-                  <input type="text" id="telSaksiFA" placeholder="No. Tel (H/p)" />
-                </div>
-
-                <div class="form-group">
-                  <input type="email" id="emelSaksiFA" placeholder="Emel" />
-                </div>
-              </div>
             </div>
+          </div>
 
-            <!-- LAJUR KANAN -->
+          <hr class="sub-divider" />
+
+          <!-- BAHAGIAN 2 (ATTACHMENT 3): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+          <div class="form-grid" style="align-items: stretch;">
+            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatSaksiFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1197,11 +1201,40 @@ Itu sahaja aduan saya.</textarea>
                 </div>
               </div>
             </div>
+
+            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatKerjaSaksiFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" />
+                <input type="text" id="alamatKerjaSaksiFA2" placeholder="Baris 2" />
+                <input type="text" id="alamatKerjaSaksiFA3" placeholder="Baris 3" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodKerjaSaksiFA"
+                    placeholder="Poskod *"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaSaksiFA', 'bandarKerjaSaksiFA');"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="negeriKerjaSaksiFA" placeholder="Negeri *" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarKerjaSaksiFA" placeholder="Bandar *" />
+                </div>
+              </div>
+            </div>
           </div>
 
           <hr class="sub-divider" />
 
-          <!-- BARIS DEMOGRAFI SAKSI: (LAJUR KIRI: WARGANEGARA & BANGSA | LAJUR KANAN: [JANTINA & UMUR] + [Q&A SIASATAN]) -->
+          <!-- BAHAGIAN 3 (ATTACHMENT 4): WARGANEGARA, BANGSA, JANTINA, UMUR & Q&A SIASATAN -->
           <div class="form-grid" style="align-items: start;">
             <!-- LAJUR KIRI: WARGANEGARA * & BANGSA * -->
             <div class="nested-2col">
@@ -1574,16 +1607,16 @@ Itu sahaja aduan saya.</textarea>
         document.getElementById("jawatanPengaduFA")?.value.trim() ||
         "Ketua Pejabat Tenaga Kerja Kluang";
 
-      // Ekstrak Alamat Tempat Bekerja Pengadu (utamakan medan Folio A, jika kosong ambil dari Butiran KS)
+      // Ekstrak Alamat Tempat Bekerja Pengadu (Folio A)
       const alamatKerjaGabung = [
-        (document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || document.getElementById("alamatKerjaPengadu1")?.value.trim()),
-        (document.getElementById("alamatKerjaPengaduFA2")?.value.trim() || document.getElementById("alamatKerjaPengadu2")?.value.trim()),
-        (document.getElementById("alamatKerjaPengaduFA3")?.value.trim() || document.getElementById("alamatKerjaPengadu3")?.value.trim()),
+        document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
+        document.getElementById("alamatKerjaPengaduFA2")?.value.trim(),
+        document.getElementById("alamatKerjaPengaduFA3")?.value.trim(),
         [
-          (document.getElementById("poskodKerjaPengaduFA")?.value.trim() || document.getElementById("poskodKerjaPengadu")?.value.trim()),
-          (document.getElementById("bandarKerjaPengaduFA")?.value.trim() || document.getElementById("bandarKerjaPengadu")?.value.trim())
+          document.getElementById("poskodKerjaPengaduFA")?.value.trim(),
+          document.getElementById("bandarKerjaPengaduFA")?.value.trim()
         ].filter(Boolean).join(" "),
-        (document.getElementById("negeriKerjaPengaduFA")?.value.trim() || document.getElementById("negeriKerjaPengadu")?.value.trim())
+        document.getElementById("negeriKerjaPengaduFA")?.value.trim()
       ].filter(Boolean).join(", ") || "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
 
       // Ekstrak Nama OKS
@@ -1902,6 +1935,7 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </div>
 
+        <!-- BAHAGIAN 1 (ATTACHMENT 2): PENGENALAN, TELEFON, NAMA & JAWATAN -->
         <div class="form-grid" style="align-items: stretch;">
           <!-- LAJUR KIRI -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
@@ -1925,6 +1959,19 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
+            <div class="nested-2col">
+              <div class="form-group">
+                <input type="text" id="telSaksiFA_${idx}" placeholder="No. Tel (H/p)" />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="telKerjaSaksiFA_${idx}" placeholder="No. Tel (Pej) *" />
+              </div>
+            </div>
+          </div>
+
+          <!-- LAJUR KANAN: NAMA PENUH SAKSI & JAWATAN -->
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="form-group">
               <input type="text" id="namaSaksiFA_${idx}" placeholder="Nama penuh saksi" />
             </div>
@@ -1932,19 +1979,14 @@ Itu sahaja aduan saya.</textarea>
             <div class="form-group">
               <input type="text" id="jawatanSaksiFA_${idx}" placeholder="Jawatan" />
             </div>
-
-            <div class="nested-2col">
-              <div class="form-group">
-                <input type="text" id="telSaksiFA_${idx}" placeholder="No. Tel (H/p)" />
-              </div>
-
-              <div class="form-group">
-                <input type="email" id="emelSaksiFA_${idx}" placeholder="Emel" />
-              </div>
-            </div>
           </div>
+        </div>
 
-          <!-- LAJUR KANAN -->
+        <hr class="sub-divider" />
+
+        <!-- BAHAGIAN 2 (ATTACHMENT 3): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+        <div class="form-grid" style="align-items: stretch;">
+          <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="address-stack" style="justify-content: space-between; gap: 14px;">
               <input type="text" id="alamatSaksiFA1_${idx}" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1972,10 +2014,40 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
           </div>
+
+          <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+              <input type="text" id="alamatKerjaSaksiFA1_${idx}" placeholder="Alamat Tempat Bekerja (Baris 1)" />
+              <input type="text" id="alamatKerjaSaksiFA2_${idx}" placeholder="Baris 2" />
+              <input type="text" id="alamatKerjaSaksiFA3_${idx}" placeholder="Baris 3" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="poskodKerjaSaksiFA_${idx}"
+                  placeholder="Poskod *"
+                  maxlength="5"
+                  oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaSaksiFA_${idx}', 'bandarKerjaSaksiFA_${idx}');"
+                />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="negeriKerjaSaksiFA_${idx}" placeholder="Negeri *" />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="bandarKerjaSaksiFA_${idx}" placeholder="Bandar *" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <hr class="sub-divider" />
 
+        <!-- BAHAGIAN 3 (ATTACHMENT 4): WARGANEGARA, BANGSA, JANTINA, UMUR & Q&A SIASATAN -->
         <div class="form-grid" style="align-items: start;">
           <div class="nested-2col">
             <div class="form-group">
