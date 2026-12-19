@@ -1015,8 +1015,8 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
 
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: 4 BARIS SEIMBANG -->
-            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+            <!-- LAJUR KIRI -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="nested-2col">
                 <div class="form-group">
                   <label>Jenis Pendaftaran <span class="req">*</span></label>
@@ -1033,33 +1033,29 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
 
               <div class="form-group">
-                <label>Nama Penuh <span class="req">*</span></label>
                 <input type="text" id="namaPengaduFA" placeholder="Nama penuh pengadu" />
               </div>
 
               <div class="form-group">
-                <label>Jawatan <span class="req">*</span></label>
-                <input type="text" id="jawatanPengaduFA" placeholder="Contoh: Ketua Pejabat Tenaga Kerja Kluang" oninput="kemaskiniButirPengaduanFA()" />
+                <input type="text" id="jawatanPengaduFA" placeholder="Jawatan, Cth: Ketua Pejabat Tenaga Kerja Kluang" oninput="kemaskiniButirPengaduanFA()" />
               </div>
 
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>No. Tel (H/p)</label>
-                  <input type="text" id="telPengaduFA" placeholder="Contoh: 019-7303020" />
+                  <input type="text" id="telPengaduFA" placeholder="No. Tel (H/p)" />
                 </div>
 
                 <div class="form-group">
-                  <label>Emel</label>
-                  <input type="email" id="emelPengaduFA" placeholder="Contoh: nama@mohr.gov.my" />
+                  <input type="email" id="emelPengaduFA" placeholder="Emel" />
                 </div>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: SATU LABEL ALAMAT KEDIAMAN + POSKOD / NEGERI / BANDAR -->
-            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+            <!-- LAJUR KANAN -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group" style="flex: 1;">
                 <label>Alamat Kediaman <span class="req">*</span></label>
-                <div class="address-stack" style="flex: 1; justify-content: space-between; gap: 14px;">
+                <div class="address-stack" style="flex: 1; justify-content: space-between; gap: 12px;">
                   <input type="text" id="alamatPengaduFA1" placeholder="Baris 1" />
                   <input type="text" id="alamatPengaduFA2" placeholder="Baris 2" />
                   <input type="text" id="alamatPengaduFA3" placeholder="Baris 3" />
@@ -1068,42 +1064,21 @@ Portal rasmi : jtksm.mohr.gov.my
 
               <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
                 <div class="form-group">
-                  <label>Poskod <span class="req">*</span></label>
                   <input
                     type="text"
                     id="poskodPengaduFA"
-                    placeholder="86000"
+                    placeholder="Poskod *"
                     maxlength="5"
                     oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriPengaduFA', 'bandarPengaduFA');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <label>Negeri <span class="req">*</span></label>
-                  <select id="negeriPengaduFA">
-                    <option value="">-Sila Pilih-</option>
-                    <option>Johor</option>
-                    <option>Kedah</option>
-                    <option>Kelantan</option>
-                    <option>Melaka</option>
-                    <option>Negeri Sembilan</option>
-                    <option>Pahang</option>
-                    <option>Perak</option>
-                    <option>Perlis</option>
-                    <option>Pulau Pinang</option>
-                    <option>Sabah</option>
-                    <option>Sarawak</option>
-                    <option>Selangor</option>
-                    <option>Terengganu</option>
-                    <option>W.P. Kuala Lumpur</option>
-                    <option>W.P. Labuan</option>
-                    <option>W.P. Putrajaya</option>
-                  </select>
+                  <input type="text" id="negeriPengaduFA" placeholder="Negeri *" />
                 </div>
 
                 <div class="form-group">
-                  <label>Bandar <span class="req">*</span></label>
-                  <input type="text" id="bandarPengaduFA" placeholder="Bandar" />
+                  <input type="text" id="bandarPengaduFA" placeholder="Bandar *" />
                 </div>
               </div>
             </div>
