@@ -1122,6 +1122,57 @@ Itu sahaja aduan saya.</textarea>
             <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
 
+          <!-- BAHAGIAN PEMERIKSAAN SAKSI (DI ANTARA HEADER MAKLUMAT SAKSI & BUTIRAN SAKSI) -->
+          <div class="form-grid" style="align-items: start;">
+            <!-- LAJUR KIRI: PEGAWAI YANG MEMERIKSA & TEMPAT -->
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Pegawai Yang Memeriksa</label>
+                <input
+                  type="text"
+                  id="pegawaiMemeriksaSaksiFA"
+                  placeholder="Nama Pegawai Yang Memeriksa"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Tempat</label>
+                <input
+                  type="text"
+                  id="tempatPeriksaSaksiFA"
+                  placeholder="Cth: Pejabat Tenaga Kerja Kluang"
+                />
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: TARIKH & MASA -->
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Tarikh</label>
+                <input
+                  type="text"
+                  id="tarikhPeriksaSaksiFA"
+                  placeholder="Tarikh"
+                  onfocus="this.type='date'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Masa</label>
+                <input
+                  type="text"
+                  id="masaPeriksaSaksiFA"
+                  placeholder="Masa"
+                  onfocus="this.type='time'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
           <!-- BAHAGIAN 1 (ATTACHMENT 2): PENGENALAN, TELEFON, NAMA & JAWATAN -->
           <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR KIRI -->
@@ -1447,6 +1498,11 @@ Itu sahaja aduan saya.</textarea>
     document.addEventListener("DOMContentLoaded", () => {
       muatkanNamaPegawaiSidebar();
       muatkanInfoPejabatSidebar();
+      const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
+      const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
+      if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
+        inpPegawaiSaksi1.value = namaPegawai;
+      }
     });
 
     function simpanNamaPegawaiSidebar(el) {
@@ -1924,6 +1980,8 @@ Itu sahaja aduan saya.</textarea>
 
       const kad = document.createElement("section");
       kad.className = "card kad-saksi-tambahan";
+      const namaPegawaiSemasa = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
+
       kad.innerHTML = `
         <div class="card-header">
           <h2 class="card-title tajuk-saksi-item">Maklumat Saksi ${jumlahSemasa}</h2>
@@ -1934,6 +1992,56 @@ Itu sahaja aduan saya.</textarea>
             </button>
           </div>
         </div>
+
+        <!-- BAHAGIAN PEMERIKSAAN SAKSI -->
+        <div class="form-grid" style="align-items: start;">
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Pegawai Yang Memeriksa</label>
+              <input
+                type="text"
+                id="pegawaiMemeriksaSaksiFA_${idx}"
+                value="${namaPegawaiSemasa}"
+                placeholder="Nama Pegawai Yang Memeriksa"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Tempat</label>
+              <input
+                type="text"
+                id="tempatPeriksaSaksiFA_${idx}"
+                placeholder="Cth: Pejabat Tenaga Kerja Kluang"
+              />
+            </div>
+          </div>
+
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Tarikh</label>
+              <input
+                type="text"
+                id="tarikhPeriksaSaksiFA_${idx}"
+                placeholder="Tarikh"
+                onfocus="this.type='date'"
+                onblur="if(!this.value) this.type='text'"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Masa</label>
+              <input
+                type="text"
+                id="masaPeriksaSaksiFA_${idx}"
+                placeholder="Masa"
+                onfocus="this.type='time'"
+                onblur="if(!this.value) this.type='text'"
+              />
+            </div>
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
 
         <!-- BAHAGIAN 1 (ATTACHMENT 2): PENGENALAN, TELEFON, NAMA & JAWATAN -->
         <div class="form-grid" style="align-items: stretch;">
