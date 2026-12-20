@@ -1021,44 +1021,7 @@ Itu sahaja aduan saya.</textarea>
           </div>
           <hr class="sub-divider" style="margin-top: 0; margin-bottom: 16px;" />
 
-          <!-- BARIS TARIKH ADUAN & MASA ADUAN (SELAJUR DENGAN NAMA PENERIMA ADUAN) + BUTTON Q&A SIASATAN RP PENGADU (ALIGN KANAN) -->
-          <div class="form-grid" style="align-items: center; margin-bottom: 14px;">
-            <div class="nested-2col">
-              <div class="form-group">
-                <input
-                  type="text"
-                  id="tarikhAduanPenerimaFA"
-                  placeholder="Tarikh Aduan"
-                  onfocus="this.type='date'"
-                  onblur="if(!this.value) this.type='text'"
-                />
-              </div>
-
-              <div class="form-group">
-                <input
-                  type="text"
-                  id="masaAduanPenerimaFA"
-                  placeholder="Masa Aduan"
-                  onfocus="this.type='time'"
-                  onblur="if(!this.value) this.type='text'"
-                />
-              </div>
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
-              <label style="margin: 0; font-size: 13px; color: #334155;">Rakaman Percakapan (RP):</label>
-              <button
-                type="button"
-                id="btnQaPengaduFA"
-                class="btn btn-primary"
-                style="width: 220px; height: 38px;"
-                onclick="bukaModalQaPengadu()"
-              >
-                📋 Q&A Siasatan
-              </button>
-            </div>
-          </div>
-
+          <!-- BAHAGIAN ATAS (ATTACHMENT 3): BUTIRAN PENERIMA ADUAN & ALAMAT KEDIAMAN -->
           <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR 1: NAMA PENERIMA ADUAN, NO. MYKAD, JAWATAN & NO. TEL (H/P) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
@@ -1111,6 +1074,47 @@ Itu sahaja aduan saya.</textarea>
                 <div class="form-group">
                   <input type="text" id="bandarPenerimaAduanFA" placeholder="Bandar" />
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAHAGIAN BAWAH (ATTACHMENT 2): TARIKH ADUAN & MASA ADUAN (KIRI) + BUTTON Q&A SIASATAN SAMA SAIZ MAKLUMAT SAKSI (KANAN) -->
+          <div class="form-grid" style="align-items: end; margin-top: 16px;">
+            <div class="nested-2col">
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="tarikhAduanPenerimaFA"
+                  placeholder="Tarikh Aduan"
+                  onfocus="this.type='date'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="masaAduanPenerimaFA"
+                  placeholder="Masa Aduan"
+                  onfocus="this.type='time'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+            </div>
+
+            <div class="nested-2col">
+              <div></div>
+              <div class="form-group">
+                <label>Rakaman Percakapan (RP)</label>
+                <button
+                  type="button"
+                  id="btnQaPengaduFA"
+                  class="btn btn-primary"
+                  style="width: 100%; height: 38px;"
+                  onclick="bukaModalQaPengadu()"
+                >
+                  📋 Q&A Siasatan
+                </button>
               </div>
             </div>
           </div>
