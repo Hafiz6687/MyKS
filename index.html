@@ -994,9 +994,9 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <hr class="sub-divider" />
 
-          <!-- BUTIR-BUTIR PENGADUAN (AUTO-EXTRACT MAKLUMAT SISTEM) -->
-          <div class="form-group full-width">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
+          <!-- BUTIR-BUTIR PENGADUAN (AUTO-EXTRACT MAKLUMAT SISTEM - FULL WIDTH WINDOW FIT) -->
+          <div class="form-group full-width" style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; width: 100%;">
               <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENGADUAN</label>
               <button type="button" class="btn btn-outline" style="padding: 5px 12px; font-size: 12px;" onclick="kemaskiniButirPengaduanFA(true)">
                 🔄 Segerak Maklumat dari Sistem
@@ -1005,7 +1005,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <textarea
               id="butirPengaduanFA"
               rows="6"
-              style="line-height: 1.55; text-align: justify;"
+              style="width: 100%; max-width: 100%; display: block; line-height: 1.55; text-align: justify;"
               oninput="this.dataset.manualEdit = 'true';"
             >Aduan kata—
 Pada 7 Oktober 2026, sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor di Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W)) yang beralamat di NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.
@@ -1015,12 +1015,14 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BUTIR-BUTIR PENERIMA ADUAN (SEBARIS DENGAN TARIKH ADUAN & MASA ADUAN DI LAJUR KANAN) -->
-          <div class="form-grid" style="align-items: center; margin-bottom: 14px;">
-            <div>
-              <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENERIMA ADUAN</label>
-            </div>
+          <!-- TAJUK BUTIR-BUTIR PENERIMA ADUAN & GARISAN PEMISAH -->
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENERIMA ADUAN</label>
+          </div>
+          <hr class="sub-divider" style="margin-top: 0; margin-bottom: 16px;" />
 
+          <!-- BARIS TARIKH ADUAN & MASA ADUAN (SELAJUR DENGAN NAMA PENERIMA ADUAN) + BUTTON Q&A SIASATAN RP PENGADU (ALIGN KANAN) -->
+          <div class="form-grid" style="align-items: center; margin-bottom: 14px;">
             <div class="nested-2col">
               <div class="form-group">
                 <input
@@ -1041,6 +1043,19 @@ Itu sahaja aduan saya.</textarea>
                   onblur="if(!this.value) this.type='text'"
                 />
               </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
+              <label style="margin: 0; font-size: 13px; color: #334155;">Rakaman Percakapan (RP):</label>
+              <button
+                type="button"
+                id="btnQaPengaduFA"
+                class="btn btn-primary"
+                style="width: 220px; height: 38px;"
+                onclick="bukaModalQaPengadu()"
+              >
+                📋 Q&A Siasatan
+              </button>
             </div>
           </div>
 
@@ -2440,15 +2455,24 @@ Itu sahaja aduan saya.</textarea>
       el.style.height = el.scrollHeight + "px";
     }
 
+    function bukaModalQaPengadu() {
+      bukaModalQaSaksi("pengadu");
+    }
+
     function bukaModalQaSaksi(idxSaksi) {
       saksiQaAktif = idxSaksi;
-      const namaSaksi =
-        (idxSaksi === 1
-          ? document.getElementById("namaSaksiFA")?.value.trim()
-          : document.getElementById(`namaSaksiFA_${idxSaksi}`)?.value.trim()) ||
-        `Saksi ${idxSaksi}`;
+      let namaSubjek = "";
+      if (idxSaksi === "pengadu") {
+        namaSubjek = document.getElementById("namaPengaduFA")?.value.trim() || "PENGADU";
+      } else {
+        namaSubjek =
+          (idxSaksi === 1
+            ? document.getElementById("namaSaksiFA")?.value.trim()
+            : document.getElementById(`namaSaksiFA_${idxSaksi}`)?.value.trim()) ||
+          `Saksi ${idxSaksi}`;
+      }
 
-      document.getElementById("tajukModalQaSaksi").textContent = `Q&A Siasatan — ${namaSaksi.toUpperCase()}`;
+      document.getElementById("tajukModalQaSaksi").textContent = `Q&A Siasatan — ${namaSubjek.toUpperCase()}`;
 
       const senarai = rekodQaSaksi[idxSaksi] && rekodQaSaksi[idxSaksi].length > 0
         ? rekodQaSaksi[idxSaksi]
@@ -2594,7 +2618,10 @@ Itu sahaja aduan saya.</textarea>
         rekodMasaRpSelesaiSaksi[saksiQaAktif] = inpMasaSelesai.value.trim();
       }
 
-      const btnTrigger = document.getElementById(`btnQaSaksiFA_${saksiQaAktif}`);
+      const btnTrigger =
+        saksiQaAktif === "pengadu"
+          ? document.getElementById("btnQaPengaduFA")
+          : document.getElementById(`btnQaSaksiFA_${saksiQaAktif}`);
       if (btnTrigger) {
         btnTrigger.textContent =
           dataDisimpan.length > 0
