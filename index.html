@@ -529,6 +529,42 @@
       color: #334155;
     }
 
+    /* Jadual Diari Siasatan Folio C */
+    .diari-table th {
+      background-color: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #94a3b8;
+    }
+
+    .diari-table td {
+      border: 1px solid #94a3b8;
+      vertical-align: top;
+      padding: 14px 16px;
+      color: #0f172a;
+      font-size: 13.5px;
+    }
+
+    .diari-tajuk {
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: underline;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .diari-penerangan {
+      line-height: 1.55;
+      text-align: justify;
+      white-space: pre-line;
+      margin-bottom: 8px;
+    }
+
+    .diari-penerangan:last-child {
+      margin-bottom: 0;
+    }
+
     .form-actions {
       display: flex;
       justify-content: flex-end;
@@ -669,6 +705,18 @@ Portal rasmi : jtksm.mohr.gov.my
         </button>
         <button type="button" class="tab-btn" id="tabBtn-folio-b" onclick="tukarTabKS('folio-b')">
           Folio B
+        </button>
+        <button type="button" class="tab-btn" id="tabBtn-folio-c" onclick="tukarTabKS('folio-c')">
+          Folio C
+        </button>
+        <button type="button" class="tab-btn" id="tabBtn-folio-d" onclick="tukarTabKS('folio-d')">
+          Folio D
+        </button>
+        <button type="button" class="tab-btn" id="tabBtn-folio-e" onclick="tukarTabKS('folio-e')">
+          Folio E
+        </button>
+        <button type="button" class="tab-btn" id="tabBtn-folio-x" onclick="tukarTabKS('folio-x')">
+          Folio X
         </button>
       </div>
 
@@ -1699,6 +1747,146 @@ Itu sahaja aduan saya.</textarea>
         <!-- BUTANG NAVIGASI FOLIO B -->
         <div class="form-actions" style="margin-top: 4px;">
           <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-a')">← Kembali ke Folio A</button>
+          <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-c')">Seterusnya: Folio C →</button>
+        </div>
+      </div>
+
+      <!-- ================= TAB 4: FOLIO C (BUTIR-BUTIR SIASATAN / DIARI SIASATAN) ================= -->
+      <div id="tabPanel-folio-c" class="cards-stack" style="display: none;">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Butir-butir Siasatan (Folio C)</h2>
+            <span class="helper-text">Rekod kronologi tindakan siasatan mengikut tarikh & masa (auto-simpan)</span>
+          </div>
+
+          <!-- BORANG INPUT BUTIR-BUTIR SIASATAN -->
+          <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin-bottom: 20px;">
+            <div class="form-grid" style="align-items: start; margin-bottom: 14px;">
+              <!-- LAJUR KIRI: TARIKH & MASA -->
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Tarikh</label>
+                  <input type="date" id="tarikhSiasatanFC" />
+                </div>
+
+                <div class="form-group">
+                  <label>Masa</label>
+                  <input type="time" id="masaSiasatanFC" />
+                </div>
+              </div>
+
+              <!-- LAJUR KANAN: TAJUK BUTIRAN -->
+              <div class="form-group">
+                <label>Tajuk Butiran</label>
+                <input
+                  type="text"
+                  id="tajukButiranFC"
+                  placeholder="Cth: ARAHAN KETUA PEJABAT / MEREKOD PERCAKAPAN"
+                />
+              </div>
+            </div>
+
+            <!-- BEKAS PENERANGAN KEPADA TAJUK BUTIRAN -->
+            <div id="bekasPeneranganFormFC" style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="form-group">
+                <label>Penerangan kepada Tajuk Butiran</label>
+                <textarea
+                  class="input-penerangan-fc"
+                  rows="3"
+                  placeholder="Taipkan penerangan terperinci tindakan siasatan di sini..."
+                  style="resize: none; overflow: hidden; line-height: 1.55;"
+                  oninput="autoMeluasTextarea(this)"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- BARIS BUTANG TINDAKAN BORANG FOLIO C -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+              <button type="button" class="btn btn-outline" onclick="tambahKotakPeneranganFormFC()">
+                + Penerangan Tambahan
+              </button>
+
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="btnBatalEditFC" class="btn btn-outline" style="display: none;" onclick="batalSuntingButiranFC()">
+                  Batal Sunting
+                </button>
+                <button type="button" id="btnSimpanButiranFC" class="btn btn-primary" onclick="simpanButiranSiasatanFC()">
+                  + Penerangan
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- JADUAL PAPARAN BUTIR-BUTIR SIASATAN (SEPERTI ATTACHMENT 1) -->
+          <div style="overflow-x: auto;">
+            <table class="diari-table">
+              <thead>
+                <tr>
+                  <th style="width: 14%;">Tarikh</th>
+                  <th style="width: 14%;">Masa</th>
+                  <th style="width: 58%;">Butir-butir Siasatan</th>
+                  <th style="width: 14%;">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyButiranSiasatanFC">
+                <tr>
+                  <td colspan="4" style="text-align: center; color: #64748b;">
+                    Tiada butir-butir siasatan direkodkan.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- BUTANG NAVIGASI FOLIO C -->
+        <div class="form-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-b')">← Kembali ke Folio B</button>
+          <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-d')">Seterusnya: Folio D →</button>
+        </div>
+      </div>
+
+      <!-- ================= TAB 5: FOLIO D ================= -->
+      <div id="tabPanel-folio-d" class="cards-stack" style="display: none;">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Folio D</h2>
+          </div>
+          <p style="font-size: 13.5px; color: #64748b;">Kandungan bagi Folio D sedia untuk dibina mengikut keperluan anda.</p>
+        </section>
+
+        <div class="form-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-c')">← Kembali ke Folio C</button>
+          <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-e')">Seterusnya: Folio E →</button>
+        </div>
+      </div>
+
+      <!-- ================= TAB 6: FOLIO E ================= -->
+      <div id="tabPanel-folio-e" class="cards-stack" style="display: none;">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Folio E</h2>
+          </div>
+          <p style="font-size: 13.5px; color: #64748b;">Kandungan bagi Folio E sedia untuk dibina mengikut keperluan anda.</p>
+        </section>
+
+        <div class="form-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-d')">← Kembali ke Folio D</button>
+          <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-x')">Seterusnya: Folio X →</button>
+        </div>
+      </div>
+
+      <!-- ================= TAB 7: FOLIO X ================= -->
+      <div id="tabPanel-folio-x" class="cards-stack" style="display: none;">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Folio X</h2>
+          </div>
+          <p style="font-size: 13.5px; color: #64748b;">Kandungan bagi Folio X sedia untuk dibina mengikut keperluan anda.</p>
+        </section>
+
+        <div class="form-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-e')">← Kembali ke Folio E</button>
         </div>
       </div>
 
@@ -1739,6 +1927,7 @@ Itu sahaja aduan saya.</textarea>
       muatkanInfoPejabatSidebar();
       muatkanDataOksAutoSave();
       muatkanDataKesalahanKS();
+      muatkanRekodFolioC();
       const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
       const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
@@ -1789,13 +1978,13 @@ Itu sahaja aduan saya.</textarea>
       }
     }
 
-    // 3. Kawalan Tab (Butiran KS, Folio A, Folio B)
+    // 3. Kawalan Tab (Butiran KS, Folio A, Folio B, Folio C, Folio D, Folio E, Folio X)
     function tukarTabKS(namaTab) {
       document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
       const btnAktif = document.getElementById("tabBtn-" + namaTab);
       if (btnAktif) btnAktif.classList.add("active");
 
-      ["butiran-ks", "folio-a", "folio-b"].forEach((idTab) => {
+      ["butiran-ks", "folio-a", "folio-b", "folio-c", "folio-d", "folio-e", "folio-x"].forEach((idTab) => {
         const panel = document.getElementById("tabPanel-" + idTab);
         if (panel) panel.style.display = idTab === namaTab ? "flex" : "none";
       });
@@ -5813,6 +6002,304 @@ Itu sahaja aduan saya.</textarea>
       document.querySelectorAll("#senaraiWakilOksTambahanFB .tajuk-wakil-oks-item").forEach((el, i) => {
         el.textContent = `Maklumat OKS/Wakil OKS ${i + 2}`;
       });
+    }
+
+    // 16. Kawalan Tab Folio C (Butir-butir Siasatan / Diari Siasatan + Auto-Save)
+    let senaraiButiranFolioC = [];
+    let indeksEditFolioC = null;
+
+    function formatTarikhPaparanFC(isoDate) {
+      if (!isoDate) return "-";
+      const bahagian = isoDate.split("-");
+      if (bahagian.length !== 3) return isoDate;
+      return `${bahagian[2]}/${bahagian[1]}/${bahagian[0]}`;
+    }
+
+    function formatMasaPaparanFC(time24) {
+      if (!time24) return "-";
+      const bahagian = time24.split(":");
+      if (bahagian.length < 2) return time24;
+      const jam = parseInt(bahagian[0], 10);
+      const minit = bahagian[1];
+      if (isNaN(jam)) return time24;
+
+      if (jam === 0) return `12.${minit} tengah malam`;
+      if (jam < 12) return `${jam}.${minit} pagi`;
+      if (jam === 12) return `12.${minit} tengah hari`;
+      if (jam < 19) return `${jam - 12}.${minit} petang`;
+      return `${jam - 12}.${minit} malam`;
+    }
+
+    function tambahKotakPeneranganFormFC(nilaiAwal = "") {
+      const bekas = document.getElementById("bekasPeneranganFormFC");
+      const bil = bekas.querySelectorAll(".kumpulan-penerangan-fc").length + 2;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "form-group kumpulan-penerangan-fc";
+      wrapper.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label>Penerangan Tambahan #${bil}</label>
+          <button
+            type="button"
+            class="btn btn-outline"
+            style="padding: 3px 9px; font-size: 11.5px; color: #dc2626; border-color: #fecaca; background-color: #fef2f2;"
+            onclick="this.closest('.kumpulan-penerangan-fc').remove()"
+          >
+            🗑️ Buang
+          </button>
+        </div>
+        <textarea
+          class="input-penerangan-fc"
+          rows="3"
+          placeholder="Taipkan penerangan tambahan di sini..."
+          style="resize: none; overflow: hidden; line-height: 1.55;"
+          oninput="autoMeluasTextarea(this)"
+        ></textarea>
+      `;
+
+      const ta = wrapper.querySelector("textarea");
+      ta.value = nilaiAwal;
+      bekas.appendChild(wrapper);
+      autoMeluasTextarea(ta);
+      if (!nilaiAwal) ta.focus();
+    }
+
+    function resetBorangFolioC() {
+      document.getElementById("tarikhSiasatanFC").value = "";
+      document.getElementById("masaSiasatanFC").value = "";
+      document.getElementById("tajukButiranFC").value = "";
+
+      const bekas = document.getElementById("bekasPeneranganFormFC");
+      bekas.innerHTML = `
+        <div class="form-group">
+          <label>Penerangan kepada Tajuk Butiran</label>
+          <textarea
+            class="input-penerangan-fc"
+            rows="3"
+            placeholder="Taipkan penerangan terperinci tindakan siasatan di sini..."
+            style="resize: none; overflow: hidden; line-height: 1.55;"
+            oninput="autoMeluasTextarea(this)"
+          ></textarea>
+        </div>
+      `;
+
+      indeksEditFolioC = null;
+      document.getElementById("btnSimpanButiranFC").textContent = "+ Penerangan";
+      document.getElementById("btnBatalEditFC").style.display = "none";
+    }
+
+    function simpanButiranSiasatanFC() {
+      const tarikh = document.getElementById("tarikhSiasatanFC").value;
+      const masa = document.getElementById("masaSiasatanFC").value;
+      const tajuk = document.getElementById("tajukButiranFC").value.trim().toUpperCase();
+
+      const senaraiPenerangan = Array.from(document.querySelectorAll("#bekasPeneranganFormFC .input-penerangan-fc"))
+        .map((ta) => ta.value.trim())
+        .filter(Boolean);
+
+      if (!tarikh && !tajuk && senaraiPenerangan.length === 0) {
+        alert("Sila lengkapkan sekurang-kurangnya Tarikh, Tajuk Butiran, atau Penerangan.");
+        return;
+      }
+
+      const rekodBaharu = {
+        tarikh,
+        masa,
+        tajuk,
+        peneranganList: senaraiPenerangan
+      };
+
+      if (indeksEditFolioC !== null && senaraiButiranFolioC[indeksEditFolioC]) {
+        senaraiButiranFolioC[indeksEditFolioC] = rekodBaharu;
+      } else {
+        senaraiButiranFolioC.push(rekodBaharu);
+      }
+
+      simpanRekodFolioC();
+      paparJadualFolioC();
+      resetBorangFolioC();
+    }
+
+    function suntingButiranSiasatanFC(idx) {
+      const item = senaraiButiranFolioC[idx];
+      if (!item) return;
+
+      indeksEditFolioC = idx;
+      document.getElementById("tarikhSiasatanFC").value = item.tarikh || "";
+      document.getElementById("masaSiasatanFC").value = item.masa || "";
+      document.getElementById("tajukButiranFC").value = item.tajuk || "";
+
+      const bekas = document.getElementById("bekasPeneranganFormFC");
+      bekas.innerHTML = "";
+
+      const senarai = item.peneranganList && item.peneranganList.length > 0 ? item.peneranganList : [""];
+      senarai.forEach((teks, i) => {
+        if (i === 0) {
+          const div = document.createElement("div");
+          div.className = "form-group";
+          div.innerHTML = `
+            <label>Penerangan kepada Tajuk Butiran</label>
+            <textarea
+              class="input-penerangan-fc"
+              rows="3"
+              placeholder="Taipkan penerangan terperinci tindakan siasatan di sini..."
+              style="resize: none; overflow: hidden; line-height: 1.55;"
+              oninput="autoMeluasTextarea(this)"
+            ></textarea>
+          `;
+          const ta = div.querySelector("textarea");
+          ta.value = teks;
+          bekas.appendChild(div);
+          autoMeluasTextarea(ta);
+        } else {
+          tambahKotakPeneranganFormFC(teks);
+        }
+      });
+
+      document.getElementById("btnSimpanButiranFC").textContent = "✔ Kemas Kini Penerangan";
+      document.getElementById("btnBatalEditFC").style.display = "inline-flex";
+      document.getElementById("tabPanel-folio-c").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function batalSuntingButiranFC() {
+      resetBorangFolioC();
+    }
+
+    function tambahPeneranganTerusKeBarisFC(idx) {
+      const item = senaraiButiranFolioC[idx];
+      if (!item) return;
+      if (!Array.isArray(item.peneranganList)) item.peneranganList = [];
+      item.peneranganList.push("Taipkan penerangan tambahan di sini...");
+      simpanRekodFolioC();
+      paparJadualFolioC();
+    }
+
+    function kemaskiniTeksInlineFolioC(idx, jenis, nilai, idxPenerangan = 0) {
+      const item = senaraiButiranFolioC[idx];
+      if (!item) return;
+      if (jenis === "tajuk") {
+        item.tajuk = nilai.trim().toUpperCase();
+      } else if (jenis === "penerangan") {
+        item.peneranganList[idxPenerangan] = nilai.trim();
+      }
+      simpanRekodFolioC();
+    }
+
+    function gerakBarisFolioC(idx, arah) {
+      const target = idx + arah;
+      if (target < 0 || target >= senaraiButiranFolioC.length) return;
+      const sementara = senaraiButiranFolioC[idx];
+      senaraiButiranFolioC[idx] = senaraiButiranFolioC[target];
+      senaraiButiranFolioC[target] = sementara;
+      simpanRekodFolioC();
+      paparJadualFolioC();
+    }
+
+    function padamBarisFolioC(idx) {
+      senaraiButiranFolioC.splice(idx, 1);
+      if (indeksEditFolioC === idx) resetBorangFolioC();
+      simpanRekodFolioC();
+      paparJadualFolioC();
+    }
+
+    function paparJadualFolioC() {
+      const tbody = document.getElementById("tbodyButiranSiasatanFC");
+      if (!tbody) return;
+
+      if (senaraiButiranFolioC.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align: center; color: #64748b;">
+              Tiada butir-butir siasatan direkodkan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      senaraiButiranFolioC.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdTarikh = document.createElement("td");
+        tdTarikh.style.textAlign = "center";
+        tdTarikh.textContent = formatTarikhPaparanFC(item.tarikh);
+
+        const tdMasa = document.createElement("td");
+        tdMasa.style.textAlign = "center";
+        tdMasa.textContent = formatMasaPaparanFC(item.masa);
+
+        const tdButiran = document.createElement("td");
+
+        if (item.tajuk) {
+          const divTajuk = document.createElement("div");
+          divTajuk.className = "diari-tajuk header-editable";
+          divTajuk.contentEditable = "true";
+          divTajuk.spellcheck = false;
+          divTajuk.textContent = item.tajuk;
+          divTajuk.title = "Klik untuk sunting tajuk secara terus";
+          divTajuk.oninput = () => kemaskiniTeksInlineFolioC(idx, "tajuk", divTajuk.textContent);
+          tdButiran.appendChild(divTajuk);
+        }
+
+        (item.peneranganList || []).forEach((teks, pIdx) => {
+          const divP = document.createElement("div");
+          divP.className = "diari-penerangan header-editable";
+          divP.contentEditable = "true";
+          divP.spellcheck = false;
+          divP.textContent = teks;
+          divP.title = "Klik untuk sunting penerangan secara terus";
+          divP.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divP.innerText, pIdx);
+          tdButiran.appendChild(divP);
+        });
+
+        const btnTambahSub = document.createElement("button");
+        btnTambahSub.type = "button";
+        btnTambahSub.className = "btn btn-outline";
+        btnTambahSub.style.cssText = "padding: 4px 10px; font-size: 11.5px; margin-top: 8px;";
+        btnTambahSub.textContent = "+ Penerangan";
+        btnTambahSub.onclick = () => tambahPeneranganTerusKeBarisFC(idx);
+        tdButiran.appendChild(btnTambahSub);
+
+        const tdTindakan = document.createElement("td");
+        tdTindakan.style.textAlign = "center";
+        tdTindakan.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 6px; align-items: center;">
+            <div style="display: flex; gap: 4px;">
+              <button type="button" class="btn btn-outline" style="padding: 4px 8px; font-size: 11.5px;" title="Naikkan" onclick="gerakBarisFolioC(${idx}, -1)">↑</button>
+              <button type="button" class="btn btn-outline" style="padding: 4px 8px; font-size: 11.5px;" title="Turunkan" onclick="gerakBarisFolioC(${idx}, 1)">↓</button>
+            </div>
+            <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11.5px; width: 100%;" onclick="suntingButiranSiasatanFC(${idx})">
+              ✏️ Edit
+            </button>
+            <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11.5px; width: 100%; color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamBarisFolioC(${idx})">
+              🗑️ Padam
+            </button>
+          </div>
+        `;
+
+        tr.appendChild(tdTarikh);
+        tr.appendChild(tdMasa);
+        tr.appendChild(tdButiran);
+        tr.appendChild(tdTindakan);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function simpanRekodFolioC() {
+      localStorage.setItem("myKS_rekodFolioC", JSON.stringify(senaraiButiranFolioC));
+    }
+
+    function muatkanRekodFolioC() {
+      const raw = localStorage.getItem("myKS_rekodFolioC");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          senaraiButiranFolioC = parsed;
+          paparJadualFolioC();
+        }
+      } catch (e) {}
     }
   </script>
 
