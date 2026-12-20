@@ -725,29 +725,27 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
 
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT (OKS) & NO. TEL. PEJABAT/BIMBIT (TANPA LABEL) -->
+            <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT / ORGANISASI (OKS) & NO. TEL -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <div class="nested-2col">
-                <div class="form-group">
-                  <select id="jenisDaftarOksKS">
-                    <option value="">Jenis Pendaftaran</option>
-                    <option>SSM (Sdn. Bhd./Bhd.)</option>
-                    <option>SSM (Enterprise)</option>
-                    <option>MyKad</option>
-                    <option>Lain-lain</option>
-                  </select>
-                </div>
+              <div class="form-group">
+                <select id="jenisDaftarOksKS">
+                  <option value="">Jenis Pendaftaran</option>
+                  <option>SSM (Sdn. Bhd./Bhd.)</option>
+                  <option>SSM (Enterprise)</option>
+                  <option>MyKad</option>
+                  <option>Lain-lain</option>
+                </select>
+              </div>
 
-                <div class="form-group">
-                  <input type="text" id="noDaftarOksKS" placeholder="Nombor Pendaftaran Syarikat / OKS" />
-                </div>
+              <div class="form-group">
+                <input type="text" id="noDaftarOksKS" placeholder="Nombor Pendaftaran" />
               </div>
 
               <div class="form-group">
                 <input
                   type="text"
                   id="namaMajikanInput"
-                  placeholder="Nama Syarikat / Nama Organisasi (OKS)"
+                  placeholder="Nama Syarikat / Organisasi (OKS)"
                   oninput="syncOksName(this.value)"
                 />
               </div>
@@ -1395,29 +1393,27 @@ Itu sahaja aduan saya.</textarea>
           </div>
 
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT (OKS) & NO. TEL. PEJABAT/BIMBIT (TANPA LABEL) -->
+            <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT / ORGANISASI (OKS) & NO. TEL -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <div class="nested-2col">
-                <div class="form-group">
-                  <select id="jenisDaftarOksB">
-                    <option value="">Jenis Pendaftaran</option>
-                    <option>SSM (Sdn. Bhd./Bhd.)</option>
-                    <option>SSM (Enterprise)</option>
-                    <option>MyKad</option>
-                    <option>Lain-lain</option>
-                  </select>
-                </div>
+              <div class="form-group">
+                <select id="jenisDaftarOksB">
+                  <option value="">Jenis Pendaftaran</option>
+                  <option>SSM (Sdn. Bhd./Bhd.)</option>
+                  <option>SSM (Enterprise)</option>
+                  <option>MyKad</option>
+                  <option>Lain-lain</option>
+                </select>
+              </div>
 
-                <div class="form-group">
-                  <input type="text" id="noDaftarOksB" placeholder="Nombor Pendaftaran Syarikat / OKS" />
-                </div>
+              <div class="form-group">
+                <input type="text" id="noDaftarOksB" placeholder="Nombor Pendaftaran" />
               </div>
 
               <div class="form-group">
                 <input
                   type="text"
                   id="namaOksFolioBInput"
-                  placeholder="Nama Syarikat / Nama Organisasi (OKS)"
+                  placeholder="Nama Syarikat / Organisasi (OKS)"
                   oninput="syncOksName(this.value)"
                 />
               </div>
