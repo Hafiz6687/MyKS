@@ -728,7 +728,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT / ORGANISASI (OKS) & NO. TEL -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
-                <select id="jenisDaftarOksKS">
+                <select id="jenisDaftarOksKS" onchange="segerakSemuaMedanOks('KS')">
                   <option value="">Jenis Pendaftaran</option>
                   <option>SSM (Sdn. Bhd./Bhd.)</option>
                   <option>SSM (Enterprise)</option>
@@ -738,7 +738,7 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
 
               <div class="form-group">
-                <input type="text" id="noDaftarOksKS" placeholder="Nombor Pendaftaran" />
+                <input type="text" id="noDaftarOksKS" placeholder="Nombor Pendaftaran" oninput="segerakSemuaMedanOks('KS')" />
               </div>
 
               <div class="form-group">
@@ -746,21 +746,21 @@ Portal rasmi : jtksm.mohr.gov.my
                   type="text"
                   id="namaMajikanInput"
                   placeholder="Nama Syarikat / Organisasi (OKS)"
-                  oninput="syncOksName(this.value)"
+                  oninput="syncOksName(this.value); segerakSemuaMedanOks('KS');"
                 />
               </div>
 
               <div class="form-group">
-                <input type="text" id="telOksKS" placeholder="No. Tel. Pejabat / Bimbit (Cth: 07-1234567 / 012-3456789)" />
+                <input type="text" id="telOksKS" placeholder="No. Tel. Pejabat / Bimbit (Cth: 07-1234567 / 012-3456789)" oninput="segerakSemuaMedanOks('KS')" />
               </div>
             </div>
 
             <!-- LAJUR 2: ALAMAT MAJIKAN / OKS (BARIS 1-3) & POSKOD / NEGERI / BANDAR (TANPA LABEL) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
-                <input type="text" id="alamatOksKS1" placeholder="Alamat Majikan / OKS (Baris 1)" />
-                <input type="text" id="alamatOksKS2" placeholder="Baris 2" />
-                <input type="text" id="alamatOksKS3" placeholder="Baris 3" />
+                <input type="text" id="alamatOksKS1" placeholder="Alamat Majikan / OKS (Baris 1)" oninput="segerakSemuaMedanOks('KS')" />
+                <input type="text" id="alamatOksKS2" placeholder="Baris 2" oninput="segerakSemuaMedanOks('KS')" />
+                <input type="text" id="alamatOksKS3" placeholder="Baris 3" oninput="segerakSemuaMedanOks('KS')" />
               </div>
 
               <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
@@ -770,16 +770,16 @@ Portal rasmi : jtksm.mohr.gov.my
                     id="poskodOks1"
                     placeholder="Poskod"
                     maxlength="5"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOks1', 'bandarOks1');"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOks1', 'bandarOks1'); segerakSemuaMedanOks('KS');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriOks1" placeholder="Negeri" />
+                  <input type="text" id="negeriOks1" placeholder="Negeri" oninput="segerakSemuaMedanOks('KS')" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarOks1" placeholder="Bandar" />
+                  <input type="text" id="bandarOks1" placeholder="Bandar" oninput="segerakSemuaMedanOks('KS')" />
                 </div>
               </div>
             </div>
@@ -1402,8 +1402,9 @@ Itu sahaja aduan saya.</textarea>
         </div>
       </div>
 
-      <!-- ================= TAB 3: FOLIO B (ORANG KENA SAMAN (OKS)) ================= -->
+      <!-- ================= TAB 3: FOLIO B (ORANG KENA SAMAN (OKS) & MAKLUMAT OKS/WAKIL OKS) ================= -->
       <div id="tabPanel-folio-b" class="cards-stack" style="display: none;">
+        <!-- KAD 1: ORANG KENA SAMAN (OKS) — AUTO-PAPAR DARI BUTIRAN KS + EDITABLE + AUTO-SAVE -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Orang Kena Saman (OKS)</h2>
@@ -1417,7 +1418,7 @@ Itu sahaja aduan saya.</textarea>
             <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT / ORGANISASI (OKS) & NO. TEL -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
-                <select id="jenisDaftarOksB">
+                <select id="jenisDaftarOksB" onchange="segerakSemuaMedanOks('FB')">
                   <option value="">Jenis Pendaftaran</option>
                   <option>SSM (Sdn. Bhd./Bhd.)</option>
                   <option>SSM (Enterprise)</option>
@@ -1427,7 +1428,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
 
               <div class="form-group">
-                <input type="text" id="noDaftarOksB" placeholder="Nombor Pendaftaran" />
+                <input type="text" id="noDaftarOksB" placeholder="Nombor Pendaftaran" oninput="segerakSemuaMedanOks('FB')" />
               </div>
 
               <div class="form-group">
@@ -1435,21 +1436,21 @@ Itu sahaja aduan saya.</textarea>
                   type="text"
                   id="namaOksFolioBInput"
                   placeholder="Nama Syarikat / Organisasi (OKS)"
-                  oninput="syncOksName(this.value)"
+                  oninput="syncOksName(this.value); segerakSemuaMedanOks('FB');"
                 />
               </div>
 
               <div class="form-group">
-                <input type="text" id="telOksB" placeholder="No. Tel. Pejabat / Bimbit (Cth: 07-1234567 / 012-3456789)" />
+                <input type="text" id="telOksB" placeholder="No. Tel. Pejabat / Bimbit (Cth: 07-1234567 / 012-3456789)" oninput="segerakSemuaMedanOks('FB')" />
               </div>
             </div>
 
-            <!-- LAJUR 2: ALAMAT MAJIKAN / OKS (BARIS 1-3) & POSKOD / NEGERI / BANDAR (TANPA LABEL) -->
+            <!-- LAJUR 2: ALAMAT MAJIKAN / OKS (BARIS 1-3) & POSKOD / NEGERI / BANDAR -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
-                <input type="text" id="alamatOksB1" placeholder="Alamat Majikan / OKS (Baris 1)" />
-                <input type="text" id="alamatOksB2" placeholder="Baris 2" />
-                <input type="text" id="alamatOksB3" placeholder="Baris 3" />
+                <input type="text" id="alamatOksB1" placeholder="Alamat Majikan / OKS (Baris 1)" oninput="segerakSemuaMedanOks('FB')" />
+                <input type="text" id="alamatOksB2" placeholder="Baris 2" oninput="segerakSemuaMedanOks('FB')" />
+                <input type="text" id="alamatOksB3" placeholder="Baris 3" oninput="segerakSemuaMedanOks('FB')" />
               </div>
 
               <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
@@ -1459,25 +1460,297 @@ Itu sahaja aduan saya.</textarea>
                     id="poskodOksB"
                     placeholder="Poskod"
                     maxlength="5"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOksB', 'bandarOksB');"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOksB', 'bandarOksB'); segerakSemuaMedanOks('FB');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriOksB" placeholder="Negeri" />
+                  <input type="text" id="negeriOksB" placeholder="Negeri" oninput="segerakSemuaMedanOks('FB')" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarOksB" placeholder="Bandar" />
+                  <input type="text" id="bandarOksB" placeholder="Bandar" oninput="segerakSemuaMedanOks('FB')" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KAD 2: MAKLUMAT OKS/WAKIL OKS (DISUSUN SEPERTI ATTACHMENT 1 — HANYA DI FOLIO B) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Maklumat OKS/Wakil OKS</h2>
+            <button type="button" class="btn btn-outline" onclick="tambahKadWakilOksFB()">+ Tambah Wakil OKS</button>
+          </div>
+
+          <!-- BAHAGIAN PEMERIKSAAN OKS/WAKIL OKS -->
+          <div class="form-grid" style="align-items: start;">
+            <!-- LAJUR KIRI: PEGAWAI YANG MEMERIKSA & TEMPAT -->
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Pegawai Yang Memeriksa</label>
+                <input
+                  type="text"
+                  id="pegawaiMemeriksaWakilOksFB"
+                  placeholder="Nama Pegawai Yang Memeriksa"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Tempat</label>
+                <input
+                  type="text"
+                  id="tempatPeriksaWakilOksFB"
+                  placeholder="Cth: Pejabat Tenaga Kerja Kluang"
+                />
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: 4 MEDAN SAMA SAIZ (TARIKH, MASA MULA, BAHASA & JURUBAHASA) -->
+            <div class="equal-4col">
+              <div class="form-group">
+                <label>Tarikh</label>
+                <input
+                  type="text"
+                  id="tarikhPeriksaWakilOksFB"
+                  placeholder="Tarikh"
+                  onfocus="this.type='date'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Masa Mula</label>
+                <input
+                  type="text"
+                  id="masaPeriksaWakilOksFB"
+                  placeholder="Masa"
+                  onfocus="this.type='time'"
+                  onblur="if(!this.value) this.type='text'"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Bahasa</label>
+                <input
+                  type="text"
+                  id="bahasaWakilOksFB_1"
+                  value="Bahasa Malaysia"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Jurubahasa</label>
+                <button
+                  type="button"
+                  id="btnJurubahasaWakilOksFB_1"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                  onclick="bukaModalJurubahasaWakilOks(1)"
+                >
+                  Jurubahasa
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- BAHAGIAN 1: PENGENALAN, TELEFON, NAMA & JAWATAN -->
+          <div class="form-grid" style="align-items: stretch;">
+            <!-- LAJUR KIRI -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="nested-2col">
+                <div class="form-group">
+                  <select id="jenisDaftarWakilOksFB" onchange="kawalJenisDaftarWakilOksFB()">
+                    <option value="">Jenis Pendaftaran</option>
+                    <option value="MyKad">MyKad</option>
+                    <option value="Pasport">Pasport</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="noIdWakilOksFB"
+                    placeholder="No. MyKad / Pasport"
+                    oninput="formatDanKiraUmurWakilOksFB(this)"
+                    disabled
+                  />
+                </div>
+              </div>
+
+              <div class="nested-2col">
+                <div class="form-group">
+                  <input type="text" id="telWakilOksFB" placeholder="No. Tel (H/p)" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="telKerjaWakilOksFB" placeholder="No. Tel (Pej)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: NAMA PENUH OKS / WAKIL OKS & JAWATAN -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="form-group">
+                <input type="text" id="namaWakilOksFB" placeholder="Nama penuh OKS / Wakil OKS" />
+              </div>
+
+              <div class="form-group">
+                <input type="text" id="jawatanWakilOksFB" placeholder="Jawatan" />
+              </div>
+            </div>
+          </div>
+
+          <hr class="sub-divider" />
+
+          <!-- BAHAGIAN 2: ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+          <div class="form-grid" style="align-items: stretch;">
+            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatWakilOksFB1" placeholder="Alamat Kediaman (Baris 1)" />
+                <input type="text" id="alamatWakilOksFB2" placeholder="Baris 2" />
+                <input type="text" id="alamatWakilOksFB3" placeholder="Baris 3" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodWakilOksFB"
+                    placeholder="Poskod"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriWakilOksFB', 'bandarWakilOksFB');"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="negeriWakilOksFB" placeholder="Negeri" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarWakilOksFB" placeholder="Bandar" />
+                </div>
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+                <input type="text" id="alamatKerjaWakilOksFB1" placeholder="Alamat Tempat Bekerja (Baris 1)" />
+                <input type="text" id="alamatKerjaWakilOksFB2" placeholder="Baris 2" />
+                <input type="text" id="alamatKerjaWakilOksFB3" placeholder="Baris 3" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodKerjaWakilOksFB"
+                    placeholder="Poskod"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaWakilOksFB', 'bandarKerjaWakilOksFB');"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="negeriKerjaWakilOksFB" placeholder="Negeri" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarKerjaWakilOksFB" placeholder="Bandar" />
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="form-actions">
-            <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-a')">← Kembali ke Folio A</button>
+          <hr class="sub-divider" />
+
+          <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
+          <div class="form-grid" style="align-items: start;">
+            <div class="equal-4col">
+              <div class="form-group">
+                <label>Warganegara</label>
+                <input type="text" id="warganegaraWakilOksFB" value="Malaysia" />
+              </div>
+
+              <div class="form-group">
+                <label>Bangsa</label>
+                <select id="bangsaWakilOksFB" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
+                  <option value="">Bangsa</option>
+                  <option value="Melayu">Melayu</option>
+                  <option value="Cina">Cina</option>
+                  <option value="India">India</option>
+                  <option value="Lain-lain">Lain-lain</option>
+                </select>
+                <input
+                  type="text"
+                  id="bangsaWakilOksManualFB"
+                  placeholder="Nyatakan bangsa"
+                  style="display: none;"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Jantina</label>
+                <input
+                  type="text"
+                  id="jantinaWakilOksFB"
+                  placeholder="Auto"
+                  readonly
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Umur</label>
+                <input
+                  type="text"
+                  id="umurWakilOksFB"
+                  placeholder="Auto"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <div class="nested-2col">
+              <div class="form-group">
+                <label>Waris</label>
+                <button
+                  type="button"
+                  id="btnWarisWakilOksFB_1"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px;"
+                  onclick="bukaModalWarisWakilOks(1)"
+                >
+                  Waris
+                </button>
+              </div>
+
+              <div class="form-group">
+                <label>Rakaman Percakapan (RP)</label>
+                <button
+                  type="button"
+                  id="btnQaWakilOksFB_1"
+                  class="btn btn-primary"
+                  style="width: 100%; height: 38px;"
+                  onclick="bukaModalQaWakilOks(1)"
+                >
+                  📋 Q&A Siasatan
+                </button>
+              </div>
+            </div>
           </div>
         </section>
+
+        <!-- BEKAS UNTUK KAD WAKIL OKS TAMBAHAN -->
+        <div id="senaraiWakilOksTambahanFB" class="cards-stack"></div>
+
+        <!-- BUTANG NAVIGASI FOLIO B -->
+        <div class="form-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-a')">← Kembali ke Folio A</button>
+        </div>
       </div>
 
     </div>
@@ -1511,14 +1784,19 @@ Itu sahaja aduan saya.</textarea>
   </main>
 
   <script>
-    // 1. Auto-simpan & Muatkan Nama Pegawai dan Info Pejabat Sidebar
+    // 1. Auto-simpan & Muatkan Nama Pegawai, Info Pejabat Sidebar & Maklumat OKS
     document.addEventListener("DOMContentLoaded", () => {
       muatkanNamaPegawaiSidebar();
       muatkanInfoPejabatSidebar();
+      muatkanDataOksAutoSave();
       const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
       const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
         inpPegawaiSaksi1.value = namaPegawai;
+      }
+      const inpPegawaiWakil1 = document.getElementById("pegawaiMemeriksaWakilOksFB");
+      if (namaPegawai && inpPegawaiWakil1 && !inpPegawaiWakil1.value) {
+        inpPegawaiWakil1.value = namaPegawai;
       }
     });
 
@@ -2470,6 +2748,13 @@ Itu sahaja aduan saya.</textarea>
       let namaSubjek = "";
       if (idxSaksi === "pengadu") {
         namaSubjek = document.getElementById("namaPengaduFA")?.value.trim() || "PENGADU";
+      } else if (typeof idxSaksi === "string" && idxSaksi.startsWith("wakil_")) {
+        const wIdx = idxSaksi.replace("wakil_", "");
+        namaSubjek =
+          (wIdx === "1"
+            ? document.getElementById("namaWakilOksFB")?.value.trim()
+            : document.getElementById(`namaWakilOksFB_${wIdx}`)?.value.trim()) ||
+          `OKS / Wakil OKS ${wIdx}`;
       } else {
         namaSubjek =
           (idxSaksi === 1
@@ -2627,6 +2912,8 @@ Itu sahaja aduan saya.</textarea>
       const btnTrigger =
         saksiQaAktif === "pengadu"
           ? document.getElementById("btnQaPengaduFA")
+          : typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")
+          ? document.getElementById(`btnQaWakilOksFB_${saksiQaAktif.replace("wakil_", "")}`)
           : document.getElementById(`btnQaSaksiFA_${saksiQaAktif}`);
       if (btnTrigger) {
         btnTrigger.textContent =
@@ -2795,6 +3082,447 @@ Itu sahaja aduan saya.</textarea>
 
     function tutupModalWarisSaksi() {
       document.getElementById("modalWarisSaksi").style.display = "none";
+    }
+
+    // 15. Auto-Sync Dwi-Arah & Auto-Save Maklumat OKS (Butiran KS <-> Folio B) + Kawalan Maklumat OKS/Wakil OKS
+    const pasanganMedanOks = [
+      ["jenisDaftarOksKS", "jenisDaftarOksB"],
+      ["noDaftarOksKS", "noDaftarOksB"],
+      ["namaMajikanInput", "namaOksFolioBInput"],
+      ["telOksKS", "telOksB"],
+      ["alamatOksKS1", "alamatOksB1"],
+      ["alamatOksKS2", "alamatOksB2"],
+      ["alamatOksKS3", "alamatOksB3"],
+      ["poskodOks1", "poskodOksB"],
+      ["negeriOks1", "negeriOksB"],
+      ["bandarOks1", "bandarOksB"]
+    ];
+
+    function segerakSemuaMedanOks(sumber) {
+      const dataSimpan = {};
+      pasanganMedanOks.forEach(([idKS, idFB]) => {
+        const elKS = document.getElementById(idKS);
+        const elFB = document.getElementById(idFB);
+        if (!elKS || !elFB) return;
+
+        if (sumber === "KS") {
+          elFB.value = elKS.value;
+        } else if (sumber === "FB") {
+          elKS.value = elFB.value;
+        }
+        dataSimpan[idKS] = elKS.value;
+      });
+
+      const namaOks = document.getElementById("namaMajikanInput")?.value || "";
+      syncOksName(namaOks);
+      localStorage.setItem("myKS_dataOksAutoSave", JSON.stringify(dataSimpan));
+    }
+
+    function muatkanDataOksAutoSave() {
+      const raw = localStorage.getItem("myKS_dataOksAutoSave");
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        pasanganMedanOks.forEach(([idKS, idFB]) => {
+          if (data[idKS] !== undefined) {
+            const elKS = document.getElementById(idKS);
+            const elFB = document.getElementById(idFB);
+            if (elKS) elKS.value = data[idKS];
+            if (elFB) elFB.value = data[idKS];
+          }
+        });
+        syncOksName(data["namaMajikanInput"] || "");
+      } catch (e) {}
+    }
+
+    let kaunterWakilOksFB = 1;
+
+    function kawalJenisDaftarWakilOksFB(idx = 1) {
+      const suf = idx === 1 ? "" : `_${idx}`;
+      const jenis = document.getElementById(`jenisDaftarWakilOksFB${suf}`).value;
+      const inpId = document.getElementById(`noIdWakilOksFB${suf}`);
+      const inpWarga = document.getElementById(`warganegaraWakilOksFB${suf}`);
+      const inpJantina = document.getElementById(`jantinaWakilOksFB${suf}`);
+      const inpUmur = document.getElementById(`umurWakilOksFB${suf}`);
+      const selBangsa = document.getElementById(`bangsaWakilOksFB${suf}`);
+      const inpBangsaManual = document.getElementById(`bangsaWakilOksManualFB${suf}`);
+      if (!inpId) return;
+
+      inpId.value = "";
+      if (inpJantina) inpJantina.value = "";
+      if (inpUmur) inpUmur.value = "";
+      if (inpBangsaManual) inpBangsaManual.value = "";
+
+      if (selBangsa) {
+        const optCustom = selBangsa.querySelector('option[data-custom="true"]');
+        if (optCustom) optCustom.remove();
+        selBangsa.value = "";
+      }
+
+      if (!jenis) {
+        inpId.disabled = true;
+        inpId.placeholder = "No. MyKad / Pasport";
+        if (inpJantina) { inpJantina.readOnly = true; inpJantina.placeholder = "Auto"; }
+        if (inpUmur) { inpUmur.readOnly = true; inpUmur.placeholder = "Auto"; }
+        if (selBangsa) { selBangsa.style.display = "block"; selBangsa.disabled = true; selBangsa.options[0].textContent = "Bangsa"; }
+        if (inpBangsaManual) inpBangsaManual.style.display = "none";
+      } else if (jenis === "MyKad") {
+        inpId.disabled = false;
+        inpId.maxLength = 14;
+        inpId.placeholder = "Cth: 880101-01-1234";
+        if (inpWarga) inpWarga.value = "Malaysia";
+        if (inpJantina) { inpJantina.readOnly = true; inpJantina.placeholder = "Auto"; }
+        if (inpUmur) { inpUmur.readOnly = true; inpUmur.placeholder = "Auto"; }
+        if (selBangsa) { selBangsa.style.display = "block"; selBangsa.disabled = false; selBangsa.options[0].textContent = "-Sila Pilih-"; }
+        if (inpBangsaManual) inpBangsaManual.style.display = "none";
+        inpId.focus();
+      } else {
+        inpId.disabled = false;
+        inpId.maxLength = 20;
+        inpId.placeholder = "Cth: A12345678";
+        if (inpWarga) inpWarga.value = "";
+        if (inpJantina) { inpJantina.readOnly = false; inpJantina.placeholder = "Jantina"; }
+        if (inpUmur) { inpUmur.readOnly = false; inpUmur.placeholder = "Umur"; }
+        if (selBangsa) { selBangsa.style.display = "none"; selBangsa.disabled = true; }
+        if (inpBangsaManual) inpBangsaManual.style.display = "block";
+        inpId.focus();
+      }
+    }
+
+    function formatDanKiraUmurWakilOksFB(el, idx = 1) {
+      const suf = idx === 1 ? "" : `_${idx}`;
+      const jenis = document.getElementById(`jenisDaftarWakilOksFB${suf}`).value;
+      if (jenis !== "MyKad") {
+        el.value = el.value.toUpperCase();
+        return;
+      }
+
+      let digits = el.value.replace(/\D/g, "").slice(0, 12);
+      if (digits.length > 8) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+      } else if (digits.length > 6) {
+        el.value = `${digits.slice(0, 6)}-${digits.slice(6)}`;
+      } else {
+        el.value = digits;
+      }
+
+      const inpUmur = document.getElementById(`umurWakilOksFB${suf}`);
+      if (inpUmur) {
+        if (digits.length >= 6) {
+          const yy = parseInt(digits.slice(0, 2), 10);
+          const currentYear = new Date().getFullYear();
+          const currentYY = currentYear % 100;
+          const birthYear = yy <= currentYY ? 2000 + yy : 1900 + yy;
+          inpUmur.value = `${currentYear - birthYear} Tahun`;
+        } else {
+          inpUmur.value = "";
+        }
+      }
+
+      const inpJantina = document.getElementById(`jantinaWakilOksFB${suf}`);
+      if (inpJantina) {
+        if (digits.length === 12) {
+          const lastDigit = parseInt(digits.charAt(11), 10);
+          inpJantina.value = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+        } else {
+          inpJantina.value = "";
+        }
+      }
+    }
+
+    function bukaModalJurubahasaWakilOks(idx) {
+      saksiJurubahasaAktif = `wakil_${idx}`;
+      const namaWakil =
+        (idx === 1
+          ? document.getElementById("namaWakilOksFB")?.value.trim()
+          : document.getElementById(`namaWakilOksFB_${idx}`)?.value.trim()) ||
+        `OKS / Wakil OKS ${idx}`;
+
+      document.getElementById("tajukModalJurubahasaSaksi").textContent = `Maklumat Jurubahasa — ${namaWakil.toUpperCase()}`;
+
+      const data = rekodJurubahasaSaksi[saksiJurubahasaAktif] || { nama: "", dariBahasa: "", kepadaBahasa: "Bahasa Malaysia" };
+      document.getElementById("inputNamaJurubahasaFA").value = data.nama;
+      document.getElementById("inputDariBahasaFA").value = data.dariBahasa;
+      document.getElementById("inputKepadaBahasaFA").value = data.kepadaBahasa || "Bahasa Malaysia";
+
+      const inpBahasa = document.getElementById(`bahasaWakilOksFB_${idx}`);
+      const btnTrigger = document.getElementById(`btnJurubahasaWakilOksFB_${idx}`);
+
+      const _asalSimpanJb = window.simpanJurubahasaSaksiFA;
+      const _asalPadamJb = window.padamJurubahasaSaksiFA;
+
+      window.simpanJurubahasaSaksiFA = function () {
+        if (typeof saksiJurubahasaAktif === "string" && saksiJurubahasaAktif.startsWith("wakil_")) {
+          const n = document.getElementById("inputNamaJurubahasaFA").value.trim();
+          const d = document.getElementById("inputDariBahasaFA").value.trim();
+          const k = document.getElementById("inputKepadaBahasaFA").value.trim();
+          if (n || d) {
+            rekodJurubahasaSaksi[saksiJurubahasaAktif] = { nama: n, dariBahasa: d, kepadaBahasa: k };
+            if (inpBahasa) { inpBahasa.value = d || "Bahasa Asing"; inpBahasa.disabled = true; }
+            if (btnTrigger) { btnTrigger.textContent = "Jurubahasa ✔"; btnTrigger.classList.remove("btn-outline"); btnTrigger.classList.add("btn-primary"); }
+          } else {
+            delete rekodJurubahasaSaksi[saksiJurubahasaAktif];
+            if (inpBahasa) { inpBahasa.disabled = false; inpBahasa.value = "Bahasa Malaysia"; }
+            if (btnTrigger) { btnTrigger.textContent = "Jurubahasa"; btnTrigger.classList.remove("btn-primary"); btnTrigger.classList.add("btn-outline"); }
+          }
+          document.getElementById("modalJurubahasaSaksi").style.display = "none";
+          window.simpanJurubahasaSaksiFA = _asalSimpanJb;
+          window.padamJurubahasaSaksiFA = _asalPadamJb;
+          return;
+        }
+        _asalSimpanJb();
+      };
+
+      window.padamJurubahasaSaksiFA = function () {
+        if (typeof saksiJurubahasaAktif === "string" && saksiJurubahasaAktif.startsWith("wakil_")) {
+          delete rekodJurubahasaSaksi[saksiJurubahasaAktif];
+          if (inpBahasa) { inpBahasa.disabled = false; inpBahasa.value = "Bahasa Malaysia"; }
+          if (btnTrigger) { btnTrigger.textContent = "Jurubahasa"; btnTrigger.classList.remove("btn-primary"); btnTrigger.classList.add("btn-outline"); }
+          document.getElementById("modalJurubahasaSaksi").style.display = "none";
+          window.simpanJurubahasaSaksiFA = _asalSimpanJb;
+          window.padamJurubahasaSaksiFA = _asalPadamJb;
+          return;
+        }
+        _asalPadamJb();
+      };
+
+      document.getElementById("modalJurubahasaSaksi").style.display = "flex";
+      setTimeout(() => document.getElementById("inputNamaJurubahasaFA").focus(), 50);
+    }
+
+    function bukaModalWarisWakilOks(idx) {
+      saksiWarisAktif = `wakil_${idx}`;
+      const namaWakil =
+        (idx === 1
+          ? document.getElementById("namaWakilOksFB")?.value.trim()
+          : document.getElementById(`namaWakilOksFB_${idx}`)?.value.trim()) ||
+        `OKS / Wakil OKS ${idx}`;
+
+      document.getElementById("tajukModalWarisSaksi").textContent = `Maklumat Waris — ${namaWakil.toUpperCase()}`;
+
+      const data = rekodWarisSaksi[saksiWarisAktif] || { nama: "", alamat: "", telefon: "" };
+      document.getElementById("inputNamaWarisFA").value = data.nama;
+      document.getElementById("inputAlamatWarisFA").value = data.alamat;
+      document.getElementById("inputTelefonWarisFA").value = data.telefon;
+
+      const btnTrigger = document.getElementById(`btnWarisWakilOksFB_${idx}`);
+      const _asalSimpanWaris = window.simpanWarisSaksiFA;
+
+      window.simpanWarisSaksiFA = function () {
+        if (typeof saksiWarisAktif === "string" && saksiWarisAktif.startsWith("wakil_")) {
+          const n = document.getElementById("inputNamaWarisFA").value.trim();
+          const a = document.getElementById("inputAlamatWarisFA").value.trim();
+          const t = document.getElementById("inputTelefonWarisFA").value.trim();
+          if (n || a || t) {
+            rekodWarisSaksi[saksiWarisAktif] = { nama: n, alamat: a, telefon: t };
+            if (btnTrigger) { btnTrigger.textContent = "Waris ✔"; btnTrigger.classList.remove("btn-outline"); btnTrigger.classList.add("btn-primary"); }
+          } else {
+            delete rekodWarisSaksi[saksiWarisAktif];
+            if (btnTrigger) { btnTrigger.textContent = "Waris"; btnTrigger.classList.remove("btn-primary"); btnTrigger.classList.add("btn-outline"); }
+          }
+          document.getElementById("modalWarisSaksi").style.display = "none";
+          window.simpanWarisSaksiFA = _asalSimpanWaris;
+          return;
+        }
+        _asalSimpanWaris();
+      };
+
+      document.getElementById("modalWarisSaksi").style.display = "flex";
+      setTimeout(() => document.getElementById("inputNamaWarisFA").focus(), 50);
+    }
+
+    function bukaModalQaWakilOks(idx) {
+      bukaModalQaSaksi(`wakil_${idx}`);
+    }
+
+    function tambahKadWakilOksFB() {
+      kaunterWakilOksFB++;
+      const idx = kaunterWakilOksFB;
+      const bekas = document.getElementById("senaraiWakilOksTambahanFB");
+      const jumlahSemasa = bekas.querySelectorAll(".kad-wakil-oks-tambahan").length + 2;
+      const namaPegawaiSemasa = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
+
+      const kad = document.createElement("section");
+      kad.className = "card kad-wakil-oks-tambahan";
+      kad.innerHTML = `
+        <div class="card-header">
+          <h2 class="card-title tajuk-wakil-oks-item">Maklumat OKS/Wakil OKS ${jumlahSemasa}</h2>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn btn-outline" onclick="tambahKadWakilOksFB()">+ Tambah Wakil OKS</button>
+            <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamKadWakilOksFB(this)">
+              🗑️ Padam Wakil OKS
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="align-items: start;">
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Pegawai Yang Memeriksa</label>
+              <input type="text" id="pegawaiMemeriksaWakilOksFB_${idx}" value="${namaPegawaiSemasa}" placeholder="Nama Pegawai Yang Memeriksa" />
+            </div>
+            <div class="form-group">
+              <label>Tempat</label>
+              <input type="text" id="tempatPeriksaWakilOksFB_${idx}" placeholder="Cth: Pejabat Tenaga Kerja Kluang" />
+            </div>
+          </div>
+
+          <div class="equal-4col">
+            <div class="form-group">
+              <label>Tarikh</label>
+              <input type="text" id="tarikhPeriksaWakilOksFB_${idx}" placeholder="Tarikh" onfocus="this.type='date'" onblur="if(!this.value) this.type='text'" />
+            </div>
+            <div class="form-group">
+              <label>Masa Mula</label>
+              <input type="text" id="masaPeriksaWakilOksFB_${idx}" placeholder="Masa" onfocus="this.type='time'" onblur="if(!this.value) this.type='text'" />
+            </div>
+            <div class="form-group">
+              <label>Bahasa</label>
+              <input type="text" id="bahasaWakilOksFB_${idx}" value="Bahasa Malaysia" />
+            </div>
+            <div class="form-group">
+              <label>Jurubahasa</label>
+              <button type="button" id="btnJurubahasaWakilOksFB_${idx}" class="btn btn-outline" style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;" onclick="bukaModalJurubahasaWakilOks(${idx})">
+                Jurubahasa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
+
+        <div class="form-grid" style="align-items: stretch;">
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="nested-2col">
+              <div class="form-group">
+                <select id="jenisDaftarWakilOksFB_${idx}" onchange="kawalJenisDaftarWakilOksFB(${idx})">
+                  <option value="">Jenis Pendaftaran</option>
+                  <option value="MyKad">MyKad</option>
+                  <option value="Pasport">Pasport</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <input type="text" id="noIdWakilOksFB_${idx}" placeholder="No. MyKad / Pasport" oninput="formatDanKiraUmurWakilOksFB(this, ${idx})" disabled />
+              </div>
+            </div>
+            <div class="nested-2col">
+              <div class="form-group">
+                <input type="text" id="telWakilOksFB_${idx}" placeholder="No. Tel (H/p)" />
+              </div>
+              <div class="form-group">
+                <input type="text" id="telKerjaWakilOksFB_${idx}" placeholder="No. Tel (Pej)" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="form-group">
+              <input type="text" id="namaWakilOksFB_${idx}" placeholder="Nama penuh OKS / Wakil OKS" />
+            </div>
+            <div class="form-group">
+              <input type="text" id="jawatanWakilOksFB_${idx}" placeholder="Jawatan" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
+
+        <div class="form-grid" style="align-items: stretch;">
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+              <input type="text" id="alamatWakilOksFB1_${idx}" placeholder="Alamat Kediaman (Baris 1)" />
+              <input type="text" id="alamatWakilOksFB2_${idx}" placeholder="Baris 2" />
+              <input type="text" id="alamatWakilOksFB3_${idx}" placeholder="Baris 3" />
+            </div>
+            <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+              <div class="form-group">
+                <input type="text" id="poskodWakilOksFB_${idx}" placeholder="Poskod" maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriWakilOksFB_${idx}', 'bandarWakilOksFB_${idx}');" />
+              </div>
+              <div class="form-group">
+                <input type="text" id="negeriWakilOksFB_${idx}" placeholder="Negeri" />
+              </div>
+              <div class="form-group">
+                <input type="text" id="bandarWakilOksFB_${idx}" placeholder="Bandar" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <div class="address-stack" style="justify-content: space-between; gap: 14px;">
+              <input type="text" id="alamatKerjaWakilOksFB1_${idx}" placeholder="Alamat Tempat Bekerja (Baris 1)" />
+              <input type="text" id="alamatKerjaWakilOksFB2_${idx}" placeholder="Baris 2" />
+              <input type="text" id="alamatKerjaWakilOksFB3_${idx}" placeholder="Baris 3" />
+            </div>
+            <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+              <div class="form-group">
+                <input type="text" id="poskodKerjaWakilOksFB_${idx}" placeholder="Poskod" maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaWakilOksFB_${idx}', 'bandarKerjaWakilOksFB_${idx}');" />
+              </div>
+              <div class="form-group">
+                <input type="text" id="negeriKerjaWakilOksFB_${idx}" placeholder="Negeri" />
+              </div>
+              <div class="form-group">
+                <input type="text" id="bandarKerjaWakilOksFB_${idx}" placeholder="Bandar" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
+
+        <div class="form-grid" style="align-items: start;">
+          <div class="equal-4col">
+            <div class="form-group">
+              <label>Warganegara</label>
+              <input type="text" id="warganegaraWakilOksFB_${idx}" value="Malaysia" />
+            </div>
+            <div class="form-group">
+              <label>Bangsa</label>
+              <select id="bangsaWakilOksFB_${idx}" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
+                <option value="">Bangsa</option>
+                <option value="Melayu">Melayu</option>
+                <option value="Cina">Cina</option>
+                <option value="India">India</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+              <input type="text" id="bangsaWakilOksManualFB_${idx}" placeholder="Nyatakan bangsa" style="display: none;" />
+            </div>
+            <div class="form-group">
+              <label>Jantina</label>
+              <input type="text" id="jantinaWakilOksFB_${idx}" placeholder="Auto" readonly />
+            </div>
+            <div class="form-group">
+              <label>Umur</label>
+              <input type="text" id="umurWakilOksFB_${idx}" placeholder="Auto" readonly />
+            </div>
+          </div>
+
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Waris</label>
+              <button type="button" id="btnWarisWakilOksFB_${idx}" class="btn btn-outline" style="width: 100%; height: 38px;" onclick="bukaModalWarisWakilOks(${idx})">
+                Waris
+              </button>
+            </div>
+            <div class="form-group">
+              <label>Rakaman Percakapan (RP)</label>
+              <button type="button" id="btnQaWakilOksFB_${idx}" class="btn btn-primary" style="width: 100%; height: 38px;" onclick="bukaModalQaWakilOks(${idx})">
+                📋 Q&A Siasatan
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bekas.appendChild(kad);
+      kad.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function padamKadWakilOksFB(btnEl) {
+      const kad = btnEl.closest(".kad-wakil-oks-tambahan");
+      if (kad) kad.remove();
+      document.querySelectorAll("#senaraiWakilOksTambahanFB .tajuk-wakil-oks-item").forEach((el, i) => {
+        el.textContent = `Maklumat OKS/Wakil OKS ${i + 2}`;
+      });
     }
   </script>
 
