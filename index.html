@@ -714,7 +714,7 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
         </section>
 
-        <!-- ORANG KENA SAMAN (OKS) - LAJUR 1: BUTIRAN OKS (TANPA LABEL) | LAJUR 2: ALAMAT MAJIKAN / OKS (SEPERTI ATTACHMENT 1) -->
+        <!-- ORANG KENA SAMAN (OKS) -->
         <section class="card" id="kadOksButiranKS">
           <div class="card-header">
             <h2 class="card-title">Orang Kena Saman (OKS)</h2>
@@ -755,7 +755,7 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR 2: ALAMAT MAJIKAN / OKS (BARIS 1-3) & POSKOD / NEGERI / BANDAR (TANPA LABEL) -->
+            <!-- LAJUR 2: ALAMAT MAJIKAN / OKS (BARIS 1-3) & POSKOD / NEGERI / BANDAR -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatOksKS1" placeholder="Alamat Majikan / OKS (Baris 1)" oninput="segerakSemuaMedanOks('KS')" />
@@ -826,7 +826,7 @@ Portal rasmi : jtksm.mohr.gov.my
       <!-- ================= TAB 2: FOLIO A (PENGADU & MAKLUMAT SAKSI) ================= -->
       <div id="tabPanel-folio-a" class="cards-stack" style="display: none;">
 
-        <!-- KAD ATAS: PENGADU (2 LAJUR SEIMBANG + BUTIR-BUTIR PENGADUAN) -->
+        <!-- KAD ATAS: PENGADU -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Pengadu</h2>
@@ -879,7 +879,7 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
           </div>
 
-          <!-- BARIS DEMOGRAFI PENGADU: (KIRI: WARGANEGARA & BANGSA | KANAN: [JANTINA & UMUR] + [EMEL]) -->
+          <!-- BARIS DEMOGRAFI PENGADU -->
           <div class="form-grid" style="align-items: start; margin-top: 16px;">
             <div class="nested-2col">
               <div class="form-group">
@@ -931,9 +931,8 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 2 (DI ATAS BUTIR-BUTIR PENGADUAN): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+          <!-- BAHAGIAN 2: ALAMAT KEDIAMAN & ALAMAT TEMPAT BEKERJA -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatPengaduFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -962,7 +961,6 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatKerjaPengaduFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" oninput="kemaskiniButirPengaduanFA()" />
@@ -994,7 +992,7 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <hr class="sub-divider" />
 
-          <!-- BUTIR-BUTIR PENGADUAN (AUTO-EXTRACT MAKLUMAT SISTEM - FULL WIDTH WINDOW FIT) -->
+          <!-- BUTIR-BUTIR PENGADUAN -->
           <div class="form-group full-width" style="width: 100%;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; width: 100%;">
               <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENGADUAN</label>
@@ -1015,15 +1013,13 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- TAJUK BUTIR-BUTIR PENERIMA ADUAN & GARISAN PEMISAH -->
+          <!-- BUTIR-BUTIR PENERIMA ADUAN -->
           <div style="margin-bottom: 10px;">
             <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENERIMA ADUAN</label>
           </div>
           <hr class="sub-divider" style="margin-top: 0; margin-bottom: 16px;" />
 
-          <!-- BAHAGIAN ATAS (ATTACHMENT 3): BUTIRAN PENERIMA ADUAN & ALAMAT KEDIAMAN -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR 1: NAMA PENERIMA ADUAN, NO. MYKAD, JAWATAN & NO. TEL (H/P) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
                 <input type="text" id="namaPenerimaAduanFA" placeholder="Nama Penerima Aduan" />
@@ -1048,7 +1044,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR 2: ALAMAT KEDIAMAN (BARIS 1-3) & POSKOD / NEGERI / BANDAR -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatPenerimaAduanFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1080,7 +1075,6 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN BAWAH (ATTACHMENT 2): TARIKH ADUAN & MASA ADUAN (KIRI) + BUTTON Q&A SIASATAN SAMA SAIZ MAKLUMAT SAKSI (KANAN) -->
           <div class="form-grid" style="align-items: end;">
             <div class="nested-2col">
               <div class="form-group">
@@ -1251,9 +1245,9 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 2: ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+          <!-- BAHAGIAN 2: LAJUR KIRI (ALAMAT KEDIAMAN) | LAJUR KANAN (DEMOGRAFI TANPA LABEL + MAKLUMAT WARIS & MAKLUMAT PEKERJAAN + RAKAMAN PERCAKAPAN (RP)) -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
+            <!-- LAJUR KIRI: ALAMAT KEDIAMAN (4 BARIS) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatSaksiFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1282,89 +1276,51 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
+            <!-- LAJUR KANAN: BARIS 1 (WARGANEGARA, BANGSA, JANTINA, UMUR - TANPA LABEL) | BARIS 2 (MAKLUMAT WARIS & MAKLUMAT PEKERJAAN) | BARIS 3 (RAKAMAN PERCAKAPAN (RP)) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
-                <input type="text" id="alamatKerjaSaksiFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" />
-                <input type="text" id="alamatKerjaSaksiFA2" placeholder="Baris 2" />
-                <input type="text" id="alamatKerjaSaksiFA3" placeholder="Baris 3" />
-              </div>
-
-              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+              <!-- BARIS 1: 4 MEDAN DEMOGRAFI TANPA LABEL -->
+              <div class="equal-4col">
                 <div class="form-group">
+                  <input type="text" id="warganegaraSaksiFA" value="Malaysia" placeholder="Warganegara" />
+                </div>
+
+                <div class="form-group">
+                  <select id="bangsaSaksiFA" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
+                    <option value="">Bangsa</option>
+                    <option value="Melayu">Melayu</option>
+                    <option value="Cina">Cina</option>
+                    <option value="India">India</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                  </select>
                   <input
                     type="text"
-                    id="poskodKerjaSaksiFA"
-                    placeholder="Poskod"
-                    maxlength="5"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaSaksiFA', 'bandarKerjaSaksiFA');"
+                    id="bangsaSaksiManualFA"
+                    placeholder="Nyatakan bangsa"
+                    style="display: none;"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriKerjaSaksiFA" placeholder="Negeri" />
+                  <input
+                    type="text"
+                    id="jantinaSaksiFA"
+                    placeholder="Lelaki"
+                    readonly
+                  />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarKerjaSaksiFA" placeholder="Bandar" />
+                  <input
+                    type="text"
+                    id="umurSaksiFA"
+                    placeholder="Umur"
+                    readonly
+                  />
                 </div>
               </div>
-            </div>
-          </div>
 
-          <hr class="sub-divider" />
-
-          <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ: WARGANEGARA, BANGSA, JANTINA, UMUR) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
-          <div class="form-grid" style="align-items: start;">
-            <!-- LAJUR KIRI: 4 MEDAN SAMA SAIZ -->
-            <div class="equal-4col">
-              <div class="form-group">
-                <label>Warganegara</label>
-                <input type="text" id="warganegaraSaksiFA" value="Malaysia" />
-              </div>
-
-              <div class="form-group">
-                <label>Bangsa</label>
-                <select id="bangsaSaksiFA" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
-                  <option value="">Bangsa</option>
-                  <option value="Melayu">Melayu</option>
-                  <option value="Cina">Cina</option>
-                  <option value="India">India</option>
-                  <option value="Lain-lain">Lain-lain</option>
-                </select>
-                <input
-                  type="text"
-                  id="bangsaSaksiManualFA"
-                  placeholder="Nyatakan bangsa"
-                  style="display: none;"
-                />
-              </div>
-
-              <div class="form-group">
-                <label>Jantina</label>
-                <input
-                  type="text"
-                  id="jantinaSaksiFA"
-                  placeholder="Auto"
-                  readonly
-                />
-              </div>
-
-              <div class="form-group">
-                <label>Umur</label>
-                <input
-                  type="text"
-                  id="umurSaksiFA"
-                  placeholder="Auto"
-                  readonly
-                />
-              </div>
-            </div>
-
-            <!-- LAJUR KANAN: 2 BUTTON SAMA SAIZ (WARIS & RAKAMAN PERCAKAPAN) -->
-            <div class="nested-2col">
-              <div class="form-group">
-                <label>Waris</label>
+              <!-- BARIS 2: BUTTON MAKLUMAT WARIS & BUTTON MAKLUMAT PEKERJAAN (SAMA SAIZ) -->
+              <div class="nested-2col">
                 <button
                   type="button"
                   id="btnWarisSaksiFA_1"
@@ -1372,12 +1328,22 @@ Itu sahaja aduan saya.</textarea>
                   style="width: 100%; height: 38px;"
                   onclick="bukaModalWarisSaksi(1)"
                 >
-                  Waris
+                  Maklumat Waris
+                </button>
+
+                <button
+                  type="button"
+                  id="btnPekerjaanSaksiFA_1"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px;"
+                  onclick="bukaModalPekerjaanSaksi(1)"
+                >
+                  Maklumat Pekerjaan
                 </button>
               </div>
 
-              <div class="form-group">
-                <label>Rakaman Percakapan (RP)</label>
+              <!-- BARIS 3: BUTTON RAKAMAN PERCAKAPAN (RP) -->
+              <div>
                 <button
                   type="button"
                   id="btnQaSaksiFA_1"
@@ -1385,7 +1351,7 @@ Itu sahaja aduan saya.</textarea>
                   style="width: 100%; height: 38px;"
                   onclick="bukaModalQaSaksi(1)"
                 >
-                  📋 Q&A Siasatan
+                  📋 Rakaman Percakapan (RP)
                 </button>
               </div>
             </div>
@@ -1395,7 +1361,7 @@ Itu sahaja aduan saya.</textarea>
         <!-- BEKAS UNTUK KAD SAKSI TAMBAHAN (SAKSI 2, SAKSI 3, ...) -->
         <div id="senaraiSaksiTambahanFA" class="cards-stack"></div>
 
-        <!-- BUTANG NAVIGASI FOLIO A (DI LUAR BAHAGIAN MAKLUMAT SAKSI) -->
+        <!-- BUTANG NAVIGASI FOLIO A -->
         <div class="form-actions" style="margin-top: 4px;">
           <button type="button" class="btn btn-outline" onclick="tukarTabKS('butiran-ks')">← Kembali ke Butiran KS</button>
           <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-b')">Seterusnya: Folio B →</button>
@@ -1404,7 +1370,7 @@ Itu sahaja aduan saya.</textarea>
 
       <!-- ================= TAB 3: FOLIO B (ORANG KENA SAMAN (OKS) & MAKLUMAT OKS/WAKIL OKS) ================= -->
       <div id="tabPanel-folio-b" class="cards-stack" style="display: none;">
-        <!-- KAD 1: ORANG KENA SAMAN (OKS) — PAPARAN EKSTRAK SEPERTI LAMPIRAN + INLINE-EDITABLE + AUTO-SAVE -->
+        <!-- KAD 1: ORANG KENA SAMAN (OKS) -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Orang Kena Saman (OKS)</h2>
@@ -1412,7 +1378,6 @@ Itu sahaja aduan saya.</textarea>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 32px; align-items: start;">
-            <!-- LAJUR KIRI: NAMA SYARIKAT/ORGANISASI & JENIS/NOMBOR PENDAFTARAN -->
             <div style="display: flex; flex-direction: column; gap: 14px;">
               <div>
                 <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Nama Syarikat / Organisasi (OKS)</div>
@@ -1457,7 +1422,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: ALAMAT MAJIKAN / OKS -->
             <div>
               <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Alamat Majikan / OKS</div>
               <div
@@ -1475,7 +1439,6 @@ Itu sahaja aduan saya.</textarea>
 
           <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0 12px 0;" />
 
-          <!-- BARIS BAWAH: NO. TEL. PEJABAT / BIMBIT -->
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px;">
             <span style="font-weight: 700; color: #334155;">No. Tel. Pejabat / Bimbit:</span>
             <span>📞</span>
@@ -1492,16 +1455,14 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
-        <!-- KAD 2: MAKLUMAT OKS/WAKIL OKS (DISUSUN SEPERTI ATTACHMENT 1 — HANYA DI FOLIO B) -->
+        <!-- KAD 2: MAKLUMAT OKS/WAKIL OKS -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Maklumat OKS/Wakil OKS</h2>
             <button type="button" class="btn btn-outline" onclick="tambahKadWakilOksFB()">+ Tambah Wakil OKS</button>
           </div>
 
-          <!-- BAHAGIAN PEMERIKSAAN OKS/WAKIL OKS -->
           <div class="form-grid" style="align-items: start;">
-            <!-- LAJUR KIRI: PEGAWAI YANG MEMERIKSA & TEMPAT -->
             <div class="nested-2col">
               <div class="form-group">
                 <label>Pegawai Yang Memeriksa</label>
@@ -1522,7 +1483,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: 4 MEDAN SAMA SAIZ (TARIKH, MASA MULA, BAHASA & JURUBAHASA) -->
             <div class="equal-4col">
               <div class="form-group">
                 <label>Tarikh</label>
@@ -1572,9 +1532,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 1: PENGENALAN, TELEFON, NAMA & JAWATAN -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="nested-2col">
                 <div class="form-group">
@@ -1607,7 +1565,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: NAMA PENUH OKS / WAKIL OKS & JAWATAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
                 <input type="text" id="namaWakilOksFB" placeholder="Nama penuh OKS / Wakil OKS" />
@@ -1621,9 +1578,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 2: ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatWakilOksFB1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1652,7 +1607,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatKerjaWakilOksFB1" placeholder="Alamat Tempat Bekerja (Baris 1)" />
@@ -1684,7 +1638,6 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
           <div class="form-grid" style="align-items: start;">
             <div class="equal-4col">
               <div class="form-group">
@@ -2191,11 +2144,11 @@ Itu sahaja aduan saya.</textarea>
         inpId.placeholder = "No. MyKad / Pasport";
         if (inpJantina) {
           inpJantina.readOnly = true;
-          inpJantina.placeholder = "Auto";
+          inpJantina.placeholder = "Lelaki";
         }
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Auto";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -2210,11 +2163,11 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "Malaysia";
         if (inpJantina) {
           inpJantina.readOnly = true;
-          inpJantina.placeholder = "Auto";
+          inpJantina.placeholder = "Lelaki";
         }
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Auto";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -2230,7 +2183,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "";
         if (inpJantina) {
           inpJantina.readOnly = false;
-          inpJantina.placeholder = "Jantina";
+          inpJantina.placeholder = "Lelaki";
         }
         if (inpUmur) {
           inpUmur.readOnly = false;
@@ -2430,7 +2383,7 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 2: ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+        <!-- BAHAGIAN 2: LAJUR KIRI (ALAMAT KEDIAMAN) | LAJUR KANAN (DEMOGRAFI TANPA LABEL + MAKLUMAT WARIS & MAKLUMAT PEKERJAAN + RAKAMAN PERCAKAPAN (RP)) -->
         <div class="form-grid" style="align-items: stretch;">
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="address-stack" style="justify-content: space-between; gap: 14px;">
@@ -2461,85 +2414,47 @@ Itu sahaja aduan saya.</textarea>
           </div>
 
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-            <div class="address-stack" style="justify-content: space-between; gap: 14px;">
-              <input type="text" id="alamatKerjaSaksiFA1_${idx}" placeholder="Alamat Tempat Bekerja (Baris 1)" />
-              <input type="text" id="alamatKerjaSaksiFA2_${idx}" placeholder="Baris 2" />
-              <input type="text" id="alamatKerjaSaksiFA3_${idx}" placeholder="Baris 3" />
-            </div>
-
-            <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+            <div class="equal-4col">
               <div class="form-group">
+                <input type="text" id="warganegaraSaksiFA_${idx}" value="Malaysia" placeholder="Warganegara" />
+              </div>
+
+              <div class="form-group">
+                <select id="bangsaSaksiFA_${idx}" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
+                  <option value="">Bangsa</option>
+                  <option value="Melayu">Melayu</option>
+                  <option value="Cina">Cina</option>
+                  <option value="India">India</option>
+                  <option value="Lain-lain">Lain-lain</option>
+                </select>
                 <input
                   type="text"
-                  id="poskodKerjaSaksiFA_${idx}"
-                  placeholder="Poskod"
-                  maxlength="5"
-                  oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaSaksiFA_${idx}', 'bandarKerjaSaksiFA_${idx}');"
+                  id="bangsaSaksiManualFA_${idx}"
+                  placeholder="Nyatakan bangsa"
+                  style="display: none;"
                 />
               </div>
 
               <div class="form-group">
-                <input type="text" id="negeriKerjaSaksiFA_${idx}" placeholder="Negeri" />
+                <input
+                  type="text"
+                  id="jantinaSaksiFA_${idx}"
+                  placeholder="Lelaki"
+                  readonly
+                />
               </div>
 
               <div class="form-group">
-                <input type="text" id="bandarKerjaSaksiFA_${idx}" placeholder="Bandar" />
+                <input
+                  type="text"
+                  id="umurSaksiFA_${idx}"
+                  placeholder="Umur"
+                  readonly
+                />
               </div>
             </div>
-          </div>
-        </div>
 
-        <hr class="sub-divider" />
-
-        <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ) | LAJUR KANAN (2 BUTTON SAMA SAIZ) -->
-        <div class="form-grid" style="align-items: start;">
-          <div class="equal-4col">
-            <div class="form-group">
-              <label>Warganegara</label>
-              <input type="text" id="warganegaraSaksiFA_${idx}" value="Malaysia" />
-            </div>
-
-            <div class="form-group">
-              <label>Bangsa</label>
-              <select id="bangsaSaksiFA_${idx}" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
-                <option value="">Bangsa</option>
-                <option value="Melayu">Melayu</option>
-                <option value="Cina">Cina</option>
-                <option value="India">India</option>
-                <option value="Lain-lain">Lain-lain</option>
-              </select>
-              <input
-                type="text"
-                id="bangsaSaksiManualFA_${idx}"
-                placeholder="Nyatakan bangsa"
-                style="display: none;"
-              />
-            </div>
-
-            <div class="form-group">
-              <label>Jantina</label>
-              <input
-                type="text"
-                id="jantinaSaksiFA_${idx}"
-                placeholder="Auto"
-                readonly
-              />
-            </div>
-
-            <div class="form-group">
-              <label>Umur</label>
-              <input
-                type="text"
-                id="umurSaksiFA_${idx}"
-                placeholder="Auto"
-                readonly
-              />
-            </div>
-          </div>
-
-          <div class="nested-2col">
-            <div class="form-group">
-              <label>Waris</label>
+            <div class="nested-2col">
               <button
                 type="button"
                 id="btnWarisSaksiFA_${idx}"
@@ -2547,12 +2462,21 @@ Itu sahaja aduan saya.</textarea>
                 style="width: 100%; height: 38px;"
                 onclick="bukaModalWarisSaksi(${idx})"
               >
-                Waris
+                Maklumat Waris
+              </button>
+
+              <button
+                type="button"
+                id="btnPekerjaanSaksiFA_${idx}"
+                class="btn btn-outline"
+                style="width: 100%; height: 38px;"
+                onclick="bukaModalPekerjaanSaksi(${idx})"
+              >
+                Maklumat Pekerjaan
               </button>
             </div>
 
-            <div class="form-group">
-              <label>Rakaman Percakapan (RP)</label>
+            <div>
               <button
                 type="button"
                 id="btnQaSaksiFA_${idx}"
@@ -2560,7 +2484,7 @@ Itu sahaja aduan saya.</textarea>
                 style="width: 100%; height: 38px;"
                 onclick="bukaModalQaSaksi(${idx})"
               >
-                📋 Q&A Siasatan
+                📋 Rakaman Percakapan (RP)
               </button>
             </div>
           </div>
@@ -2605,11 +2529,11 @@ Itu sahaja aduan saya.</textarea>
         inpId.placeholder = "No. MyKad / Pasport";
         if (inpJantina) {
           inpJantina.readOnly = true;
-          inpJantina.placeholder = "Auto";
+          inpJantina.placeholder = "Lelaki";
         }
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Auto";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -2624,11 +2548,11 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "Malaysia";
         if (inpJantina) {
           inpJantina.readOnly = true;
-          inpJantina.placeholder = "Auto";
+          inpJantina.placeholder = "Lelaki";
         }
         if (inpUmur) {
           inpUmur.readOnly = true;
-          inpUmur.placeholder = "Auto";
+          inpUmur.placeholder = "Umur";
         }
         if (selBangsa) {
           selBangsa.style.display = "block";
@@ -2644,7 +2568,7 @@ Itu sahaja aduan saya.</textarea>
         if (inpWarga) inpWarga.value = "";
         if (inpJantina) {
           inpJantina.readOnly = false;
-          inpJantina.placeholder = "Jantina";
+          inpJantina.placeholder = "Lelaki";
         }
         if (inpUmur) {
           inpUmur.readOnly = false;
@@ -2927,10 +2851,14 @@ Itu sahaja aduan saya.</textarea>
           ? document.getElementById(`btnQaWakilOksFB_${saksiQaAktif.replace("wakil_", "")}`)
           : document.getElementById(`btnQaSaksiFA_${saksiQaAktif}`);
       if (btnTrigger) {
+        const labelAsal =
+          saksiQaAktif === "pengadu" || (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_"))
+            ? "📋 Q&A Siasatan"
+            : "📋 Rakaman Percakapan (RP)";
         btnTrigger.textContent =
           dataDisimpan.length > 0
-            ? `📋 Q&A Siasatan (${dataDisimpan.length})`
-            : `📋 Q&A Siasatan`;
+            ? `${labelAsal} (${dataDisimpan.length})`
+            : labelAsal;
       }
 
       document.getElementById("modalQaSiasatanSaksi").style.display = "none";
@@ -3075,14 +3003,14 @@ Itu sahaja aduan saya.</textarea>
       if (nama || alamat || telefon) {
         rekodWarisSaksi[saksiWarisAktif] = { nama, alamat, telefon };
         if (btnTrigger) {
-          btnTrigger.textContent = "Waris ✔";
+          btnTrigger.textContent = "Maklumat Waris ✔";
           btnTrigger.classList.remove("btn-outline");
           btnTrigger.classList.add("btn-primary");
         }
       } else {
         delete rekodWarisSaksi[saksiWarisAktif];
         if (btnTrigger) {
-          btnTrigger.textContent = "Waris";
+          btnTrigger.textContent = "Maklumat Waris";
           btnTrigger.classList.remove("btn-primary");
           btnTrigger.classList.add("btn-outline");
         }
@@ -3093,6 +3021,162 @@ Itu sahaja aduan saya.</textarea>
 
     function tutupModalWarisSaksi() {
       document.getElementById("modalWarisSaksi").style.display = "none";
+    }
+
+    // 14B. Kawalan Modal Pop-up Maklumat Pekerjaan Saksi (2 Soalan Radio + Auto-Extract OKS / Manual Poskod)
+    const rekodPekerjaanSaksi = {};
+    let saksiPekerjaanAktif = 1;
+
+    function ambilMaklumatOksSemasa() {
+      const nama = document.getElementById("namaMajikanInput")?.value.trim() || "";
+      const b1 = document.getElementById("alamatOksKS1")?.value.trim() || "";
+      const b2 = document.getElementById("alamatOksKS2")?.value.trim() || "";
+      const b3 = document.getElementById("alamatOksKS3")?.value.trim() || "";
+      const poskod = document.getElementById("poskodOks1")?.value.trim() || "";
+      const negeri = document.getElementById("negeriOks1")?.value.trim() || "";
+      const bandar = document.getElementById("bandarOks1")?.value.trim() || "";
+      return { nama, b1, b2, b3, poskod, negeri, bandar };
+    }
+
+    function bukaModalPekerjaanSaksi(idxSaksi) {
+      saksiPekerjaanAktif = idxSaksi;
+      const namaSaksi =
+        (idxSaksi === 1
+          ? document.getElementById("namaSaksiFA")?.value.trim()
+          : document.getElementById(`namaSaksiFA_${idxSaksi}`)?.value.trim()) ||
+        `Saksi ${idxSaksi}`;
+
+      document.getElementById("tajukModalPekerjaanSaksi").textContent = `Maklumat Pekerjaan — ${namaSaksi.toUpperCase()}`;
+
+      const tersimpan = rekodPekerjaanSaksi[idxSaksi] || {
+        oksMajikan: "Ya",
+        alamatSamaOks: "Ya",
+        namaMajikan: "",
+        alamat1: "",
+        alamat2: "",
+        alamat3: "",
+        poskod: "",
+        negeri: "",
+        bandar: ""
+      };
+
+      document.querySelectorAll('input[name="radOksMajikanSaksi"]').forEach((r) => {
+        r.checked = r.value === tersimpan.oksMajikan;
+      });
+      document.querySelectorAll('input[name="radAlamatSamaOksSaksi"]').forEach((r) => {
+        r.checked = r.value === tersimpan.alamatSamaOks;
+      });
+
+      document.getElementById("inpNamaMajikanPekerjaanFA").value = tersimpan.namaMajikan || "";
+      document.getElementById("inpAlamatKerjaModalFA1").value = tersimpan.alamat1 || "";
+      document.getElementById("inpAlamatKerjaModalFA2").value = tersimpan.alamat2 || "";
+      document.getElementById("inpAlamatKerjaModalFA3").value = tersimpan.alamat3 || "";
+      document.getElementById("inpPoskodKerjaModalFA").value = tersimpan.poskod || "";
+      document.getElementById("inpNegeriKerjaModalFA").value = tersimpan.negeri || "";
+      document.getElementById("inpBandarKerjaModalFA").value = tersimpan.bandar || "";
+
+      kemaskiniPaparanBorangPekerjaanSaksi();
+      document.getElementById("modalPekerjaanSaksi").style.display = "flex";
+    }
+
+    function kemaskiniPaparanBorangPekerjaanSaksi() {
+      const s1 = document.querySelector('input[name="radOksMajikanSaksi"]:checked')?.value || "Ya";
+      const s2 = document.querySelector('input[name="radAlamatSamaOksSaksi"]:checked')?.value || "Ya";
+
+      const blokNamaMajikan = document.getElementById("blokNamaMajikanPekerjaanFA");
+      const blokAlamatKerja = document.getElementById("blokAlamatKerjaPekerjaanFA");
+      const ringkasanAutoOks = document.getElementById("ringkasanAutoOksPekerjaanFA");
+
+      const oks = ambilMaklumatOksSemasa();
+      const alamatOksTeks = [
+        oks.b1,
+        oks.b2,
+        oks.b3,
+        [oks.poskod, oks.bandar].filter(Boolean).join(" "),
+        oks.negeri
+      ].filter(Boolean).join(", ") || "(Belum diisi di Butiran KS)";
+
+      if (s1 === "Ya" && s2 === "Ya") {
+        // Ya kedua-dua soalan: guna Nama & Alamat OKS terus
+        blokNamaMajikan.style.display = "none";
+        blokAlamatKerja.style.display = "none";
+        ringkasanAutoOks.style.display = "block";
+        ringkasanAutoOks.innerHTML =
+          `<strong>Nama Majikan (OKS):</strong> ${oks.nama || "(Belum diisi di Butiran KS)"}<br>` +
+          `<strong>Alamat Tempat Bekerja:</strong> ${alamatOksTeks}`;
+      } else if (s1 === "Ya" && s2 === "Tidak") {
+        // Ya soalan 1 sahaja: Nama Majikan dari OKS, user masukkan Alamat Tempat Bekerja
+        blokNamaMajikan.style.display = "none";
+        blokAlamatKerja.style.display = "flex";
+        ringkasanAutoOks.style.display = "block";
+        ringkasanAutoOks.innerHTML =
+          `<strong>Nama Majikan (OKS):</strong> ${oks.nama || "(Belum diisi di Butiran KS)"}<br>` +
+          `<span style="color:#475569;">Sila lengkapkan Alamat Tempat Bekerja di bawah:</span>`;
+      } else {
+        // Tidak untuk kedua-dua soalan (atau Tidak soalan 1): user lengkapkan Nama Majikan & Alamat Tempat Bekerja
+        blokNamaMajikan.style.display = "flex";
+        blokAlamatKerja.style.display = "flex";
+        ringkasanAutoOks.style.display = "none";
+      }
+    }
+
+    function simpanPekerjaanSaksiFA() {
+      const s1 = document.querySelector('input[name="radOksMajikanSaksi"]:checked')?.value || "Ya";
+      const s2 = document.querySelector('input[name="radAlamatSamaOksSaksi"]:checked')?.value || "Ya";
+      const oks = ambilMaklumatOksSemasa();
+
+      let dataPekerjaan = {
+        oksMajikan: s1,
+        alamatSamaOks: s2,
+        namaMajikan: "",
+        alamat1: "",
+        alamat2: "",
+        alamat3: "",
+        poskod: "",
+        negeri: "",
+        bandar: ""
+      };
+
+      if (s1 === "Ya" && s2 === "Ya") {
+        dataPekerjaan.namaMajikan = oks.nama;
+        dataPekerjaan.alamat1 = oks.b1;
+        dataPekerjaan.alamat2 = oks.b2;
+        dataPekerjaan.alamat3 = oks.b3;
+        dataPekerjaan.poskod = oks.poskod;
+        dataPekerjaan.negeri = oks.negeri;
+        dataPekerjaan.bandar = oks.bandar;
+      } else if (s1 === "Ya" && s2 === "Tidak") {
+        dataPekerjaan.namaMajikan = oks.nama;
+        dataPekerjaan.alamat1 = document.getElementById("inpAlamatKerjaModalFA1").value.trim();
+        dataPekerjaan.alamat2 = document.getElementById("inpAlamatKerjaModalFA2").value.trim();
+        dataPekerjaan.alamat3 = document.getElementById("inpAlamatKerjaModalFA3").value.trim();
+        dataPekerjaan.poskod = document.getElementById("inpPoskodKerjaModalFA").value.trim();
+        dataPekerjaan.negeri = document.getElementById("inpNegeriKerjaModalFA").value.trim();
+        dataPekerjaan.bandar = document.getElementById("inpBandarKerjaModalFA").value.trim();
+      } else {
+        dataPekerjaan.namaMajikan = document.getElementById("inpNamaMajikanPekerjaanFA").value.trim();
+        dataPekerjaan.alamat1 = document.getElementById("inpAlamatKerjaModalFA1").value.trim();
+        dataPekerjaan.alamat2 = document.getElementById("inpAlamatKerjaModalFA2").value.trim();
+        dataPekerjaan.alamat3 = document.getElementById("inpAlamatKerjaModalFA3").value.trim();
+        dataPekerjaan.poskod = document.getElementById("inpPoskodKerjaModalFA").value.trim();
+        dataPekerjaan.negeri = document.getElementById("inpNegeriKerjaModalFA").value.trim();
+        dataPekerjaan.bandar = document.getElementById("inpBandarKerjaModalFA").value.trim();
+      }
+
+      rekodPekerjaanSaksi[saksiPekerjaanAktif] = dataPekerjaan;
+
+      const btnTrigger = document.getElementById(`btnPekerjaanSaksiFA_${saksiPekerjaanAktif}`);
+      if (btnTrigger) {
+        btnTrigger.textContent = "Maklumat Pekerjaan ✔";
+        btnTrigger.classList.remove("btn-outline");
+        btnTrigger.classList.add("btn-primary");
+      }
+
+      document.getElementById("modalPekerjaanSaksi").style.display = "none";
+    }
+
+    function tutupModalPekerjaanSaksi() {
+      document.getElementById("modalPekerjaanSaksi").style.display = "none";
     }
 
     // 15. Auto-Sync Dwi-Arah & Auto-Save Maklumat OKS (Butiran KS <-> Kad Paparan Folio B) + Kawalan Maklumat OKS/Wakil OKS
@@ -3612,6 +3696,72 @@ Itu sahaja aduan saya.</textarea>
       });
     }
   </script>
+
+  <!-- MODAL POP-UP MAKLUMAT PEKERJAAN SAKSI -->
+  <div id="modalPekerjaanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1040; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 540px; border-radius: 10px; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); max-height: 90vh; overflow-y: auto;">
+      <div id="tajukModalPekerjaanSaksi" style="font-size: 15.5px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
+        Maklumat Pekerjaan
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px;">
+        <!-- SOALAN 1 -->
+        <div class="form-group">
+          <label style="white-space: normal;">1) Adakah OKS adalah Majikan Saksi?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="radOksMajikanSaksi" value="Ya" checked onchange="kemaskiniPaparanBorangPekerjaanSaksi()" /> Ya</label>
+            <label><input type="radio" name="radOksMajikanSaksi" value="Tidak" onchange="kemaskiniPaparanBorangPekerjaanSaksi()" /> Tidak</label>
+          </div>
+        </div>
+
+        <!-- SOALAN 2 -->
+        <div class="form-group">
+          <label style="white-space: normal;">2) Adakah Alamat Tempat Bekerja sama dengan Alamat OKS?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="radAlamatSamaOksSaksi" value="Ya" checked onchange="kemaskiniPaparanBorangPekerjaanSaksi()" /> Ya</label>
+            <label><input type="radio" name="radAlamatSamaOksSaksi" value="Tidak" onchange="kemaskiniPaparanBorangPekerjaanSaksi()" /> Tidak</label>
+          </div>
+        </div>
+
+        <!-- PAPARAN AUTO-EKSTRAK OKS (JIKA YA) -->
+        <div
+          id="ringkasanAutoOksPekerjaanFA"
+          style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 6px; padding: 12px; font-size: 13px; color: #0f172a; line-height: 1.5;"
+        ></div>
+
+        <!-- INPUT NAMA MAJIKAN (JIKA TIDAK KEDUA-DUA / TIDAK SOALAN 1) -->
+        <div id="blokNamaMajikanPekerjaanFA" class="form-group" style="display: none;">
+          <label>Nama Majikan</label>
+          <input type="text" id="inpNamaMajikanPekerjaanFA" placeholder="Masukkan nama penuh majikan / syarikat" />
+        </div>
+
+        <!-- INPUT ALAMAT TEMPAT BEKERJA (JIKA TIDAK PADA SOALAN 2 / TIDAK KEDUA-DUA) -->
+        <div id="blokAlamatKerjaPekerjaanFA" style="display: none; flex-direction: column; gap: 10px;">
+          <label>Alamat Tempat Bekerja</label>
+          <input type="text" id="inpAlamatKerjaModalFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" />
+          <input type="text" id="inpAlamatKerjaModalFA2" placeholder="Baris 2" />
+          <input type="text" id="inpAlamatKerjaModalFA3" placeholder="Baris 3" />
+
+          <div style="display: grid; grid-template-columns: 110px 1fr 1fr; gap: 10px; margin-top: 2px;">
+            <input
+              type="text"
+              id="inpPoskodKerjaModalFA"
+              placeholder="Poskod"
+              maxlength="5"
+              oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'inpNegeriKerjaModalFA', 'inpBandarKerjaModalFA');"
+            />
+            <input type="text" id="inpNegeriKerjaModalFA" placeholder="Negeri" />
+            <input type="text" id="inpBandarKerjaModalFA" placeholder="Bandar" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-outline" onclick="tutupModalPekerjaanSaksi()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="simpanPekerjaanSaksiFA()">✔ Simpan</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL POP-UP JURUBAHASA SAKSI -->
   <div id="modalJurubahasaSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1040; align-items: center; justify-content: center; padding: 16px;">
