@@ -1202,7 +1202,7 @@ Itu sahaja aduan saya.</textarea>
                   style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
                   onclick="bukaModalJurubahasaSaksi(1)"
                 >
-                  🗣️ Jurubahasa
+                  Jurubahasa
                 </button>
               </div>
             </div>
@@ -1380,7 +1380,7 @@ Itu sahaja aduan saya.</textarea>
                   style="width: 100%; height: 38px;"
                   onclick="bukaModalWarisSaksi(1)"
                 >
-                  👨‍👩‍👧 Waris
+                  Waris
                 </button>
               </div>
 
@@ -2124,7 +2124,7 @@ Itu sahaja aduan saya.</textarea>
                 style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
                 onclick="bukaModalJurubahasaSaksi(${idx})"
               >
-                🗣️ Jurubahasa
+                Jurubahasa
               </button>
             </div>
           </div>
@@ -2296,7 +2296,7 @@ Itu sahaja aduan saya.</textarea>
                 style="width: 100%; height: 38px;"
                 onclick="bukaModalWarisSaksi(${idx})"
               >
-                👨‍👩‍👧 Waris
+                Waris
               </button>
             </div>
 
@@ -2730,7 +2730,7 @@ Itu sahaja aduan saya.</textarea>
           inpBahasa.disabled = true;
         }
         if (btnTrigger) {
-          btnTrigger.textContent = "🗣️ Jurubahasa ✔";
+          btnTrigger.textContent = "Jurubahasa ✔";
           btnTrigger.classList.remove("btn-outline");
           btnTrigger.classList.add("btn-primary");
         }
@@ -2741,7 +2741,7 @@ Itu sahaja aduan saya.</textarea>
           inpBahasa.value = "Bahasa Malaysia";
         }
         if (btnTrigger) {
-          btnTrigger.textContent = "🗣️ Jurubahasa";
+          btnTrigger.textContent = "Jurubahasa";
           btnTrigger.classList.remove("btn-primary");
           btnTrigger.classList.add("btn-outline");
         }
@@ -2759,7 +2759,7 @@ Itu sahaja aduan saya.</textarea>
         inpBahasa.value = "Bahasa Malaysia";
       }
       if (btnTrigger) {
-        btnTrigger.textContent = "🗣️ Jurubahasa";
+        btnTrigger.textContent = "Jurubahasa";
         btnTrigger.classList.remove("btn-primary");
         btnTrigger.classList.add("btn-outline");
       }
@@ -2803,14 +2803,14 @@ Itu sahaja aduan saya.</textarea>
       if (nama || alamat || telefon) {
         rekodWarisSaksi[saksiWarisAktif] = { nama, alamat, telefon };
         if (btnTrigger) {
-          btnTrigger.textContent = "👨‍👩‍👧 Waris ✔";
+          btnTrigger.textContent = "Waris ✔";
           btnTrigger.classList.remove("btn-outline");
           btnTrigger.classList.add("btn-primary");
         }
       } else {
         delete rekodWarisSaksi[saksiWarisAktif];
         if (btnTrigger) {
-          btnTrigger.textContent = "👨‍👩‍👧 Waris";
+          btnTrigger.textContent = "Waris";
           btnTrigger.classList.remove("btn-primary");
           btnTrigger.classList.add("btn-outline");
         }
