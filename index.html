@@ -361,6 +361,12 @@
       gap: 14px 16px;
     }
 
+    .equal-4col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
     .oks-right-col {
       display: flex;
       flex-direction: column;
@@ -372,6 +378,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
 
     .form-group.full-width {
@@ -388,10 +395,9 @@
       font-size: 13px;
       font-weight: 600;
       color: #334155;
-    }
-
-    label .req {
-      color: #dc2626;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     input[type="text"],
@@ -401,6 +407,7 @@
     select,
     textarea {
       width: 100%;
+      min-width: 0;
       padding: 9px 12px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -461,6 +468,11 @@
       border: none;
       cursor: pointer;
       transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .btn-primary {
@@ -509,7 +521,8 @@
     }
 
     @media (max-width: 1150px) {
-      .form-grid-4-split {
+      .form-grid-4-split,
+      .equal-4col {
         grid-template-columns: repeat(2, 1fr);
       }
     }
@@ -533,7 +546,8 @@
       .form-grid,
       .form-grid-4-split,
       .alamat-block-2col,
-      .nested-2col {
+      .nested-2col,
+      .equal-4col {
         grid-template-columns: 1fr;
       }
       .alamat-block-2col,
@@ -652,7 +666,7 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
 
           <div class="form-group">
-            <label>Pilih Akta yang Berkaitan <span class="req">*</span> <span class="helper-text">(Boleh pilih lebih daripada satu akta)</span></label>
+            <label>Pilih Akta yang Berkaitan <span class="helper-text">(Boleh pilih lebih daripada satu akta)</span></label>
             <div class="multiselect-wrapper" id="aktaMultiselect">
               <div class="multiselect-trigger" id="aktaTrigger">
                 <span id="aktaPlaceholder">-- Sila Pilih Akta Utama JTKSM --</span>
@@ -712,7 +726,7 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <div class="form-grid">
             <div class="form-group">
-              <label>Jenis Pendaftaran <span class="req">*</span></label>
+              <label>Jenis Pendaftaran</label>
               <select>
                 <option value="">-Sila Pilih-</option>
                 <option>SSM (Sdn. Bhd./Bhd.)</option>
@@ -723,24 +737,24 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
 
             <div class="form-group">
-              <label>Nombor Pendaftaran <span class="req">*</span></label>
+              <label>Nombor Pendaftaran</label>
               <input type="text" placeholder="Masukkan nombor pendaftaran syarikat/OKS" />
             </div>
 
             <div class="form-group full-width">
-              <label>Nama Syarikat / Nama Organisasi (OKS) <span class="req">*</span></label>
+              <label>Nama Syarikat / Nama Organisasi (OKS)</label>
               <input 
                 type="text" 
                 id="namaMajikanInput" 
                 placeholder="Contoh: ALPHA GUARD SECURITY SERVICES SDN. BHD." 
                 oninput="syncOksName(this.value)"
               />
-              <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
+              <span class="helper-text">Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
             </div>
 
             <!-- LAJUR KIRI: ALAMAT MAJIKAN / OKS (BARIS 1, 2 DAN 3) -->
             <div class="form-group">
-              <label>Alamat Majikan / OKS <span class="req">*</span></label>
+              <label>Alamat Majikan / OKS</label>
               <div class="address-stack">
                 <input type="text" placeholder="Baris 1" />
                 <input type="text" placeholder="Baris 2" />
@@ -752,7 +766,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <div class="oks-right-col">
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>Poskod <span class="req">*</span></label>
+                  <label>Poskod</label>
                   <input
                     type="text"
                     id="poskodOks1"
@@ -763,14 +777,14 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
 
                 <div class="form-group">
-                  <label>Bandar <span class="req">*</span></label>
+                  <label>Bandar</label>
                   <input type="text" id="bandarOks1" placeholder="Auto-isi / taip bandar" />
                 </div>
               </div>
 
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>Negeri <span class="req">*</span></label>
+                  <label>Negeri</label>
                   <select id="negeriOks1">
                     <option value="">-Sila Pilih-</option>
                     <option>Johor</option>
@@ -877,7 +891,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="telKerjaPengaduFA" placeholder="No. Tel (Pej) *" />
+                  <input type="text" id="telKerjaPengaduFA" placeholder="No. Tel (Pej)" />
                 </div>
               </div>
             </div>
@@ -898,12 +912,12 @@ Portal rasmi : jtksm.mohr.gov.my
           <div class="form-grid" style="align-items: start; margin-top: 16px;">
             <div class="nested-2col">
               <div class="form-group">
-                <label>Warganegara <span class="req">*</span></label>
+                <label>Warganegara</label>
                 <input type="text" id="warganegaraPengaduFA" value="Malaysia" />
               </div>
 
               <div class="form-group">
-                <label>Bangsa <span class="req">*</span></label>
+                <label>Bangsa</label>
                 <select id="bangsaPengaduFA" onchange="kawalPilihanBangsaPengaduFA(this)" disabled>
                   <option value="">Bangsa</option>
                   <option value="Melayu">Melayu</option>
@@ -923,7 +937,7 @@ Portal rasmi : jtksm.mohr.gov.my
             <div class="nested-2col">
               <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
                 <div class="form-group">
-                  <label>Jantina <span class="req">*</span></label>
+                  <label>Jantina</label>
                   <select id="jantinaPengaduFA">
                     <option value="">-Pilih-</option>
                     <option value="Lelaki">Lelaki</option>
@@ -932,7 +946,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
 
                 <div class="form-group">
-                  <label>Umur <span class="req">*</span></label>
+                  <label>Umur</label>
                   <input type="text" id="umurPengaduFA" placeholder="Auto" readonly />
                 </div>
               </div>
@@ -961,18 +975,18 @@ Portal rasmi : jtksm.mohr.gov.my
                   <input
                     type="text"
                     id="poskodPengaduFA"
-                    placeholder="Poskod *"
+                    placeholder="Poskod"
                     maxlength="5"
                     oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriPengaduFA', 'bandarPengaduFA');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriPengaduFA" placeholder="Negeri *" />
+                  <input type="text" id="negeriPengaduFA" placeholder="Negeri" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarPengaduFA" placeholder="Bandar *" />
+                  <input type="text" id="bandarPengaduFA" placeholder="Bandar" />
                 </div>
               </div>
             </div>
@@ -990,18 +1004,18 @@ Portal rasmi : jtksm.mohr.gov.my
                   <input
                     type="text"
                     id="poskodKerjaPengaduFA"
-                    placeholder="Poskod *"
+                    placeholder="Poskod"
                     maxlength="5"
                     oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaPengaduFA', 'bandarKerjaPengaduFA'); kemaskiniButirPengaduanFA();"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriKerjaPengaduFA" placeholder="Negeri *" oninput="kemaskiniButirPengaduanFA()" />
+                  <input type="text" id="negeriKerjaPengaduFA" placeholder="Negeri" oninput="kemaskiniButirPengaduanFA()" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarKerjaPengaduFA" placeholder="Bandar *" oninput="kemaskiniButirPengaduanFA()" />
+                  <input type="text" id="bandarKerjaPengaduFA" placeholder="Bandar" oninput="kemaskiniButirPengaduanFA()" />
                 </div>
               </div>
             </div>
@@ -1025,7 +1039,7 @@ Portal rasmi : jtksm.mohr.gov.my
             >Aduan kata—
 Pada 7 Oktober 2026, sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor di Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W)) yang beralamat di NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.
 Itu sahaja aduan saya.</textarea>
-            <span class="helper-text">*Maklumat nama OKS, no. pendaftaran syarikat, alamat OKS, jawatan pengadu, dan alamat tempat bekerja akan dikemas kini secara automatik daripada sistem apabila diisi.</span>
+            <span class="helper-text">Maklumat nama OKS, no. pendaftaran syarikat, alamat OKS, jawatan pengadu, dan alamat tempat bekerja akan dikemas kini secara automatik daripada sistem apabila diisi.</span>
           </div>
 
           <hr class="sub-divider" />
@@ -1098,18 +1112,18 @@ Itu sahaja aduan saya.</textarea>
                   <input
                     type="text"
                     id="poskodPenerimaAduanFA"
-                    placeholder="Poskod *"
+                    placeholder="Poskod"
                     maxlength="5"
                     oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriPenerimaAduanFA', 'bandarPenerimaAduanFA');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriPenerimaAduanFA" placeholder="Negeri *" />
+                  <input type="text" id="negeriPenerimaAduanFA" placeholder="Negeri" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarPenerimaAduanFA" placeholder="Bandar *" />
+                  <input type="text" id="bandarPenerimaAduanFA" placeholder="Bandar" />
                 </div>
               </div>
             </div>
@@ -1123,7 +1137,7 @@ Itu sahaja aduan saya.</textarea>
             <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
 
-          <!-- BAHAGIAN PEMERIKSAAN SAKSI (ATTACHMENT 1: PEGAWAI, TEMPAT | TARIKH, MASA MULA, BAHASA, JURUBAHASA) -->
+          <!-- BAHAGIAN PEMERIKSAAN SAKSI (4 MEDAN SAMA SAIZ DI KANAN: TARIKH, MASA MULA, BAHASA, JURUBAHASA) -->
           <div class="form-grid" style="align-items: start;">
             <!-- LAJUR KIRI: PEGAWAI YANG MEMERIKSA & TEMPAT -->
             <div class="nested-2col">
@@ -1146,8 +1160,8 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: 4 CARD (TARIKH, MASA MULA, BAHASA & JURUBAHASA) -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; gap: 10px;">
+            <!-- LAJUR KANAN: 4 MEDAN SAMA SAIZ (TARIKH, MASA MULA, BAHASA & JURUBAHASA) -->
+            <div class="equal-4col">
               <div class="form-group">
                 <label>Tarikh</label>
                 <input
@@ -1226,7 +1240,7 @@ Itu sahaja aduan saya.</textarea>
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="telKerjaSaksiFA" placeholder="No. Tel (Pej) *" />
+                  <input type="text" id="telKerjaSaksiFA" placeholder="No. Tel (Pej)" />
                 </div>
               </div>
             </div>
@@ -1260,18 +1274,18 @@ Itu sahaja aduan saya.</textarea>
                   <input
                     type="text"
                     id="poskodSaksiFA"
-                    placeholder="Poskod *"
+                    placeholder="Poskod"
                     maxlength="5"
                     oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriSaksiFA', 'bandarSaksiFA');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriSaksiFA" placeholder="Negeri *" />
+                  <input type="text" id="negeriSaksiFA" placeholder="Negeri" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarSaksiFA" placeholder="Bandar *" />
+                  <input type="text" id="bandarSaksiFA" placeholder="Bandar" />
                 </div>
               </div>
             </div>
@@ -1289,18 +1303,18 @@ Itu sahaja aduan saya.</textarea>
                   <input
                     type="text"
                     id="poskodKerjaSaksiFA"
-                    placeholder="Poskod *"
+                    placeholder="Poskod"
                     maxlength="5"
                     oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaSaksiFA', 'bandarKerjaSaksiFA');"
                   />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="negeriKerjaSaksiFA" placeholder="Negeri *" />
+                  <input type="text" id="negeriKerjaSaksiFA" placeholder="Negeri" />
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="bandarKerjaSaksiFA" placeholder="Bandar *" />
+                  <input type="text" id="bandarKerjaSaksiFA" placeholder="Bandar" />
                 </div>
               </div>
             </div>
@@ -1311,14 +1325,14 @@ Itu sahaja aduan saya.</textarea>
           <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ: WARGANEGARA, BANGSA, JANTINA, UMUR) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
           <div class="form-grid" style="align-items: start;">
             <!-- LAJUR KIRI: 4 MEDAN SAMA SAIZ -->
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+            <div class="equal-4col">
               <div class="form-group">
-                <label>Warganegara <span class="req">*</span></label>
+                <label>Warganegara</label>
                 <input type="text" id="warganegaraSaksiFA" value="Malaysia" />
               </div>
 
               <div class="form-group">
-                <label>Bangsa <span class="req">*</span></label>
+                <label>Bangsa</label>
                 <select id="bangsaSaksiFA" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
                   <option value="">Bangsa</option>
                   <option value="Melayu">Melayu</option>
@@ -1335,7 +1349,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
 
               <div class="form-group">
-                <label>Jantina <span class="req">*</span></label>
+                <label>Jantina</label>
                 <input
                   type="text"
                   id="jantinaSaksiFA"
@@ -1345,7 +1359,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
 
               <div class="form-group">
-                <label>Umur <span class="req">*</span></label>
+                <label>Umur</label>
                 <input
                   type="text"
                   id="umurSaksiFA"
@@ -1409,7 +1423,7 @@ Itu sahaja aduan saya.</textarea>
 
           <div class="form-grid">
             <div class="form-group">
-              <label>Jenis Pendaftaran <span class="req">*</span></label>
+              <label>Jenis Pendaftaran</label>
               <select>
                 <option value="">-Sila Pilih-</option>
                 <option>SSM (Sdn. Bhd./Bhd.)</option>
@@ -1420,24 +1434,24 @@ Itu sahaja aduan saya.</textarea>
             </div>
 
             <div class="form-group">
-              <label>Nombor Pendaftaran <span class="req">*</span></label>
+              <label>Nombor Pendaftaran</label>
               <input type="text" placeholder="Masukkan nombor pendaftaran syarikat/OKS" />
             </div>
 
             <div class="form-group full-width">
-              <label>Nama Syarikat / Nama Organisasi (OKS) <span class="req">*</span></label>
+              <label>Nama Syarikat / Nama Organisasi (OKS)</label>
               <input 
                 type="text" 
                 id="namaOksFolioBInput" 
                 placeholder="Contoh: ALPHA GUARD SECURITY SERVICES SDN. BHD." 
                 oninput="syncOksName(this.value)"
               />
-              <span class="helper-text">*Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
+              <span class="helper-text">Nama yang ditaip di sini akan dipaparkan secara automatik pada bahagian OKS di atas.</span>
             </div>
 
             <!-- LAJUR KIRI: ALAMAT MAJIKAN / OKS (BARIS 1, 2 DAN 3) -->
             <div class="form-group">
-              <label>Alamat Majikan / OKS <span class="req">*</span></label>
+              <label>Alamat Majikan / OKS</label>
               <div class="address-stack">
                 <input type="text" placeholder="Baris 1" />
                 <input type="text" placeholder="Baris 2" />
@@ -1449,7 +1463,7 @@ Itu sahaja aduan saya.</textarea>
             <div class="oks-right-col">
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>Poskod <span class="req">*</span></label>
+                  <label>Poskod</label>
                   <input
                     type="text"
                     id="poskodOksB"
@@ -1460,14 +1474,14 @@ Itu sahaja aduan saya.</textarea>
                 </div>
 
                 <div class="form-group">
-                  <label>Bandar <span class="req">*</span></label>
+                  <label>Bandar</label>
                   <input type="text" id="bandarOksB" placeholder="Auto-isi / taip bandar" />
                 </div>
               </div>
 
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>Negeri <span class="req">*</span></label>
+                  <label>Negeri</label>
                   <select id="negeriOksB">
                     <option value="">-Sila Pilih-</option>
                     <option>Johor</option>
@@ -2046,7 +2060,7 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </div>
 
-        <!-- BAHAGIAN PEMERIKSAAN SAKSI (4 CARD: TARIKH, MASA MULA, BAHASA, JURUBAHASA) -->
+        <!-- BAHAGIAN PEMERIKSAAN SAKSI (4 MEDAN SAMA SAIZ: TARIKH, MASA MULA, BAHASA, JURUBAHASA) -->
         <div class="form-grid" style="align-items: start;">
           <div class="nested-2col">
             <div class="form-group">
@@ -2069,7 +2083,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; gap: 10px;">
+          <div class="equal-4col">
             <div class="form-group">
               <label>Tarikh</label>
               <input
@@ -2147,7 +2161,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
 
               <div class="form-group">
-                <input type="text" id="telKerjaSaksiFA_${idx}" placeholder="No. Tel (Pej) *" />
+                <input type="text" id="telKerjaSaksiFA_${idx}" placeholder="No. Tel (Pej)" />
               </div>
             </div>
           </div>
@@ -2179,18 +2193,18 @@ Itu sahaja aduan saya.</textarea>
                 <input
                   type="text"
                   id="poskodSaksiFA_${idx}"
-                  placeholder="Poskod *"
+                  placeholder="Poskod"
                   maxlength="5"
                   oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriSaksiFA_${idx}', 'bandarSaksiFA_${idx}');"
                 />
               </div>
 
               <div class="form-group">
-                <input type="text" id="negeriSaksiFA_${idx}" placeholder="Negeri *" />
+                <input type="text" id="negeriSaksiFA_${idx}" placeholder="Negeri" />
               </div>
 
               <div class="form-group">
-                <input type="text" id="bandarSaksiFA_${idx}" placeholder="Bandar *" />
+                <input type="text" id="bandarSaksiFA_${idx}" placeholder="Bandar" />
               </div>
             </div>
           </div>
@@ -2207,18 +2221,18 @@ Itu sahaja aduan saya.</textarea>
                 <input
                   type="text"
                   id="poskodKerjaSaksiFA_${idx}"
-                  placeholder="Poskod *"
+                  placeholder="Poskod"
                   maxlength="5"
                   oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriKerjaSaksiFA_${idx}', 'bandarKerjaSaksiFA_${idx}');"
                 />
               </div>
 
               <div class="form-group">
-                <input type="text" id="negeriKerjaSaksiFA_${idx}" placeholder="Negeri *" />
+                <input type="text" id="negeriKerjaSaksiFA_${idx}" placeholder="Negeri" />
               </div>
 
               <div class="form-group">
-                <input type="text" id="bandarKerjaSaksiFA_${idx}" placeholder="Bandar *" />
+                <input type="text" id="bandarKerjaSaksiFA_${idx}" placeholder="Bandar" />
               </div>
             </div>
           </div>
@@ -2228,14 +2242,14 @@ Itu sahaja aduan saya.</textarea>
 
         <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ: WARGANEGARA, BANGSA, JANTINA, UMUR) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
         <div class="form-grid" style="align-items: start;">
-          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+          <div class="equal-4col">
             <div class="form-group">
-              <label>Warganegara <span class="req">*</span></label>
+              <label>Warganegara</label>
               <input type="text" id="warganegaraSaksiFA_${idx}" value="Malaysia" />
             </div>
 
             <div class="form-group">
-              <label>Bangsa <span class="req">*</span></label>
+              <label>Bangsa</label>
               <select id="bangsaSaksiFA_${idx}" onchange="kawalPilihanBangsaSaksiFA(this)" disabled>
                 <option value="">Bangsa</option>
                 <option value="Melayu">Melayu</option>
@@ -2252,7 +2266,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
 
             <div class="form-group">
-              <label>Jantina <span class="req">*</span></label>
+              <label>Jantina</label>
               <input
                 type="text"
                 id="jantinaSaksiFA_${idx}"
@@ -2262,7 +2276,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
 
             <div class="form-group">
-              <label>Umur <span class="req">*</span></label>
+              <label>Umur</label>
               <input
                 type="text"
                 id="umurSaksiFA_${idx}"
@@ -2800,20 +2814,20 @@ Itu sahaja aduan saya.</textarea>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;">
         <div class="form-group">
-          <label>Nama Jurubahasa <span class="req">*</span></label>
+          <label>Nama Jurubahasa</label>
           <input type="text" id="inputNamaJurubahasaFA" placeholder="Nama penuh jurubahasa" />
         </div>
         <div class="nested-2col">
           <div class="form-group">
-            <label>Dari Bahasa <span class="req">*</span></label>
+            <label>Dari Bahasa</label>
             <input type="text" id="inputDariBahasaFA" placeholder="Cth: Bahasa Tamil / Burma" />
           </div>
           <div class="form-group">
-            <label>Kepada Bahasa <span class="req">*</span></label>
+            <label>Kepada Bahasa</label>
             <input type="text" id="inputKepadaBahasaFA" value="Bahasa Malaysia" placeholder="Cth: Bahasa Malaysia" />
           </div>
         </div>
-        <span class="helper-text">*Apabila disimpan, medan Bahasa pada maklumat saksi akan dikunci secara automatik.</span>
+        <span class="helper-text">Apabila disimpan, medan Bahasa pada maklumat saksi akan dikunci secara automatik.</span>
       </div>
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamJurubahasaSaksiFA()">
@@ -2835,15 +2849,15 @@ Itu sahaja aduan saya.</textarea>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;">
         <div class="form-group">
-          <label>Nama Bapa / Waris <span class="req">*</span></label>
+          <label>Nama Bapa / Waris</label>
           <input type="text" id="inputNamaWarisFA" placeholder="Nama penuh bapa / waris saksi" />
         </div>
         <div class="form-group">
-          <label>Alamat Bapa / Waris <span class="req">*</span></label>
+          <label>Alamat Bapa / Waris</label>
           <textarea id="inputAlamatWarisFA" rows="3" placeholder="Alamat lengkap bapa / waris"></textarea>
         </div>
         <div class="form-group">
-          <label>No. Telefon <span class="req">*</span></label>
+          <label>No. Telefon</label>
           <input type="text" id="inputTelefonWarisFA" placeholder="Contoh: 012-3456789" />
         </div>
       </div>
@@ -2898,7 +2912,7 @@ Itu sahaja aduan saya.</textarea>
         Nyatakan Bangsa Saksi
       </div>
       <div class="form-group" style="margin-bottom: 16px;">
-        <label>Sila nyatakan bangsa lain <span class="req">*</span></label>
+        <label>Sila nyatakan bangsa lain</label>
         <input
           type="text"
           id="inputBangsaLainModalFA"
@@ -2920,7 +2934,7 @@ Itu sahaja aduan saya.</textarea>
         Nyatakan Bangsa Pengadu
       </div>
       <div class="form-group" style="margin-bottom: 16px;">
-        <label>Sila nyatakan bangsa lain <span class="req">*</span></label>
+        <label>Sila nyatakan bangsa lain</label>
         <input
           type="text"
           id="inputBangsaLainModalPengaduFA"
