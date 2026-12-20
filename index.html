@@ -1404,75 +1404,91 @@ Itu sahaja aduan saya.</textarea>
 
       <!-- ================= TAB 3: FOLIO B (ORANG KENA SAMAN (OKS) & MAKLUMAT OKS/WAKIL OKS) ================= -->
       <div id="tabPanel-folio-b" class="cards-stack" style="display: none;">
-        <!-- KAD 1: ORANG KENA SAMAN (OKS) — AUTO-PAPAR DARI BUTIRAN KS + EDITABLE + AUTO-SAVE -->
+        <!-- KAD 1: ORANG KENA SAMAN (OKS) — PAPARAN EKSTRAK SEPERTI LAMPIRAN + INLINE-EDITABLE + AUTO-SAVE -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Orang Kena Saman (OKS)</h2>
-            <div class="header-links">
-              <a href="https://github.com/Hafiz6687/eLC/actions#start-of-content" target="_blank" rel="noopener noreferrer">🔍 Carian Majikan LMD</a>
-              <a href="https://github.com/" target="_blank" rel="noopener noreferrer">🔍 Carian MyData SSM</a>
+            <span class="helper-text">Klik pada mana-mana maklumat di bawah untuk sunting secara terus (auto-simpan)</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 32px; align-items: start;">
+            <!-- LAJUR KIRI: NAMA SYARIKAT/ORGANISASI & JENIS/NOMBOR PENDAFTARAN -->
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div>
+                <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Nama Syarikat / Organisasi (OKS)</div>
+                <div
+                  id="paparNamaOksFB"
+                  class="header-editable"
+                  contenteditable="true"
+                  spellcheck="false"
+                  style="font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.4; min-height: 22px;"
+                  oninput="kemaskiniDariPaparanOksFB('nama', this.textContent)"
+                  onblur="kemaskiniDariPaparanOksFB('nama', this.textContent, true)"
+                  title="Klik untuk sunting Nama OKS"
+                >-</div>
+              </div>
+
+              <div>
+                <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Jenis Pendaftaran</div>
+                <div
+                  id="paparJenisDaftarOksFB"
+                  class="header-editable"
+                  contenteditable="true"
+                  spellcheck="false"
+                  style="font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.4; min-height: 20px;"
+                  oninput="kemaskiniDariPaparanOksFB('jenis', this.textContent)"
+                  onblur="kemaskiniDariPaparanOksFB('jenis', this.textContent, true)"
+                  title="Klik untuk sunting Jenis Pendaftaran"
+                >-</div>
+              </div>
+
+              <div>
+                <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Nombor Pendaftaran</div>
+                <div
+                  id="paparNoDaftarOksFB"
+                  class="header-editable"
+                  contenteditable="true"
+                  spellcheck="false"
+                  style="font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.4; min-height: 20px;"
+                  oninput="kemaskiniDariPaparanOksFB('noDaftar', this.textContent)"
+                  onblur="kemaskiniDariPaparanOksFB('noDaftar', this.textContent, true)"
+                  title="Klik untuk sunting Nombor Pendaftaran"
+                >-</div>
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: ALAMAT MAJIKAN / OKS -->
+            <div>
+              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Alamat Majikan / OKS</div>
+              <div
+                id="paparAlamatOksFB"
+                class="header-editable"
+                contenteditable="true"
+                spellcheck="false"
+                style="font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.55; white-space: pre-line; min-height: 85px;"
+                oninput="kemaskiniDariPaparanOksFB('alamat', this.innerText)"
+                onblur="kemaskiniDariPaparanOksFB('alamat', this.innerText, true)"
+                title="Klik untuk sunting Alamat Majikan / OKS"
+              >-</div>
             </div>
           </div>
 
-          <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR 1: JENIS PENDAFTARAN, NOMBOR PENDAFTARAN, NAMA SYARIKAT / ORGANISASI (OKS) & NO. TEL -->
-            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <div class="form-group">
-                <select id="jenisDaftarOksB" onchange="segerakSemuaMedanOks('FB')">
-                  <option value="">Jenis Pendaftaran</option>
-                  <option>SSM (Sdn. Bhd./Bhd.)</option>
-                  <option>SSM (Enterprise)</option>
-                  <option>MyKad</option>
-                  <option>Lain-lain</option>
-                </select>
-              </div>
+          <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0 12px 0;" />
 
-              <div class="form-group">
-                <input type="text" id="noDaftarOksB" placeholder="Nombor Pendaftaran" oninput="segerakSemuaMedanOks('FB')" />
-              </div>
-
-              <div class="form-group">
-                <input
-                  type="text"
-                  id="namaOksFolioBInput"
-                  placeholder="Nama Syarikat / Organisasi (OKS)"
-                  oninput="syncOksName(this.value); segerakSemuaMedanOks('FB');"
-                />
-              </div>
-
-              <div class="form-group">
-                <input type="text" id="telOksB" placeholder="No. Tel. Pejabat / Bimbit (Cth: 07-1234567 / 012-3456789)" oninput="segerakSemuaMedanOks('FB')" />
-              </div>
-            </div>
-
-            <!-- LAJUR 2: ALAMAT MAJIKAN / OKS (BARIS 1-3) & POSKOD / NEGERI / BANDAR -->
-            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <div class="address-stack" style="justify-content: space-between; gap: 14px;">
-                <input type="text" id="alamatOksB1" placeholder="Alamat Majikan / OKS (Baris 1)" oninput="segerakSemuaMedanOks('FB')" />
-                <input type="text" id="alamatOksB2" placeholder="Baris 2" oninput="segerakSemuaMedanOks('FB')" />
-                <input type="text" id="alamatOksB3" placeholder="Baris 3" oninput="segerakSemuaMedanOks('FB')" />
-              </div>
-
-              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
-                <div class="form-group">
-                  <input
-                    type="text"
-                    id="poskodOksB"
-                    placeholder="Poskod"
-                    maxlength="5"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOksB', 'bandarOksB'); segerakSemuaMedanOks('FB');"
-                  />
-                </div>
-
-                <div class="form-group">
-                  <input type="text" id="negeriOksB" placeholder="Negeri" oninput="segerakSemuaMedanOks('FB')" />
-                </div>
-
-                <div class="form-group">
-                  <input type="text" id="bandarOksB" placeholder="Bandar" oninput="segerakSemuaMedanOks('FB')" />
-                </div>
-              </div>
-            </div>
+          <!-- BARIS BAWAH: NO. TEL. PEJABAT / BIMBIT -->
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px;">
+            <span style="font-weight: 700; color: #334155;">No. Tel. Pejabat / Bimbit:</span>
+            <span>📞</span>
+            <span
+              id="paparTelOksFB"
+              class="header-editable"
+              contenteditable="true"
+              spellcheck="false"
+              style="font-weight: 700; color: #0f172a; min-width: 120px;"
+              oninput="kemaskiniDariPaparanOksFB('tel', this.textContent)"
+              onblur="kemaskiniDariPaparanOksFB('tel', this.textContent, true)"
+              title="Klik untuk sunting No. Telefon OKS"
+            >-</span>
           </div>
         </section>
 
@@ -1851,16 +1867,11 @@ Itu sahaja aduan saya.</textarea>
       });
     }
 
-    // 4. Auto-extract Nama Majikan / OKS ke Header & Selaraskan Antara Tab
+    // 4. Auto-extract Nama Majikan / OKS ke Header
     function syncOksName(value) {
       const oksDisplay = document.getElementById("oksDisplay");
       const trimmed = value.trim();
       oksDisplay.textContent = trimmed ? trimmed.toUpperCase() : "-";
-
-      const inpTab1 = document.getElementById("namaMajikanInput");
-      const inpFolioB = document.getElementById("namaOksFolioBInput");
-      if (inpTab1 && inpTab1.value !== value) inpTab1.value = value;
-      if (inpFolioB && inpFolioB.value !== value) inpFolioB.value = value;
     }
 
     function autoPoskodKS(poskod, idNegeri, idBandar) {
@@ -3084,37 +3095,114 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalWarisSaksi").style.display = "none";
     }
 
-    // 15. Auto-Sync Dwi-Arah & Auto-Save Maklumat OKS (Butiran KS <-> Folio B) + Kawalan Maklumat OKS/Wakil OKS
-    const pasanganMedanOks = [
-      ["jenisDaftarOksKS", "jenisDaftarOksB"],
-      ["noDaftarOksKS", "noDaftarOksB"],
-      ["namaMajikanInput", "namaOksFolioBInput"],
-      ["telOksKS", "telOksB"],
-      ["alamatOksKS1", "alamatOksB1"],
-      ["alamatOksKS2", "alamatOksB2"],
-      ["alamatOksKS3", "alamatOksB3"],
-      ["poskodOks1", "poskodOksB"],
-      ["negeriOks1", "negeriOksB"],
-      ["bandarOks1", "bandarOksB"]
+    // 15. Auto-Sync Dwi-Arah & Auto-Save Maklumat OKS (Butiran KS <-> Kad Paparan Folio B) + Kawalan Maklumat OKS/Wakil OKS
+    const senaraiIdMedanOksKS = [
+      "jenisDaftarOksKS",
+      "noDaftarOksKS",
+      "namaMajikanInput",
+      "telOksKS",
+      "alamatOksKS1",
+      "alamatOksKS2",
+      "alamatOksKS3",
+      "poskodOks1",
+      "negeriOks1",
+      "bandarOks1"
     ];
 
     function segerakSemuaMedanOks(sumber) {
       const dataSimpan = {};
-      pasanganMedanOks.forEach(([idKS, idFB]) => {
+      senaraiIdMedanOksKS.forEach((idKS) => {
         const elKS = document.getElementById(idKS);
-        const elFB = document.getElementById(idFB);
-        if (!elKS || !elFB) return;
-
-        if (sumber === "KS") {
-          elFB.value = elKS.value;
-        } else if (sumber === "FB") {
-          elKS.value = elFB.value;
-        }
-        dataSimpan[idKS] = elKS.value;
+        if (elKS) dataSimpan[idKS] = elKS.value;
       });
 
-      const namaOks = document.getElementById("namaMajikanInput")?.value || "";
+      const namaOks = dataSimpan["namaMajikanInput"] || "";
       syncOksName(namaOks);
+      kemaskiniPaparanKadOksFB(dataSimpan);
+      localStorage.setItem("myKS_dataOksAutoSave", JSON.stringify(dataSimpan));
+    }
+
+    function kemaskiniPaparanKadOksFB(data) {
+      const elNama = document.getElementById("paparNamaOksFB");
+      const elJenis = document.getElementById("paparJenisDaftarOksFB");
+      const elNoDaftar = document.getElementById("paparNoDaftarOksFB");
+      const elAlamat = document.getElementById("paparAlamatOksFB");
+      const elTel = document.getElementById("paparTelOksFB");
+
+      if (elNama && document.activeElement !== elNama) {
+        elNama.textContent = data["namaMajikanInput"]?.trim() || "-";
+      }
+      if (elJenis && document.activeElement !== elJenis) {
+        elJenis.textContent = data["jenisDaftarOksKS"]?.trim() || "-";
+      }
+      if (elNoDaftar && document.activeElement !== elNoDaftar) {
+        elNoDaftar.textContent = data["noDaftarOksKS"]?.trim() || "-";
+      }
+      if (elTel && document.activeElement !== elTel) {
+        elTel.textContent = data["telOksKS"]?.trim() || "-";
+      }
+      if (elAlamat && document.activeElement !== elAlamat) {
+        const barisPoskodBandar = [data["poskodOks1"]?.trim(), data["bandarOks1"]?.trim()].filter(Boolean).join(" ");
+        const barisAlamat = [
+          data["alamatOksKS1"]?.trim(),
+          data["alamatOksKS2"]?.trim(),
+          data["alamatOksKS3"]?.trim(),
+          barisPoskodBandar,
+          data["negeriOks1"]?.trim()
+        ].filter(Boolean);
+        elAlamat.innerText = barisAlamat.length > 0 ? barisAlamat.join("\n") : "-";
+      }
+    }
+
+    function kemaskiniDariPaparanOksFB(jenisMedan, nilaiTeks, formatSemula = false) {
+      const bersih = nilaiTeks.trim() === "-" ? "" : nilaiTeks.trim();
+
+      if (jenisMedan === "nama") {
+        const elKS = document.getElementById("namaMajikanInput");
+        if (elKS) elKS.value = bersih;
+        if (formatSemula && !bersih) document.getElementById("paparNamaOksFB").textContent = "-";
+      } else if (jenisMedan === "jenis") {
+        const elKS = document.getElementById("jenisDaftarOksKS");
+        if (elKS) {
+          const padan = Array.from(elKS.options).find((o) => o.value.toLowerCase() === bersih.toLowerCase());
+          elKS.value = padan ? padan.value : "";
+        }
+        if (formatSemula && !bersih) document.getElementById("paparJenisDaftarOksFB").textContent = "-";
+      } else if (jenisMedan === "noDaftar") {
+        const elKS = document.getElementById("noDaftarOksKS");
+        if (elKS) elKS.value = bersih;
+        if (formatSemula && !bersih) document.getElementById("paparNoDaftarOksFB").textContent = "-";
+      } else if (jenisMedan === "tel") {
+        const elKS = document.getElementById("telOksKS");
+        if (elKS) elKS.value = bersih;
+        if (formatSemula && !bersih) document.getElementById("paparTelOksFB").textContent = "-";
+      } else if (jenisMedan === "alamat") {
+        const baris = nilaiTeks.split(/\r?\n/).map((b) => b.trim()).filter((b) => b && b !== "-");
+        document.getElementById("alamatOksKS1").value = baris[0] || "";
+        document.getElementById("alamatOksKS2").value = baris[1] || "";
+        document.getElementById("alamatOksKS3").value = baris[2] || "";
+        if (baris[3]) {
+          const padanPoskod = baris[3].match(/^(\d{5})\s*(.*)$/);
+          if (padanPoskod) {
+            document.getElementById("poskodOks1").value = padanPoskod[1];
+            document.getElementById("bandarOks1").value = padanPoskod[2] || "";
+          } else {
+            document.getElementById("bandarOks1").value = baris[3];
+          }
+        } else {
+          document.getElementById("poskodOks1").value = "";
+          document.getElementById("bandarOks1").value = "";
+        }
+        document.getElementById("negeriOks1").value = baris[4] || "";
+        if (formatSemula && baris.length === 0) document.getElementById("paparAlamatOksFB").innerText = "-";
+      }
+
+      const dataSimpan = {};
+      senaraiIdMedanOksKS.forEach((idKS) => {
+        const elKS = document.getElementById(idKS);
+        if (elKS) dataSimpan[idKS] = elKS.value;
+      });
+      syncOksName(dataSimpan["namaMajikanInput"] || "");
       localStorage.setItem("myKS_dataOksAutoSave", JSON.stringify(dataSimpan));
     }
 
@@ -3123,15 +3211,14 @@ Itu sahaja aduan saya.</textarea>
       if (!raw) return;
       try {
         const data = JSON.parse(raw);
-        pasanganMedanOks.forEach(([idKS, idFB]) => {
+        senaraiIdMedanOksKS.forEach((idKS) => {
           if (data[idKS] !== undefined) {
             const elKS = document.getElementById(idKS);
-            const elFB = document.getElementById(idFB);
             if (elKS) elKS.value = data[idKS];
-            if (elFB) elFB.value = data[idKS];
           }
         });
         syncOksName(data["namaMajikanInput"] || "");
+        kemaskiniPaparanKadOksFB(data);
       } catch (e) {}
     }
 
