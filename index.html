@@ -1308,10 +1308,10 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 3 (ATTACHMENT 2): WARGANEGARA & BANGSA | 4 CARD (JANTINA, UMUR, WARIS & RAKAMAN PERCAKAPAN) -->
+          <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ: WARGANEGARA, BANGSA, JANTINA, UMUR) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
           <div class="form-grid" style="align-items: start;">
-            <!-- LAJUR KIRI: WARGANEGARA * & BANGSA * -->
-            <div class="nested-2col">
+            <!-- LAJUR KIRI: 4 MEDAN SAMA SAIZ -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
               <div class="form-group">
                 <label>Warganegara <span class="req">*</span></label>
                 <input type="text" id="warganegaraSaksiFA" value="Malaysia" />
@@ -1329,14 +1329,11 @@ Itu sahaja aduan saya.</textarea>
                 <input
                   type="text"
                   id="bangsaSaksiManualFA"
-                  placeholder="Nyatakan bangsa (cth: Jawa / Bengali)"
+                  placeholder="Nyatakan bangsa"
                   style="display: none;"
                 />
               </div>
-            </div>
 
-            <!-- LAJUR KANAN: 4 CARD (JANTINA, UMUR, WARIS & RAKAMAN PERCAKAPAN) -->
-            <div style="display: grid; grid-template-columns: 1fr 80px 95px 1.3fr; gap: 10px;">
               <div class="form-group">
                 <label>Jantina <span class="req">*</span></label>
                 <input
@@ -1356,14 +1353,17 @@ Itu sahaja aduan saya.</textarea>
                   readonly
                 />
               </div>
+            </div>
 
+            <!-- LAJUR KANAN: 2 BUTTON SAMA SAIZ (WARIS & RAKAMAN PERCAKAPAN) -->
+            <div class="nested-2col">
               <div class="form-group">
                 <label>Waris</label>
                 <button
                   type="button"
                   id="btnWarisSaksiFA_1"
                   class="btn btn-outline"
-                  style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                  style="width: 100%; height: 38px;"
                   onclick="bukaModalWarisSaksi(1)"
                 >
                   👨‍👩‍👧 Waris
@@ -1376,7 +1376,7 @@ Itu sahaja aduan saya.</textarea>
                   type="button"
                   id="btnQaSaksiFA_1"
                   class="btn btn-primary"
-                  style="width: 100%; height: 38px; padding: 0 10px; font-size: 12.5px;"
+                  style="width: 100%; height: 38px;"
                   onclick="bukaModalQaSaksi(1)"
                 >
                   📋 Q&A Siasatan
@@ -2226,9 +2226,9 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 3: WARGANEGARA, BANGSA | 4 CARD (JANTINA, UMUR, WARIS, RAKAMAN PERCAKAPAN) -->
+        <!-- BAHAGIAN 3: LAJUR KIRI (4 MEDAN SAMA SAIZ: WARGANEGARA, BANGSA, JANTINA, UMUR) | LAJUR KANAN (2 BUTTON SAMA SAIZ: WARIS & RAKAMAN PERCAKAPAN) -->
         <div class="form-grid" style="align-items: start;">
-          <div class="nested-2col">
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
             <div class="form-group">
               <label>Warganegara <span class="req">*</span></label>
               <input type="text" id="warganegaraSaksiFA_${idx}" value="Malaysia" />
@@ -2246,13 +2246,11 @@ Itu sahaja aduan saya.</textarea>
               <input
                 type="text"
                 id="bangsaSaksiManualFA_${idx}"
-                placeholder="Nyatakan bangsa (cth: Jawa / Bengali)"
+                placeholder="Nyatakan bangsa"
                 style="display: none;"
               />
             </div>
-          </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 80px 95px 1.3fr; gap: 10px;">
             <div class="form-group">
               <label>Jantina <span class="req">*</span></label>
               <input
@@ -2272,14 +2270,16 @@ Itu sahaja aduan saya.</textarea>
                 readonly
               />
             </div>
+          </div>
 
+          <div class="nested-2col">
             <div class="form-group">
               <label>Waris</label>
               <button
                 type="button"
                 id="btnWarisSaksiFA_${idx}"
                 class="btn btn-outline"
-                style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                style="width: 100%; height: 38px;"
                 onclick="bukaModalWarisSaksi(${idx})"
               >
                 👨‍👩‍👧 Waris
@@ -2292,7 +2292,7 @@ Itu sahaja aduan saya.</textarea>
                 type="button"
                 id="btnQaSaksiFA_${idx}"
                 class="btn btn-primary"
-                style="width: 100%; height: 38px; padding: 0 10px; font-size: 12.5px;"
+                style="width: 100%; height: 38px;"
                 onclick="bukaModalQaSaksi(${idx})"
               >
                 📋 Q&A Siasatan
