@@ -494,6 +494,21 @@
       background-color: #dbeafe;
     }
 
+    .btn-sm-del {
+      background-color: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm-del:hover {
+      background-color: #dc2626;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -505,6 +520,7 @@
       border: 1px solid #e2e8f0;
       padding: 10px 12px;
       text-align: left;
+      vertical-align: top;
     }
 
     th {
@@ -790,22 +806,22 @@ Portal rasmi : jtksm.mohr.gov.my
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Butiran Kesalahan & Ulasan Pegawai Penyiasat</h2>
-            <button type="button" class="btn btn-outline">+ Tambah Kesalahan / Seksyen</button>
+            <button type="button" class="btn btn-outline" onclick="bukaModalKesalahanKS()">+ Tambah Kesalahan / Seksyen</button>
           </div>
 
           <table>
             <thead>
               <tr>
-                <th style="width: 60px;">Bil.</th>
-                <th>Akta / Seksyen Kesalahan</th>
+                <th style="width: 60px; text-align: center;">Bil.</th>
+                <th style="width: 34%;">Akta / Seksyen Kesalahan</th>
                 <th>Keterangan Ringkas Kesalahan</th>
-                <th style="width: 140px;">Tindakan</th>
+                <th style="width: 90px; text-align: center;">Tindakan</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="tbodyKesalahanKS">
               <tr>
-                <td colspan="4" style="text-align: center; color: #64748b;">
-                  Tiada maklumat kesalahan direkodkan.
+                <td colspan="4" style="text-align: center; color: #64748b; font-style: italic;">
+                  Tiada maklumat kesalahan direkodkan. Klik "+ Tambah Kesalahan / Seksyen" untuk membuat carian seksyen/akta.
                 </td>
               </tr>
             </tbody>
@@ -813,11 +829,11 @@ Portal rasmi : jtksm.mohr.gov.my
 
           <div class="form-group full-width" style="margin-top: 20px;">
             <label>Ulasan / Catatan Pegawai Penyiasat</label>
-            <textarea rows="3" placeholder="Taipkan ulasan rasmi atau catatan kertas siasatan di sini..."></textarea>
+            <textarea id="ulasanPegawaiKS" rows="3" placeholder="Taipkan ulasan rasmi atau catatan kertas siasatan di sini..." oninput="simpanDataKesalahanKS()"></textarea>
           </div>
 
           <div class="form-actions">
-            <button type="button" class="btn btn-primary">Daftar Kertas Siasatan</button>
+            <button type="button" class="btn btn-primary" onclick="tukarTabKS('folio-a')">Seterusnya: Folio A →</button>
           </div>
         </section>
 
@@ -1075,7 +1091,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BARIS BAWAH: TARIKH ADUAN & MASA ADUAN (KIRI) + BUTTON RAKAMAN PERCAKAPAN (RP) (KANAN - SAMA BENTUK & SAIZ SEPERTI MAKLUMAT SAKSI) -->
+          <!-- BARIS BAWAH: TARIKH ADUAN & MASA ADUAN (KIRI) + BUTTON RAKAMAN PERCAKAPAN (RP) -->
           <div class="form-grid" style="align-items: center;">
             <div class="nested-2col">
               <div class="form-group">
@@ -1122,7 +1138,6 @@ Itu sahaja aduan saya.</textarea>
 
           <!-- BAHAGIAN PEMERIKSAAN SAKSI -->
           <div class="form-grid" style="align-items: start;">
-            <!-- LAJUR KIRI: PEGAWAI YANG MEMERIKSA & TEMPAT -->
             <div class="nested-2col">
               <div class="form-group">
                 <label>Pegawai Yang Memeriksa</label>
@@ -1143,7 +1158,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: 4 MEDAN SAMA SAIZ (TARIKH, MASA MULA, BAHASA & JURUBAHASA) -->
             <div class="equal-4col">
               <div class="form-group">
                 <label>Tarikh</label>
@@ -1195,7 +1209,6 @@ Itu sahaja aduan saya.</textarea>
 
           <!-- BAHAGIAN 1: PENGENALAN, TELEFON, NAMA & JAWATAN -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="nested-2col">
                 <div class="form-group">
@@ -1228,7 +1241,6 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: NAMA PENUH SAKSI & JAWATAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="form-group">
                 <input type="text" id="namaSaksiFA" placeholder="Nama penuh saksi" />
@@ -1242,9 +1254,8 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 2: LAJUR KIRI (ALAMAT KEDIAMAN 4 BARIS) | LAJUR KANAN (4 BARIS SEJAJAR: [WARGANEGARA & BANGSA] -> [LELAKI & UMUR] -> [MAKLUMAT WARIS & MAKLUMAT PEKERJAAN] -> [RAKAMAN PERCAKAPAN (RP)]) -->
+          <!-- BAHAGIAN 2 -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: ALAMAT KEDIAMAN (4 BARIS) -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatSaksiFA1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1273,9 +1284,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: 4 BARIS SAMA SAIZ -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <!-- BARIS 1 (SEBARIS ALAMAT KEDIAMAN BARIS 1): WARGANEGARA & BANGSA -->
               <div class="nested-2col">
                 <div class="form-group">
                   <input type="text" id="warganegaraSaksiFA" value="Malaysia" placeholder="Warganegara" />
@@ -1298,7 +1307,6 @@ Itu sahaja aduan saya.</textarea>
                 </div>
               </div>
 
-              <!-- BARIS 2 (SEBARIS BARIS 2 LAJUR KIRI): LELAKI (JANTINA) & UMUR -->
               <div class="nested-2col">
                 <div class="form-group">
                   <input
@@ -1319,7 +1327,6 @@ Itu sahaja aduan saya.</textarea>
                 </div>
               </div>
 
-              <!-- BARIS 3 (SEBARIS BARIS 3 LAJUR KIRI): MAKLUMAT WARIS & MAKLUMAT PEKERJAAN -->
               <div class="nested-2col">
                 <button
                   type="button"
@@ -1342,7 +1349,6 @@ Itu sahaja aduan saya.</textarea>
                 </button>
               </div>
 
-              <!-- BARIS 4 (SEBARIS POSKOD / NEGERI / BANDAR LAJUR KIRI): RAKAMAN PERCAKAPAN (RP) -->
               <div>
                 <button
                   type="button"
@@ -1455,7 +1461,7 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
-        <!-- KAD 2: MAKLUMAT OKS/WAKIL OKS (DISUSUN SEPERTI MAKLUMAT SAKSI) -->
+        <!-- KAD 2: MAKLUMAT OKS/WAKIL OKS -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Maklumat OKS/Wakil OKS</h2>
@@ -1578,9 +1584,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 2: LAJUR KIRI (ALAMAT KEDIAMAN 4 BARIS) | LAJUR KANAN (4 BARIS SEJAJAR SEPERTI MAKLUMAT SAKSI) -->
           <div class="form-grid" style="align-items: stretch;">
-            <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div class="address-stack" style="justify-content: space-between; gap: 14px;">
                 <input type="text" id="alamatWakilOksFB1" placeholder="Alamat Kediaman (Baris 1)" />
@@ -1609,9 +1613,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: 4 BARIS SEJAJAR SEPERTI MAKLUMAT SAKSI -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-              <!-- BARIS 1: WARGANEGARA & BANGSA -->
               <div class="nested-2col">
                 <div class="form-group">
                   <input type="text" id="warganegaraWakilOksFB" value="Malaysia" placeholder="Warganegara" />
@@ -1634,7 +1636,6 @@ Itu sahaja aduan saya.</textarea>
                 </div>
               </div>
 
-              <!-- BARIS 2: JANTINA (LELAKI) & UMUR -->
               <div class="nested-2col">
                 <div class="form-group">
                   <input
@@ -1655,7 +1656,6 @@ Itu sahaja aduan saya.</textarea>
                 </div>
               </div>
 
-              <!-- BARIS 3: MAKLUMAT WARIS & MAKLUMAT PEKERJAAN -->
               <div class="nested-2col">
                 <button
                   type="button"
@@ -1678,7 +1678,6 @@ Itu sahaja aduan saya.</textarea>
                 </button>
               </div>
 
-              <!-- BARIS 4: RAKAMAN PERCAKAPAN (RP) -->
               <div>
                 <button
                   type="button"
@@ -1739,6 +1738,7 @@ Itu sahaja aduan saya.</textarea>
       muatkanNamaPegawaiSidebar();
       muatkanInfoPejabatSidebar();
       muatkanDataOksAutoSave();
+      muatkanDataKesalahanKS();
       const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
       const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
@@ -1889,6 +1889,2213 @@ Itu sahaja aduan saya.</textarea>
           tagsContainer.appendChild(badge);
         });
       }
+    }
+
+    // 6B. PANGKALAN DATA LENGKAP SENARAI_KESALAHAN_AKTA & KAWALAN BUTIRAN KESALAHAN (BUTIRAN KS)
+    const SENARAI_KESALAHAN_AKTA = [
+      // ==================== 1. KONTRAK & PENAMATAN ====================
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 7 Akta Kerja 1955",
+        perihal: "Memasukkan terma atau syarat kontrak perkhidmatan yang kurang memberi faedah kepada pekerja daripada peruntukan Akta Kerja 1955.",
+        kataKunci: "terma syarat kontrak kurang faedah batal seksyen 7"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 8 Akta Kerja 1955",
+        perihal: "Menghadkan hak pekerja dalam kontrak perkhidmatan untuk memasuki, menyertai atau menubuhkan kesatuan sekerja berdaftar.",
+        kataKunci: "kesatuan sekerja union hak pekerja seksyen 8"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 10(1) Akta Kerja 1955",
+        perihal: "Gagal menyediakan kontrak perkhidmatan secara bertulis bagi tempoh masa tertentu melebihi satu (1) bulan.",
+        kataKunci: "kontrak perkhidmatan bertulis surat tawaran lantikan seksyen 10(1)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 10(2) Akta Kerja 1955",
+        perihal: "Gagal memasukkan suatu fasal dalam kontrak perkhidmatan bertulis yang memperuntukkan cara-cara kontrak tersebut boleh ditamatkan.",
+        kataKunci: "fasal penamatan kontrak bertulis seksyen 10(2)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 12(2) Akta Kerja 1955",
+        perihal: "Memberikan notis penamatan kontrak perkhidmatan kurang daripada tempoh minimum yang ditetapkan (4 minggu bagi <2 tahun; 6 minggu bagi 2-<5 tahun; 8 minggu bagi ≥5 tahun).",
+        kataKunci: "notis penamatan kontrak 4 minggu 6 minggu 8 minggu seksyen 12(2)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 12(3) Akta Kerja 1955",
+        perihal: "Memberikan notis penamatan kurang daripada tempoh minimum dalam keadaan pemberhentian/pengurangan pekerja atau pertukaran pemunyaan perniagaan.",
+        kataKunci: "notis penamatan pemberhentian pekerja tukar milik seksyen 12(3)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 13(1) Akta Kerja 1955",
+        perihal: "Menamatkan kontrak perkhidmatan tanpa notis dan gagal membayar indemniti ganti notis yang mencukupi kepada pekerja.",
+        kataKunci: "penamatan tanpa notis indemniti ganti notis buang kerja seksyen 13(1)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 14(1) Akta Kerja 1955",
+        perihal: "Memecat, menurunkan pangkat atau menghukum pekerja atas alasan salah laku tanpa menjalankan siasatan wajar (due inquiry).",
+        kataKunci: "salah laku siasatan dalaman domestic inquiry pecat turun pangkat seksyen 14(1)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 14(2) Akta Kerja 1955",
+        perihal: "Menggantung pekerja bagi tujuan siasatan melebihi tempoh dua (2) minggu atau membayar kurang daripada separuh upah bagi tempoh penggantungan tersebut.",
+        kataKunci: "gantung kerja siasatan melebihi 2 minggu separuh gaji seksyen 14(2)"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Seksyen 60J Akta Kerja 1955",
+        perihal: "Ketidakpatuhan terhadap peraturan-peraturan faedah penamatan, pemberhentian kerja sementara dan persaraan.",
+        kataKunci: "faedah penamatan lay off pemberhentian sementara retrenchment seksyen 60J"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Peraturan 6 Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+        perihal: "Membayar amaun faedah penamatan atau pemberhentian kerja sementara kurang daripada kadar minimum yang ditetapkan (10, 15 atau 20 hari upah bagi setiap tahun perkhidmatan).",
+        kataKunci: "kadar faedah penamatan 10 15 20 hari peraturan 6"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Peraturan 11(1) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+        perihal: "Gagal membayar faedah penamatan atau pemberhentian kerja sementara tidak lewat daripada tujuh (7) hari selepas tarikh berkaitan.",
+        kataKunci: "lewat bayar faedah penamatan 7 hari peraturan 11"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Peraturan 12(1) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+        perihal: "Gagal memberikan penyata bertulis mengenai amaun bayaran faedah penamatan atau pemberhentian kerja sementara dan cara pengiraannya.",
+        kataKunci: "penyata bertulis faedah penamatan lay off peraturan 12"
+      },
+
+      // ==================== 2. UPAH & POTONGAN GAJI ====================
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 18(1) Akta Kerja 1955",
+        perihal: "Menetapkan tempoh upah dalam kontrak perkhidmatan melebihi satu (1) bulan.",
+        kataKunci: "tempoh upah melebihi satu bulan seksyen 18(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 18A Akta Kerja 1955",
+        perihal: "Gagal mengira dan membayar upah bagi kerja bulan yang tidak lengkap mengikut formula yang ditetapkan di bawah Akta.",
+        kataKunci: "pengiraan upah bulan tidak lengkap pro rata formula seksyen 18A"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 19(1) Akta Kerja 1955",
+        perihal: "Gagal membayar upah pekerja tidak lewat daripada hari ketujuh (7) selepas hari terakhir bagi mana-mana tempoh upah.",
+        kataKunci: "lewat bayar gaji upah 7 hari hari ketujuh seksyen 19(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 19(2) Akta Kerja 1955",
+        perihal: "Gagal membayar upah kerja pada hari rehat, hari kelepasan am dan kerja lebih masa selewat-lewatnya pada hari terakhir tempoh upah berikutnya.",
+        kataKunci: "lewat bayar ot kerja hari rehat cuti umum tempoh upah berikutnya seksyen 19(2)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 20 Akta Kerja 1955",
+        perihal: "Gagal membayar upah terakru kepada pekerja tidak lewat daripada hari di mana kontrak perkhidmatan tamat (penamatan biasa kontrak).",
+        kataKunci: "gaji akhir penamatan biasa tamat kontrak seksyen 20"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 21(1) Akta Kerja 1955",
+        perihal: "Gagal membayar upah terakru dan indemniti tidak lewat daripada hari di mana kontrak ditamatkan tanpa notis oleh majikan.",
+        kataKunci: "gaji akhir majikan tamat kontrak tanpa notis seksyen 21(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 21(2) Akta Kerja 1955",
+        perihal: "Gagal membayar upah terakru tidak lewat daripada hari ketiga (3) selepas hari pekerja menamatkan kontrak tanpa notis.",
+        kataKunci: "gaji akhir pekerja berhenti tanpa notis 3 hari seksyen 21(2)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 22(1) Akta Kerja 1955",
+        perihal: "Membuat pendahuluan upah melebihi agregat jumlah upah bulan sebelumnya tanpa kelulusan bertulis Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "pendahuluan upah advance gaji had seksyen 22(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 24(1) Akta Kerja 1955",
+        perihal: "Membuat potongan daripada upah pekerja selain daripada potongan-potongan yang dibenarkan di bawah Akta Kerja 1955.",
+        kataKunci: "potong gaji upah tidak sah denda tolakan seksyen 24(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 24(8) Akta Kerja 1955",
+        perihal: "Membuat potongan daripada upah pekerja dalam mana-mana satu bulan melebihi had maksimum lima puluh peratus (50%) daripada upah yang diperoleh.",
+        kataKunci: "potongan gaji melebihi had 50 peratus seksyen 24(8)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 25(1) Akta Kerja 1955",
+        perihal: "Gagal membayar upah pekerja melalui pembayaran ke dalam akaun bank atau institusi kewangan yang diluluskan.",
+        kataKunci: "bank akaun institusi kewangan pembayaran upah seksyen 25(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 25A(1) Akta Kerja 1955",
+        perihal: "Membuat bayaran upah secara tunai (wang sah) atau cek tanpa permintaan bertulis daripada pekerja.",
+        kataKunci: "tunai cek tanpa permintaan bertulis pekerja seksyen 25A(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 25A(2) Akta Kerja 1955",
+        perihal: "Membuat bayaran upah secara tunai atau cek tanpa mendapatkan kebenaran bertulis terlebih dahulu daripada Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "tunai cek tanpa kebenaran kptk ketua pengarah seksyen 25A(2)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 26 Akta Kerja 1955",
+        perihal: "Mengenakan syarat dalam kontrak perkhidmatan mengenai tempat, cara atau orang dengan mana upah dibelanjakan.",
+        kataKunci: "syarat belanja upah kedai majikan seksyen 26"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 27 Akta Kerja 1955",
+        perihal: "Mengenakan diskaun, faedah (interest) atau bayaran ke atas pendahuluan upah kepada pekerja.",
+        kataKunci: "faedah interest diskaun pendahuluan upah seksyen 27"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 28 Akta Kerja 1955",
+        perihal: "Membayar upah pekerja di kedai minuman keras, tempat hiburan atau kedai jualan runcit (kecuali pekerja yang bekerja di tempat itu).",
+        kataKunci: "tempat bayar upah kedai arak hiburan runcit seksyen 28"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 29(1) Akta Kerja 1955",
+        perihal: "Menyediakan saraan selain daripada upah (kemudahan/perkhidmatan tanpa kelulusan bertulis Ketua Pengarah atau arak yang memabukkan).",
+        kataKunci: "saraan bukan wang kemudahan diluluskan seksyen 29(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 33(1) Akta Kerja 1955",
+        perihal: "Kegagalan prinsipal, kontraktor dan subkontraktor menanggung secara bersesama dan masing-masing pembayaran upah pekerja yang terhutang.",
+        kataKunci: "prinsipal kontraktor subkontraktor tanggungan upah seksyen 33(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 33A(1) Akta Kerja 1955",
+        perihal: "Kontraktor untuk buruh membekalkan pekerja tanpa mendaftar dengan Ketua Pengarah dalam borang ditetapkan sekurang-kurangnya 14 hari sebelum membekalkan pekerja.",
+        kataKunci: "kontraktor untuk buruh daftar 14 hari sebelum seksyen 33A(1)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 33A(1A) Akta Kerja 1955",
+        perihal: "Kontraktor untuk buruh gagal membuat perjanjian bertulis dengan prinsipal/kontraktor atau gagal menyediakan kontrak/dokumen berkaitan untuk pemeriksaan.",
+        kataKunci: "kontraktor untuk buruh perjanjian bertulis dokumen pemeriksaan seksyen 33A(1A)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 33A(2) Akta Kerja 1955",
+        perihal: "Kontraktor untuk buruh gagal menyimpan atau menyenggara daftar pekerja yang dibekalkan atau gagal mengemukakan daftar untuk pemeriksaan.",
+        kataKunci: "kontraktor untuk buruh daftar pekerja pemeriksaan seksyen 33A(2)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 91(a) Akta Kerja 1955",
+        perihal: "Kesalahan gagal membayar upah atau indemniti dalam tempoh masa yang ditetapkan di bawah seksyen 19, 20 dan 21.",
+        kataKunci: "kesalahan gagal bayar upah indemniti seksyen 91(a)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 91(b) Akta Kerja 1955",
+        perihal: "Kesalahan membuat pendahuluan upah melebihi had yang dibenarkan di bawah seksyen 22.",
+        kataKunci: "kesalahan pendahuluan upah melebihi had seksyen 91(b)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 91(c) Akta Kerja 1955",
+        perihal: "Kesalahan membuat potongan daripada upah pekerja selain potongan yang dibenarkan oleh seksyen 24.",
+        kataKunci: "kesalahan potongan upah tidak sah seksyen 91(c)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 92(a) Akta Kerja 1955",
+        perihal: "Kesalahan melanggar sistem pembayaran upah di bawah seksyen 25, 25A, 26, 27 atau 28.",
+        kataKunci: "kesalahan sistem pembayaran upah seksyen 92(a)"
+      },
+      {
+        kategori: "Upah & Potongan Gaji",
+        seksyen: "Seksyen 92(b) Akta Kerja 1955",
+        perihal: "Kesalahan menyediakan saraan selain daripada upah secara melanggar seksyen 29.",
+        kataKunci: "kesalahan saraan selain upah seksyen 92(b)"
+      },
+
+      // ==================== 3. KEHAMILAN, BERSALIN & PATERNITI ====================
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 37(1)(a)(i) Akta Kerja 1955",
+        perihal: "Gagal memberikan cuti bersalin bagi tempoh kelayakan tidak kurang daripada sembilan puluh lapan (98) hari berturut-turut kepada pekerja wanita.",
+        kataKunci: "cuti bersalin 98 hari maternity leave seksyen 37(1)(a)(i)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 37(1)(a)(ii) Akta Kerja 1955",
+        perihal: "Gagal membayar elaun bersalin yang berhak diterima oleh pekerja wanita sepanjang tempoh kelayakan bersalin.",
+        kataKunci: "elaun bersalin bayaran maternity allowance seksyen 37(1)(a)(ii)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 37(4) Akta Kerja 1955",
+        perihal: "Menamatkan perkhidmatan pekerja wanita dalam tempoh dia berhak mendapat cuti bersalin (kecuali penutupan perniagaan majikan).",
+        kataKunci: "buang pekerja wanita cuti bersalin penamatan seksyen 37(4)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 41A(1) Akta Kerja 1955",
+        perihal: "Menamatkan perkhidmatan atau memberi notis penamatan kepada pekerja wanita yang mengandung atau mengalami penyakit akibat kehamilan.",
+        kataKunci: "pekerja mengandung hamil buang kerja penamatan seksyen 41A(1)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 42(1) Akta Kerja 1955",
+        perihal: "Menamatkan perkhidmatan pekerja wanita yang tidak hadir kerja selepas tempoh kelayakan bersalin akibat sakit disahkan pengamal perubatan (tidak melebihi 90 hari).",
+        kataKunci: "sakit selepas bersalin 90 hari penamatan seksyen 42(1)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 44 Akta Kerja 1955",
+        perihal: "Gagal menyimpan daftar elaun bersalin yang dibayar kepada pekerja wanita dalam bentuk yang ditetapkan.",
+        kataKunci: "daftar elaun bersalin rekod maternity seksyen 44"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Peraturan 4 Peraturan-Peraturan Kerja 1957",
+        perihal: "Gagal menyimpan daftar elaun bersalin dalam borang yang ditetapkan dalam Jadual Pertama Peraturan-Peraturan Kerja 1957.",
+        kataKunci: "borang daftar elaun bersalin peraturan 4"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 60FA(1) Akta Kerja 1955",
+        perihal: "Gagal memberikan cuti paterniti berbayar selama tujuh (7) hari berturut-turut kepada pekerja lelaki yang berkahwin.",
+        kataKunci: "cuti paterniti 7 hari isteri bersalin paternity seksyen 60FA(1)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 94(a) Akta Kerja 1955",
+        perihal: "Kesalahan gagal memberikan cuti bersalin kepada pekerja wanita yang berhak di bawah Bahagian IX.",
+        kataKunci: "kesalahan gagal beri cuti bersalin seksyen 94(a)"
+      },
+      {
+        kategori: "Kehamilan, Bersalin & Paterniti",
+        seksyen: "Seksyen 94(b) Akta Kerja 1955",
+        perihal: "Kesalahan gagal membayar elaun bersalin kepada pekerja wanita atau penamanya yang berhak di bawah Bahagian IX.",
+        kataKunci: "kesalahan gagal bayar elaun bersalin seksyen 94(b)"
+      },
+
+      // ==================== 4. WAKTU KERJA, CUTI & OT ====================
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 59(1) Akta Kerja 1955",
+        perihal: "Gagal membenarkan satu (1) hari rehat sehari penuh dalam setiap minggu kepada pekerja.",
+        kataKunci: "hari rehat mingguan rest day off day seksyen 59(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 59(2) Akta Kerja 1955",
+        perihal: "Gagal menyediakan jadual hari rehat sebelum permulaan bulan atau gagal mempamerkan notis hari rehat tetap di tempat pekerjaan.",
+        kataKunci: "jadual hari rehat roster notis pamer seksyen 59(2)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 59(3) Akta Kerja 1955",
+        perihal: "Gagal menyimpan jadual hari rehat bagi tempoh tidak melebihi enam (6) tahun untuk tujuan pemeriksaan.",
+        kataKunci: "simpan jadual hari rehat 6 tahun pemeriksaan seksyen 59(3)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60(1) Akta Kerja 1955",
+        perihal: "Memaksa pekerja bekerja pada hari rehat mingguan (kecuali kerja syif berterusan atau keadaan kecemasan di bawah sek. 60A(2)).",
+        kataKunci: "paksa kerja hari rehat mingguan seksyen 60(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60(3)(a) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar upah kerja pada hari rehat mingguan bagi pekerja bergaji harian/ikut jam mengikut kadar yang ditetapkan.",
+        kataKunci: "bayaran kerja hari rehat pekerja harian jam seksyen 60(3)(a)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60(3)(b) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar upah kerja pada hari rehat mingguan bagi pekerja bergaji bulanan/mingguan (0.5 hari atau 1 hari upah).",
+        kataKunci: "bayaran kerja hari rehat pekerja bulanan mingguan seksyen 60(3)(b)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60(3)(c) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar kerja lebih masa pada hari rehat mingguan pada kadar tidak kurang daripada dua (2) kali ganda kadar upah ikut jam.",
+        kataKunci: "ot kerja lebih masa hari rehat 2 kali ganda seksyen 60(3)(c)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(1)(a) Akta Kerja 1955",
+        perihal: "Mengarahkan pekerja bekerja lebih daripada lima (5) jam berturut-turut tanpa tempoh kelapangan/rehat tidak kurang daripada 30 minit.",
+        kataKunci: "kerja lebih 5 jam berturut rehat 30 minit seksyen 60A(1)(a)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(1)(b) Akta Kerja 1955",
+        perihal: "Mengarahkan pekerja bekerja melebihi had waktu kerja normal lapan (8) jam dalam satu hari.",
+        kataKunci: "waktu kerja normal 8 jam sehari seksyen 60A(1)(b)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(1)(c) Akta Kerja 1955",
+        perihal: "Mengarahkan pekerja bekerja melebihi tempoh masa sepuluh (10) jam (spread-over period) dalam satu hari.",
+        kataKunci: "tempoh masa 10 jam spread over period sehari seksyen 60A(1)(c)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(1)(d) Akta Kerja 1955",
+        perihal: "Mengarahkan pekerja bekerja melebihi had waktu kerja normal empat puluh lima (45) jam dalam satu minggu.",
+        kataKunci: "waktu kerja normal 45 jam seminggu seksyen 60A(1)(d)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(3)(a) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar upah kerja lebih masa (OT) sekurang-kurangnya 1.5 kali ganda kadar upah ikut jam.",
+        kataKunci: "kerja lebih masa ot overtime 1.5 kali ganda seksyen 60A(3)(a)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(4)(a) Akta Kerja 1955",
+        perihal: "Membenarkan atau menghendaki pekerja melakukan kerja lebih masa melebihi had yang ditetapkan oleh Menteri tanpa kelulusan Ketua Pengarah.",
+        kataKunci: "had kerja lebih masa ot limit seksyen 60A(4)(a)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Peraturan 2 Peraturan-Peraturan Kerja (Had Kerja Lebih Masa) 1980",
+        perihal: "Membenarkan atau menghendaki pekerja melakukan kerja lebih masa melebihi had maksimum 104 jam dalam mana-mana satu bulan.",
+        kataKunci: "had kerja lebih masa 104 jam sebulan peraturan 2"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60A(7) Akta Kerja 1955",
+        perihal: "Memerlukan pekerja bekerja lebih daripada dua belas (12) jam dalam mana-mana satu hari (kecuali kes kecemasan di bawah sek. 60A(2)).",
+        kataKunci: "lebih 12 jam sehari had maksimum kerja seksyen 60A(7)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60C(1) Akta Kerja 1955",
+        perihal: "Mengarahkan pekerja kerja syif bekerja melebihi purata empat puluh lima (45) jam seminggu dalam tempoh tiga (3) minggu.",
+        kataKunci: "kerja syif shift purata 45 jam 3 minggu seksyen 60C(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60C(2) Akta Kerja 1955",
+        perihal: "Mengarahkan pekerja kerja syif bekerja lebih daripada dua belas (12) jam dalam mana-mana satu hari.",
+        kataKunci: "kerja syif shift lebih 12 jam sehari seksyen 60C(2)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60D(1) Akta Kerja 1955",
+        perihal: "Gagal memberikan sebelas (11) hari kelepasan am berbayar (termasuk 5 hari wajib: Hari Kebangsaan, Keputeraan YDPA, Keputeraan Raja/YDPN, Hari Pekerja & Hari Malaysia).",
+        kataKunci: "cuti umum kelepasan am 11 hari 5 hari wajib public holiday seksyen 60D(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60D(1A) Akta Kerja 1955",
+        perihal: "Gagal mempamerkan secara mudah dilihat di tempat pekerjaan sebelum permulaan tahun kalendar suatu notis menyatakan baki enam (6) hari kelepasan am yang dipilih.",
+        kataKunci: "notis hari kelepasan am pamer sebelum tahun kalendar seksyen 60D(1A)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60D(3)(a) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar upah kerja pada hari kelepasan am berbayar (dua hari upah tambahan pada kadar biasa).",
+        kataKunci: "kerja cuti umum kelepasan am 2 hari upah tambahan seksyen 60D(3)(a)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60D(3)(aa) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar kerja lebih masa pada hari kelepasan am berbayar (tidak kurang daripada tiga (3) kali ganda kadar upah ikut jam).",
+        kataKunci: "ot kerja lebih masa cuti umum kelepasan am 3 kali ganda seksyen 60D(3)(aa)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60E(1) Akta Kerja 1955",
+        perihal: "Gagal memberikan kelayakan cuti tahunan berbayar (8 hari bagi <2 tahun; 12 hari bagi 2-<5 tahun; 16 hari bagi ≥5 tahun).",
+        kataKunci: "cuti tahunan 8 12 16 hari annual leave seksyen 60E(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60E(3A) Akta Kerja 1955",
+        perihal: "Gagal membayar upah biasa bagi cuti tahunan berbayar yang belum diambil/terakru apabila kontrak perkhidmatan ditamatkan.",
+        kataKunci: "ganti cuti tahunan baki cuti penamatan kontrak seksyen 60E(3A)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60F(1) Akta Kerja 1955",
+        perihal: "Gagal memberikan kelayakan cuti sakit berbayar (14, 18 atau 22 hari tidak hospitalisasi; 60 hari hospitalisasi).",
+        kataKunci: "cuti sakit mc 14 18 22 60 hari hospitalisasi medical certificate seksyen 60F(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60F(3) Akta Kerja 1955",
+        perihal: "Gagal membayar kadar upah biasa kepada pekerja bagi setiap hari cuti sakit berbayar yang diambil.",
+        kataKunci: "bayaran gaji cuti sakit tidak dibayar seksyen 60F(3)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60Q(2) Akta Kerja 1955",
+        perihal: "Gagal meluluskan atau menolak permohonan perkiraan kerja fleksibel (FWA) dalam masa enam puluh (60) hari dari tarikh permohonan diterima.",
+        kataKunci: "kerja fleksibel fwa 60 hari keputusan seksyen 60Q(2)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 60Q(3) Akta Kerja 1955",
+        perihal: "Gagal memaklumkan pekerja secara bertulis mengenai kelulusan atau penolakan permohonan kerja fleksibel atau tidak menyatakan alasan penolakan.",
+        kataKunci: "kerja fleksibel fwa makluman bertulis alasan penolakan seksyen 60Q(3)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 100(1) Akta Kerja 1955",
+        perihal: "Kesalahan gagal membayar upah kerja pada hari rehat mengikut kadar yang diperuntukkan di bawah seksyen 60.",
+        kataKunci: "kesalahan gagal bayar kerja hari rehat seksyen 100(1)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 100(2) Akta Kerja 1955",
+        perihal: "Kesalahan gagal membayar upah kerja lebih masa sebagaimana diperuntukkan di bawah Akta atau peraturan.",
+        kataKunci: "kesalahan gagal bayar ot kerja lebih masa seksyen 100(2)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 100(3) Akta Kerja 1955",
+        perihal: "Kesalahan gagal membayar upah hari kelepasan am atau kerja pada hari kelepasan am di bawah seksyen 60D.",
+        kataKunci: "kesalahan gagal bayar cuti umum kelepasan am seksyen 100(3)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 100(4) Akta Kerja 1955",
+        perihal: "Kesalahan gagal memberikan cuti tahunan atau gagal membayar upah ganti cuti tahunan di bawah seksyen 60E.",
+        kataKunci: "kesalahan gagal beri bayar cuti tahunan seksyen 100(4)"
+      },
+      {
+        kategori: "Waktu Kerja, Cuti & OT",
+        seksyen: "Seksyen 100(5) Akta Kerja 1955",
+        perihal: "Kesalahan gagal memberikan cuti sakit atau gagal membayar bayaran cuti sakit di bawah seksyen 60F.",
+        kataKunci: "kesalahan gagal beri bayar cuti sakit seksyen 100(5)"
+      },
+
+      // ==================== 5. PEKERJA DOMESTIK & PEKERJA ASING ====================
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 57A(1) Akta Kerja 1955",
+        perihal: "Gagal memaklumkan kepada Ketua Pengarah Tenaga Kerja dalam masa tiga puluh (30) hari dari tarikh penggajian pekerja domestik asing.",
+        kataKunci: "pekerja domestik asing pembantu rumah 30 hari maklum seksyen 57A(1)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 57B(1) Akta Kerja 1955",
+        perihal: "Gagal memaklumkan kepada Ketua Pengarah dalam masa tiga puluh (30) hari berkenaan penamatan perkhidmatan pekerja domestik asing.",
+        kataKunci: "penamatan pekerja domestik asing 30 hari seksyen 57B(1)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 57B(2) Akta Kerja 1955",
+        perihal: "Gagal memaklumkan kepada Ketua Pengarah dalam masa tiga puluh (30) hari berkenaan tindakan pekerja domestik asing melarikan diri dari tempat kerja.",
+        kataKunci: "pekerja domestik asing melarikan diri lari 30 hari seksyen 57B(2)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 60K(1) Akta Kerja 1955",
+        perihal: "Menggajikan pekerja asing tanpa kelulusan terlebih dahulu daripada Ketua Pengarah Tenaga Kerja (Denda sehingga RM100,000 / penjara 5 tahun).",
+        kataKunci: "pekerja asing kelulusan kptk permit tanpa kelulusan seksyen 60K(1)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 60K(3) Akta Kerja 1955",
+        perihal: "Gagal mengemukakan butir-butir pekerja asing kepada Ketua Pengarah dalam masa empat belas (14) hari dari tarikh penggajian.",
+        kataKunci: "butiran pekerja asing 14 hari maklum seksyen 60K(3)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 60KA(1) Akta Kerja 1955",
+        perihal: "Gagal memaklumkan Ketua Pengarah dalam masa tiga puluh (30) hari dari tarikh penamatan perkhidmatan pekerja asing (oleh majikan, tamat pas penggajian atau penghantaran pulang).",
+        kataKunci: "penamatan pekerja asing 30 hari tamat pas penghantaran pulang seksyen 60KA(1)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 60KA(2) Akta Kerja 1955",
+        perihal: "Gagal memaklumkan Ketua Pengarah dalam masa empat belas (14) hari dari tarikh pekerja asing menamatkan perkhidmatannya atau melarikan diri dari tempat kerja.",
+        kataKunci: "pekerja asing melarikan diri lari 14 hari maklum seksyen 60KA(2)"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 60M Akta Kerja 1955",
+        perihal: "Menamatkan kontrak perkhidmatan pekerja tempatan bagi maksud mengambil kerja seorang pekerja asing.",
+        kataKunci: "buang pekerja tempatan ganti pekerja asing seksyen 60M"
+      },
+      {
+        kategori: "Pekerja Domestik & Pekerja Asing",
+        seksyen: "Seksyen 60N Akta Kerja 1955",
+        perihal: "Menamatkan perkhidmatan pekerja tempatan atas sebab lebihan pekerja (redundancy) sebelum menamatkan perkhidmatan semua pekerja asing dalam bidang tugas serupa.",
+        kataKunci: "lebihan pekerja redundancy pekerja asing dahulu seksyen 60N"
+      },
+
+      // ==================== 6. DAFTAR, PENYATA GAJI & NOTIS ====================
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 61(1) Akta Kerja 1955",
+        perihal: "Gagal menyediakan dan menyimpan satu atau lebih daftar pekerja yang mengandungi maklumat tertentu yang ditetapkan.",
+        kataKunci: "daftar pekerja register rekod butiran pekerja seksyen 61(1)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 61(2) Akta Kerja 1955",
+        perihal: "Gagal menyimpan daftar pekerja supaya boleh diperoleh untuk pemeriksaan bagi tempoh tidak kurang daripada enam (6) tahun selepas direkodkan.",
+        kataKunci: "simpan daftar pekerja 6 tahun pemeriksaan seksyen 61(2)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 5 Peraturan-Peraturan Kerja 1957",
+        perihal: "Daftar pekerja yang disimpan tidak mengandungi butiran lengkap peribadi, terma pekerjaan atau perihal upah/elaun bagi setiap pekerja.",
+        kataKunci: "butiran daftar pekerja tidak lengkap peraturan 5"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 6 Peraturan-Peraturan Kerja 1957",
+        perihal: "Gagal menyimpan daftar pekerja di pejabat dalam kawasan tempat pekerjaan di mana pekerja-pekerja diambil bekerja.",
+        kataKunci: "simpan daftar pekerja di tempat pekerjaan peraturan 6"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 7 Peraturan-Peraturan Kerja 1957",
+        perihal: "Gagal membuat supaya daftar pekerja boleh didapati untuk pemeriksaan oleh pekerja di tempat pekerjaan.",
+        kataKunci: "pemeriksaan daftar pekerja oleh pekerja peraturan 7"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 8(1) Peraturan-Peraturan Kerja 1957",
+        perihal: "Gagal memberikan salinan sah butir-butir terma dan syarat pekerjaan (peraturan 5(b)) kepada pekerja pada atau sebelum tarikh mula kerja atau apabila berlaku perubahan.",
+        kataKunci: "salinan terma syarat pekerjaan mula kerja perubahan upah peraturan 8(1)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 8(2) Peraturan-Peraturan Kerja 1957",
+        perihal: "Gagal memberikan salinan perjanjian kolektif yang berkuat kuasa kepada pekerja atau gagal mempamerkannya di tempat yang mudah diakses.",
+        kataKunci: "salinan pamer perjanjian kolektif peraturan 8(2)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 9 Peraturan-Peraturan Kerja 1957",
+        perihal: "Gagal memberikan penyata atau kad berasingan butir-butir upah dan elaun (slip gaji) kepada pekerja pada atau sebelum tarikh pembayaran upah.",
+        kataKunci: "slip gaji penyata upah payslip peraturan 9"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 63(1) Akta Kerja 1955",
+        perihal: "Gagal mengemukakan penyata maklumat pekerja kepada Ketua Pengarah Tenaga Kerja sebagaimana dikehendaki melalui notis bertulis atau Warta.",
+        kataKunci: "penyata penggajian tahunan borang 2 seksyen 63(1)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Peraturan 4(2) Peraturan-Peraturan Kerja (Penyata Penggajian Tahunan) 2003",
+        perihal: "Gagal melengkapkan dan mengemukakan Borang Penyata Penggajian Tahunan dalam tempoh satu (1) bulan dari tarikh notis.",
+        kataKunci: "penyata penggajian tahunan borang 2 lewat 1 bulan peraturan 4(2)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 63A(1) Akta Kerja 1955",
+        perihal: "Gagal memberi notis bertulis dalam tempoh 90 hari dari permulaan operasi, pengambilalihan atau pertukaran nama/lokasi perusahaan kepada Pejabat Tenaga Kerja.",
+        kataKunci: "notis 90 hari daftar majikan mula operasi tukar alamat seksyen 63A(1)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 63A(3) Akta Kerja 1955",
+        perihal: "Memberi notis pemakluman perusahaan di bawah seksyen 63A yang mengandungi mana-mana butir palsu.",
+        kataKunci: "notis 63A butir palsu seksyen 63A(3)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 64 Akta Kerja 1955",
+        perihal: "Gagal mempamerkan papan notis dalam Bahasa Kebangsaan di luar had bandar bagi estet (≥20 hektar), lombong, kilang atau premis (≥5 pekerja).",
+        kataKunci: "papan notis bahasa kebangsaan estet kilang 5 pekerja seksyen 64"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 97(a) Akta Kerja 1955",
+        perihal: "Kesalahan gagal menyimpan daftar yang dikehendaki di bawah seksyen 61 atau mengekalkannya selama tempoh tidak kurang daripada enam (6) tahun.",
+        kataKunci: "kesalahan gagal simpan daftar 6 tahun seksyen 97(a)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 97(b) Akta Kerja 1955",
+        perihal: "Kesalahan memusnahkan, mengubah atau merosakkan daftar pekerja di bawah seksyen 61.",
+        kataKunci: "kesalahan musnah ubah rosak daftar pekerja seksyen 97(b)"
+      },
+      {
+        kategori: "Daftar, Penyata Gaji & Notis",
+        seksyen: "Seksyen 97(d) Akta Kerja 1955",
+        perihal: "Kesalahan gagal menghantar penyata di bawah seksyen 63, menghantar penyata berbutir palsu, atau gagal mempamerkan papan notis di bawah seksyen 64.",
+        kataKunci: "kesalahan penyata tahunan butir palsu papan notis seksyen 97(d)"
+      },
+
+      // ==================== 7. GANGGUAN SEKSUAL, BURUH PAKSA & PEMERIKSAAN ====================
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 81B(1) Akta Kerja 1955",
+        perihal: "Majikan gagal menjalankan siasatan terhadap aduan gangguan seksual yang diterima daripada pekerja.",
+        kataKunci: "gangguan seksual gagal siasat aduan seksyen 81B(1)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 81B(2) Akta Kerja 1955",
+        perihal: "Majikan enggan menyiasat aduan gangguan seksual dan gagal memaklumkan kepada pengadu sebab-sebab keengganannya secara bertulis dalam tempoh 30 hari.",
+        kataKunci: "gangguan seksual enggan siasat gagal maklum 30 hari seksyen 81B(2)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 81D(2) Akta Kerja 1955",
+        perihal: "Majikan gagal menjalankan siasatan gangguan seksual apabila diarahkan Ketua Pengarah atau gagal mengemukakan laporan siasatan dalam tempoh 30 hari.",
+        kataKunci: "gangguan seksual arahan ketua pengarah gagal hantar laporan 30 hari seksyen 81D(2)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 81F Akta Kerja 1955",
+        perihal: "Kesalahan majikan gagal mematuhi kewajipan siasatan atau laporan aduan gangguan seksual di bawah seksyen 81B atau 81D (Denda sehingga RM50,000).",
+        kataKunci: "kesalahan gangguan seksual denda 50000 seksyen 81F"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 81H Akta Kerja 1955",
+        perihal: "Gagal mempamerkan secara mudah dilihat di tempat kerja suatu notis untuk meningkatkan kesedaran terhadap gangguan seksual.",
+        kataKunci: "notis kesedaran gangguan seksual pamer tempat kerja seksyen 81H"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 90B Akta Kerja 1955",
+        perihal: "Melakukan kesalahan buruh paksa dengan mengancam, menipu atau memaksa pekerja melakukan aktiviti/kerja dan menghalang pekerja melangkaui tempat kerja (Denda sehingga RM100,000 / penjara 2 tahun).",
+        kataKunci: "buruh paksa forced labour ancam tipu paksa tahan pasport seksyen 90B"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 98(a) Akta Kerja 1955",
+        perihal: "Enggan memberikan pegawai pemeriksa hak masuk ke mana-mana premis atau bahagian tempat pekerjaan di bawah Bahagian XIV.",
+        kataKunci: "enggan beri masuk premis pegawai pemeriksa seksyen 98(a)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 98(b) Akta Kerja 1955",
+        perihal: "Menyerang, menghalang, menghindarkan atau melengahkan pegawai pemeriksa daripada memasuki premis tempat pekerjaan.",
+        kataKunci: "halang lengah serang pegawai pemeriksa seksyen 98(b)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 98(c) Akta Kerja 1955",
+        perihal: "Memberikan kepada pegawai pemeriksa sebagai benar maklumat yang diketahui atau mempunyai sebab untuk dipercayai adalah palsu.",
+        kataKunci: "maklumat palsu keterangan palsu pemeriksaan seksyen 98(c)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 98(d) Akta Kerja 1955",
+        perihal: "Gagal mengemukakan, menyembunyikan atau menghalang pegawai pemeriksa daripada mengambil milik kontrak, buku akaun upah, daftar dan dokumen berkaitan.",
+        kataKunci: "gagal kemuka dokumen sorok daftar buku gaji pemeriksaan seksyen 98(d)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 81 Akta Kerja 1955",
+        perihal: "Majikan menghalang atau cuba menghalang pekerja daripada hadir di hadapan Ketua Pengarah Tenaga Kerja bagi prosiding siasatan.",
+        kataKunci: "halang pekerja hadir siasatan mahkamah buruh seksyen 81"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 99 Akta Kerja 1955",
+        perihal: "Kesalahan majikan menghalang atau cuba menghalang pekerja hadir di hadapan Ketua Pengarah di bawah Bahagian XV.",
+        kataKunci: "kesalahan halang pekerja hadir mahkamah buruh seksyen 99"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 69(4) Akta Kerja 1955",
+        perihal: "Gagal mematuhi keputusan atau perintah Ketua Pengarah Tenaga Kerja dalam prosiding tuntutan wang/upah.",
+        kataKunci: "ingkar perintah ketua pengarah tuntutan wang seksyen 69(4)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 69F(2) Akta Kerja 1955",
+        perihal: "Gagal mematuhi perintah Ketua Pengarah Tenaga Kerja berhubung pertikaian diskriminasi dalam pekerjaan.",
+        kataKunci: "ingkar perintah diskriminasi dalam pekerjaan seksyen 69F(2)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 99A Akta Kerja 1955",
+        perihal: "Penalti Am: Melakukan kesalahan atau melanggar mana-mana peruntukan Akta atau peraturan di mana tiada penalti khusus diperuntukkan (Denda sehingga RM50,000).",
+        kataKunci: "penalti am tiada penalti khusus 50000 seksyen 99A"
+      },
+
+      // ==================== 8. PEKERJA SEPARA MASA (P.U.(A) 303/2010) ====================
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 5(1)(a) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar pekerja separa masa pada kadar tidak kurang 1 kali ganda kadar bayaran ikut jam bagi kerja melebihi masa kerja normalnya tetapi tidak melebihi masa kerja normal pekerja sepenuh masa.",
+        kataKunci: "pekerja separa masa part time ot 1 kali ganda lebih masa peraturan 5(1)(a)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 5(1)(b) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar pekerja separa masa pada kadar tidak kurang 1.5 kali ganda kadar bayaran ikut jam bagi kerja melebihi masa kerja normal pekerja sepenuh masa.",
+        kataKunci: "pekerja separa masa part time ot 1.5 kali ganda lebih masa peraturan 5(1)(b)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 5(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan tidak membayar pekerja separa masa untuk kerja melebihi masa kerja normal mengikut kadar di bawah subperaturan 5(1) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal bayar ot denda 10000 peraturan 5(2)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(1)(a) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan tidak kurang daripada tujuh (7) hari kelepasan am yang diwartakan berbayar (termasuk 4 hari wajib: Hari Kebangsaan, Keputeraan YDPA, Keputeraan Raja/YDPN atau Hari Wilayah Persekutuan, dan Hari Pekerja).",
+        kataKunci: "pekerja separa masa part time cuti umum kelepasan am 7 hari 4 hari wajib peraturan 6(1)(a)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(1)(b) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan hari kelepasan am berbayar pada mana-mana hari yang diumumkan di bawah seksyen 8 Akta Hari Kelepasan Am 1951 [Akta 369] kepada pekerja separa masa.",
+        kataKunci: "pekerja separa masa part time hari kelepasan am akta 369 peraturan 6(1)(b)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan hari bekerja berikutnya sebaik selepas hari rehat sebagai hari kelepasan berbayar ganti apabila hari kelepasan am jatuh pada hari rehat pekerja separa masa.",
+        kataKunci: "pekerja separa masa ganti cuti umum jatuh hari rehat peraturan 6(2)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(3) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal mempamerkan dengan mudah dilihat di tempat penggajian sebelum permulaan setiap tahun kalendar suatu notis menyatakan baki hari kelepasan am yang diwartakan bagi pekerja separa masa.",
+        kataKunci: "pekerja separa masa part time notis hari kelepasan am pamer peraturan 6(3)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(5) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar tidak kurang daripada dua (2) hari gaji sebagai tambahan kepada bayaran hari kelepasan bagi pekerja separa masa yang bekerja pada masa kerja normalnya pada hari kelepasan berbayar.",
+        kataKunci: "pekerja separa masa part time kerja cuti umum 2 hari gaji tambahan peraturan 6(5)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(6)(a) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar tidak kurang daripada 2 kali ganda kadar bayaran ikut jam bagi kerja melebihi masa kerja normal pekerja separa masa pada hari kelepasan berbayar.",
+        kataKunci: "pekerja separa masa part time ot cuti umum 2 kali ganda peraturan 6(6)(a)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(6)(b) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar tidak kurang daripada 3 kali ganda kadar bayaran ikut jam bagi kerja melebihi masa kerja normal pekerja sepenuh masa pada hari kelepasan berbayar.",
+        kataKunci: "pekerja separa masa part time ot cuti umum 3 kali ganda peraturan 6(6)(b)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(7) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan gagal mempamerkan notis baki hari kelepasan am di bawah subperaturan 6(3) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal pamer notis cuti umum denda 10000 peraturan 6(7)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 6(8) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan tidak membayar pekerja separa masa bagi kerja yang dilakukan pada hari kelepasan am mengikut kadar subperaturan 6(5) atau 6(6) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal bayar kerja cuti umum denda 10000 peraturan 6(8)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 7(1) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan kelayakan cuti tahunan berbayar kepada pekerja separa masa (6 hari bagi <2 tahun; 8 hari bagi 2-<5 tahun; 11 hari bagi ≥5 tahun perkhidmatan berterusan).",
+        kataKunci: "pekerja separa masa part time cuti tahunan 6 8 11 hari annual leave peraturan 7(1)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 7(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan cuti tahunan berbayar mengikut perkadaran terus dengan bilangan bulan berkhidmat bagi pekerja separa masa yang kontraknya tamat sebelum genap 12 bulan.",
+        kataKunci: "pekerja separa masa cuti tahunan pro rata perkadaran bulan peraturan 7(2)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 7(3) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar pekerja separa masa pada kadar bayaran biasanya bagi tiap-tiap hari cuti tahunan berbayar yang diambil.",
+        kataKunci: "pekerja separa masa bayaran gaji cuti tahunan diambil peraturan 7(3)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 7(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar pekerja separa masa yang kontraknya ditamatkan (kecuali salah laku) bagi cuti tahunan berbayar yang belum digunakan.",
+        kataKunci: "pekerja separa masa part time ganti cuti tahunan belum digunakan penamatan peraturan 7(4)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 7(5) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan tidak membayar pekerja separa masa cuti tahunan berbayar yang diambil di bawah subperaturan 7(3) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal bayar cuti tahunan denda 10000 peraturan 7(5)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 7(6) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan tidak membayar pekerja separa masa bagi cuti tahunan berbayar yang belum digunakan di bawah subperaturan 7(4) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal bayar ganti cuti tahunan denda 10000 peraturan 7(6)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 8(1) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan kelayakan cuti sakit berbayar kepada pekerja separa masa (10 hari bagi <2 tahun; 13 hari bagi 2-<5 tahun; 15 hari bagi ≥5 tahun perkhidmatan berterusan).",
+        kataKunci: "pekerja separa masa part time cuti sakit 10 13 15 hari medical leave peraturan 8(1)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 8(3) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar pekerja separa masa pada kadar bayaran biasanya bagi hari cuti sakit berbayar yang diambil.",
+        kataKunci: "pekerja separa masa part time bayaran gaji cuti sakit peraturan 8(3)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 8(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan tidak membayar pekerja separa masa cuti sakit berbayar di bawah subperaturan 8(3) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal bayar cuti sakit denda 10000 peraturan 8(4)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 9(1) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal memberikan satu (1) hari rehat dalam setiap minggu kepada pekerja separa masa yang bekerja lima (5) hari atau lebih dengan jumlah masa bekerja tidak kurang daripada 20 jam seminggu.",
+        kataKunci: "pekerja separa masa part time hari rehat 5 hari 20 jam rest day peraturan 9(1)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 9(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar tidak kurang daripada dua (2) hari gaji pada kadar bayaran biasanya bagi pekerja separa masa yang bekerja pada masa kerja normalnya pada hari rehat.",
+        kataKunci: "pekerja separa masa part time kerja hari rehat 2 hari gaji peraturan 9(2)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 9(3)(a) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar tidak kurang daripada 1.5 kali ganda kadar bayaran ikut jam bagi kerja tambahan pada hari rehat yang melebihi masa normal pekerja separa masa tetapi tidak melebihi masa normal pekerja sepenuh masa.",
+        kataKunci: "pekerja separa masa part time ot hari rehat 1.5 kali ganda peraturan 9(3)(a)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 9(3)(b) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Gagal membayar tidak kurang daripada 2 kali ganda kadar bayaran ikut jam bagi kerja tambahan pada hari rehat yang melebihi masa kerja normal pekerja sepenuh masa.",
+        kataKunci: "pekerja separa masa part time ot hari rehat 2 kali ganda peraturan 9(3)(b)"
+      },
+      {
+        kategori: "Pekerja Separa Masa",
+        seksyen: "Peraturan 9(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+        perihal: "Kesalahan tidak membayar pekerja separa masa bagi kerja yang dilakukan pada hari rehat mengikut kadar subperaturan 9(2) atau 9(3) (Denda tidak melebihi RM10,000).",
+        kataKunci: "pekerja separa masa kesalahan gagal bayar kerja hari rehat denda 10000 peraturan 9(4)"
+      },
+
+      // ==================== 9. AKTA STANDARD MINIMUM PERUMAHAN, PENGINAPAN DAN KEMUDAHAN PEKERJA 1990 (AKTA 446) ====================
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 5(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Menempatkan atau membenarkan pekerja ditempatkan di dalam mana-mana bangunan yang tidak mematuhi kehendak Akta 446 atau peraturan-peraturan di bawahnya.",
+        kataKunci: "bangunan perumahan tidak patuh kehendak akta 446 seksyen 5(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 6(1)(a) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan bekalan air paip yang percuma dan mencukupi daripada paip utama awam atau sumber air terawat yang diluluskan Ketua Pengarah di perumahan pekerja.",
+        kataKunci: "bekalan air paip percuma mencukupi perumahan akta 446 seksyen 6(1)(a)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 6(1)(b) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan bekalan elektrik yang mencukupi di perumahan pekerja yang disediakan di tempat pekerjaan.",
+        kataKunci: "bekalan elektrik mencukupi perumahan akta 446 seksyen 6(1)(b)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 6(1)(c) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan bangunan perumahan pekerja berada dalam keadaan baik dan dicat untuk menampakkan rupa yang memuaskan.",
+        kataKunci: "selenggara bangunan perumahan cat keadaan baik akta 446 seksyen 6(1)(c)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 6(1)(d) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan tiada sambungan tambahan atau pengubahsuaian struktur tanpa kebenaran dibuat ke atas bangunan perumahan pekerja.",
+        kataKunci: "sambungan tambahan ubahsuai tanpa kebenaran akta 446 seksyen 6(1)(d)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 7(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Memulakan kerja pembinaan atau pengubahsuaian bangunan untuk perumahan pekerja, taska atau balai raya sebelum pelan bangunan dan tapak diluluskan.",
+        kataKunci: "pelan bangunan tapak kelulusan bina ubahsuai akta 446 seksyen 7(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 9(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Menggunakan atau mengubah suai bangunan yang asalnya bukan dibina untuk perumahan pekerja tanpa permohonan dan kelulusan Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "tukar guna bangunan bukan perumahan kelulusan akta 446 seksyen 9(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 10(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal membina taska di tempat pekerjaan sebagaimana diperintahkan oleh Ketua Pengarah apabila terdapat tidak kurang daripada 5 orang tanggungan di bawah umur 4 tahun.",
+        kataKunci: "bina taska nursery 5 tanggungan bawah 4 tahun akta 446 seksyen 10(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 10(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyenggara taska atau gagal menempatkan tanggungan pekerja di taska semasa pekerja keluar bekerja.",
+        kataKunci: "selenggara taska nursery jagaan anak pekerja akta 446 seksyen 10(2)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 10(3) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan bekalan susu yang mencukupi dan berkualiti serta peralatan permainan atas perbelanjaan majikan bagi setiap tanggungan di taska.",
+        kataKunci: "bekalan susu peralatan permainan taska nursery akta 446 seksyen 10(3)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 11(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan kawasan tanah yang telah dibersihkan untuk diuntukkan kepada pekerja yang tinggal di ladang/tempat pekerjaan bagi tujuan bercucuk tanam atau ragutan.",
+        kataKunci: "untukan tanah bercucuk tanam ragutan ladang akta 446 seksyen 11(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 11(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menguntukkan kawasan tanah seluas 250 meter persegi kepada pekerja yang tinggal di tempat pekerjaan dan telah bekerja tidak kurang daripada 6 bulan.",
+        kataKunci: "tanah 250 meter persegi pekerja 6 bulan ladang akta 446 seksyen 11(2)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 12(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal membina balai raya dan menyediakan kemudahan sukan serta rekreasi sebagaimana diperintahkan oleh Ketua Pengarah apabila terdapat tidak kurang daripada 100 pekerja tinggal di tempat pekerjaan.",
+        kataKunci: "balai raya kemudahan sukan rekreasi 100 pekerja akta 446 seksyen 12(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 12(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyenggara balai raya, kemudahan sukan dan rekreasi dalam keadaan yang memuaskan.",
+        kataKunci: "selenggara balai raya kemudahan sukan akta 446 seksyen 12(2)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 13 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Mengenakan sewa atau caj ke atas pekerja bagi perumahan, taska, balai raya, kemudahan sukan/rekreasi, sanitasi atau untukan tanah di bawah Bahagian II.",
+        kataKunci: "kenakan sewa caj perumahan ladang taska balai raya akta 446 seksyen 13"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 15(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal membina dan menyenggara hospital ladang atas perbelanjaan majikan sebagaimana diperintahkan secara bertulis oleh Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "hospital ladang bina selenggara akta 446 seksyen 15(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 16(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan kehadiran perubatan, penjagaan dan rawatan termasuk makanan kepada pekerja ladang dan tanggungannya di hospital atau klinik ladang.",
+        kataKunci: "rawatan perubatan makanan hospital klinik ladang akta 446 seksyen 16(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 17(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal membayar perbelanjaan penyenggaraan dan rawatan di hospital Kerajaan bagi pekerja ladang dan tanggungannya.",
+        kataKunci: "bayar bil hospital kerajaan pekerja ladang akta 446 seksyen 17(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 18(1)(a) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menghantar pekerja ladang atau tanggungannya yang memerlukan rawatan perubatan dengan selamat dan tanpa lengah ke dan dari hospital atas perbelanjaan majikan.",
+        kataKunci: "pengangkutan hantar pekerja sakit ke hospital akta 446 seksyen 18(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 19(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menubuhkan dan menyenggara klinik di ladang yang tiada hospital ladang sebagaimana diperintahkan oleh Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "klinik ladang tubuh selenggara akta 446 seksyen 19(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 19(3) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal mengaturkan lawatan pengamal perubatan berdaftar ke klinik ladang sekurang-kurangnya sekali setiap dua minggu (fortnight).",
+        kataKunci: "lawatan doktor pengamal perubatan klinik ladang 2 minggu akta 446 seksyen 19(3)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 20(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal mengasingkan dengan serta-merta pekerja yang disyaki menghidap penyakit berjangkit dan gagal memaklumkan Pegawai Perubatan terdekat tanpa lengah.",
+        kataKunci: "penyakit berjangkit asing lapor pegawai perubatan akta 446 seksyen 20(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 21(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan tempat pengasingan serta menanggung kos penyenggaraan dan rawatan pekerja yang menghidap penyakit berjangkit sebagaimana diarahkan Pegawai Kesihatan.",
+        kataKunci: "kuarantin pengasingan penyakit berjangkit akta 446 seksyen 21(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 23(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan kawasan persekitaran perumahan bersih daripada semak samun, longkang dalam keadaan baik, sampah dikutip setiap hari dan tandas/bilik mandi bersih.",
+        kataKunci: "kebersihan sanitasi longkang sampah tandas perumahan akta 446 seksyen 23(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 23(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan semua bangunan perumahan pekerja, taska atau balai raya dilawati dan diperiksa secara mingguan oleh pembantu hospital ladang atau orang diberi kuasa.",
+        kataKunci: "pemeriksaan mingguan perumahan pekerja akta 446 seksyen 23(2)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 23(3) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal merekodkan dapatan pemeriksaan mingguan perumahan dalam buku yang disimpan di tempat pekerjaan untuk pemeriksaan Ketua Pengarah atau Pegawai Kesihatan.",
+        kataKunci: "buku rekod pemeriksaan mingguan perumahan akta 446 seksyen 23(3)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24D(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Menyediakan penginapan kepada pekerja tanpa diperakui dengan Perakuan Penginapan (Certificate for Accommodation) daripada Ketua Pengarah Tenaga Kerja (Denda majikan sehingga RM50,000; penyedia penginapan berpusat sehingga RM50,000 / penjara 1 tahun).",
+        kataKunci: "perakuan penginapan certificate for accommodation asrama tanpa kelulusan akta 446 seksyen 24D(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24E(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memaklumkan kepada Ketua Pengarah Tenaga Kerja dalam tempoh tiga puluh (30) hari dari tarikh penginapan diduduki oleh pekerja (Denda sehingga RM10,000).",
+        kataKunci: "notis pendudukan penginapan 30 hari maklum asrama akta 446 seksyen 24E(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24F Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan setiap penginapan yang disediakan untuk pekerja mematuhi standard minimum yang dikehendaki di bawah Akta 446 atau peraturan-peraturan di bawahnya.",
+        kataKunci: "standard minimum penginapan asrama keluasan katil tilam akta 446 seksyen 24F"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24G(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Mengutip wang sewa atau caj penginapan daripada pekerja melebihi kadar maksimum yang ditetapkan oleh Menteri (RM100 sebulan) atau melanggar syarat yang ditetapkan.",
+        kataKunci: "sewa caj penginapan asrama rm100 lebih had akta 446 seksyen 24G(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24G(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Mengutip bayaran sewa atau caj penginapan selain melalui potongan daripada upah pekerja.",
+        kataKunci: "kutip sewa penginapan tunai bukan potongan upah akta 446 seksyen 24G(2)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24H(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Menggunakan mana-mana bangunan sebagai penginapan pekerja sedangkan bangunan tersebut tidak layak didiami manusia mengikut undang-undang pihak berkuasa tempatan (Denda sehingga RM50,000).",
+        kataKunci: "bangunan tidak layak didiami pbt majlis perbandaran akta 446 seksyen 24H(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24I Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan kemudahan asas yang sopan dan mencukupi di penginapan pekerja mengikut Akta 446 dan peraturan di bawahnya.",
+        kataKunci: "kemudahan asas penginapan dapur tandas bilik air loker akta 446 seksyen 24I"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24J(a) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal menyediakan penginapan yang berasingan kepada pekerja yang berlainan jantina.",
+        kataKunci: "penginapan berasingan lelaki perempuan berlainan jantina akta 446 seksyen 24J(a)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24J(b) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal mengambil langkah-langkah pencegahan yang perlu bagi memastikan keselamatan dan kesejahteraan pekerja di penginapan.",
+        kataKunci: "keselamatan kesejahteraan pekerja penginapan akta 446 seksyen 24J(b)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24J(c) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal mengambil langkah-langkah keselamatan kebakaran di penginapan pekerja mengikut undang-undang bertulis yang berkaitan.",
+        kataKunci: "keselamatan kebakaran bomba pemadam api penginapan akta 446 seksyen 24J(c)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24J(d) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan sistem pendawaian elektrik di penginapan pekerja mematuhi kehendak keselamatan mengikut undang-undang bertulis berkaitan.",
+        kataKunci: "pendawaian elektrik keselamatan penginapan akta 446 seksyen 24J(d)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24J(e) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan pekerja yang menghuni penginapan menerima bantuan perubatan yang diperlukan.",
+        kataKunci: "bantuan perubatan pekerja penginapan akta 446 seksyen 24J(e)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24J(f) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal mengambil langkah pencegahan mengekang penularan penyakit berjangkit atau gagal mengaturkan imunisasi pekerja atas perbelanjaan majikan seperti diarahkan Pegawai Kesihatan.",
+        kataKunci: "penyakit berjangkit imunisasi penginapan akta 446 seksyen 24J(f)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24K Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal memastikan setiap penginapan yang disediakan untuk pekerja disenggara sebagaimana diarahkan oleh Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "selenggara penginapan asrama akta 446 seksyen 24K"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24L(1) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal melantik sekurang-kurangnya seorang orang yang bertanggungjawab bagi penginapan (person in charge of accommodation).",
+        kataKunci: "lantik penyelia orang bertanggungjawab penginapan warden akta 446 seksyen 24L(1)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24L(2)(b) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Orang yang bertanggungjawab bagi penginapan gagal melawat dan memeriksa penginapan sekurang-kurangnya dua (2) kali sebulan serta menyimpan rekod pemeriksaan di tempat pekerjaan.",
+        kataKunci: "pemeriksaan penginapan 2 kali sebulan rekod akta 446 seksyen 24L(2)(b)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 24L(2)(c) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Orang yang bertanggungjawab bagi penginapan gagal memastikan pekerja yang sakit/tidak sihat dibawa ke klinik atau hospital serta gagal menyimpan rekod aduan kesihatan.",
+        kataKunci: "pekerja sakit bawa klinik hospital rekod penginapan akta 446 seksyen 24L(2)(c)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 27(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Enggan menjawab soalan dengan benar atau gagal mengemukakan pekerja, daftar, rekod dan dokumen berkaitan penginapan/perumahan semasa pemeriksaan.",
+        kataKunci: "pemeriksaan kemuka dokumen daftar penginapan akta 446 seksyen 27(2)"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 31 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Gagal mematuhi mana-mana perintah yang dibuat oleh Ketua Pengarah di bawah seksyen 5, 8, 12, 15 atau 19 (Denda sehingga RM50,000 dan denda tambahan RM1,000 sehari).",
+        kataKunci: "ingkar perintah ketua pengarah denda 50000 akta 446 seksyen 31"
+      },
+      {
+        kategori: "Akta 446 - Perumahan & Penginapan",
+        seksyen: "Seksyen 33 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 (Akta 446)",
+        perihal: "Penalti Am Akta 446: Melanggar mana-mana peruntukan Akta 446 atau peraturan atau gagal mematuhi perintah Ketua Pengarah di mana tiada penalti khusus diperuntukkan (Denda sehingga RM50,000 dan RM1,000 sehari).",
+        kataKunci: "penalti am akta 446 denda 50000 seksyen 33"
+      },
+
+      // ==================== 9B. PERATURAN-PERATURAN DI BAWAH AKTA 446 (2020 & 2021) ====================
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 3(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan penginapan atau penginapan berpusat mengikut kehendak minimum kelas bangunan dalam Jadual (ruang rehat, ruang makan dengan kerusi/meja, ruang dapur, nisbah tandas 1:6 atau 1:15, kipas, lampu, ruang sidai pakaian, alat pertolongan cemas & tong sampah).",
+        kataKunci: "kehendak minimum kelas bangunan jadual nisbah tandas 1:6 1:15 kipas lampu peti pertolongan cemas tong sampah peraturan 3(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 4(1)(a) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan katil bujang yang tidak dikongsi dengan ukuran tidak kurang daripada 1.7 meter persegi, atau jarak ruang antara katil dua tingkat kurang daripada 0.7 meter.",
+        kataKunci: "katil bujang 1.7 meter persegi katil dua tingkat 0.7 meter peraturan 4(1)(a)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 4(1)(b) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan tilam dengan ketebalan minimum tidak kurang daripada 4 inci, bantal dan selimut yang tidak dikongsi bagi setiap pekerja.",
+        kataKunci: "tilam 4 inci bantal selimut tidak dikongsi peraturan 4(1)(b)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 4(1)(c) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan almari berkunci (tidak kurang 0.35m panjang x 0.35m lebar x 0.9m tinggi) yang tidak dikongsi untuk penyimpanan selamat barangan berharga termasuk pasport pekerja.",
+        kataKunci: "almari berkunci loker simpan pasport barangan berharga peraturan 4(1)(c)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 4(2) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan sama ada katil bujang atau katil dua tingkat di dalam penginapan atau penginapan berpusat (pekerja tidur di atas lantai tanpa katil).",
+        kataKunci: "tiada katil tidur atas lantai katil bujang dua tingkat peraturan 4(2)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 5(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan bilik tidur dengan keluasan lantai tidak kurang daripada 3.6 meter persegi bagi setiap pekerja dalam penginapan bukan berbentuk dormitori.",
+        kataKunci: "keluasan lantai bilik tidur 3.6 meter persegi bukan dormitori peraturan 5(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 5(2) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal menyediakan ruang tidur dengan keluasan lantai tidak kurang daripada 3 meter persegi bagi setiap pekerja dalam penginapan berbentuk dormitori.",
+        kataKunci: "keluasan lantai ruang tidur 3 meter persegi dormitori peraturan 5(2)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 6(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Penginapan dan Penginapan Berpusat) 2020",
+        perihal: "Gagal memastikan terdapatnya bekalan air dan bekalan elektrik di dalam penginapan atau penginapan berpusat pekerja.",
+        kataKunci: "bekalan air bekalan elektrik penginapan berpusat peraturan 6(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 2(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Kadar Sewa atau Caj Maksimum bagi Penginapan) 2020",
+        perihal: "Memungut kadar sewa atau caj penginapan daripada pekerja melebihi had maksimum RM100.00 sebulan.",
+        kataKunci: "kadar sewa caj maksimum penginapan rm100 melebihi had peraturan 2(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Penginapan & Sewa",
+        seksyen: "Peraturan 2(1) Peraturan-Peraturan Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja (Pekerja yang Dikehendaki untuk Disediakan dengan Penginapan) 2021",
+        perihal: "Gagal menyediakan penginapan di bawah Bahagian IIIA Akta 446 kepada pekerja asing pemegang Pas Lawatan (Kerja Sementara) (selain pekhidmat domestik).",
+        kataKunci: "pekerja asing plks wajib disediakan penginapan p.u.(a) 81 peraturan 2(1)"
+      },
+
+      // ==================== 9C. PERATURAN-PERATURAN KEDIAMAN & PUSAT ASUHAN KANAK-KANAK (1990) ====================
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 5(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman tetap tidak mematuhi ruang lantai bertutup minimum 27m² (24m² bertutup sepenuhnya), sekurang-kurangnya 2 bilik tidur, 1 bilik duduk, ruang makan, dapur dan bilik air.",
+        kataKunci: "kediaman tetap 27 meter persegi 2 bilik tidur ruang lantai peraturan 5(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 5(2) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman tetap didiami lebih daripada 5 orang dewasa tanpa tambahan keluasan lantai bertutup 4 meter persegi bagi setiap orang dewasa tambahan.",
+        kataKunci: "had penghuni kediaman tetap lebih 5 orang dewasa 4 meter persegi peraturan 5(2)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 6 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman terletak lebih dekat daripada 6 meter daripada pinggir mana-mana jalan.",
+        kataKunci: "jarak kediaman dari jalan 6 meter peraturan 6"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 7 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Jarak di antara kediaman atau blok kediaman kurang daripada 8 meter (jika pintu depan menghadap) atau kurang daripada 6 meter (dalam hal lain).",
+        kataKunci: "jarak antara blok kediaman 8 meter 6 meter peraturan 7"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 8 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Terdapat lebih daripada empat (4) unit kediaman dalam satu blok kediaman tetap tanpa kebenaran Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "bilangan kediaman dalam satu blok lebih 4 unit peraturan 8"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 9 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman atau blok kediaman tidak disediakan dengan saliran parit permukaan yang mencukupi bagi pembuangan air hujan atau air permukaan.",
+        kataKunci: "saliran parit air hujan kediaman peraturan 9"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 12(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Saiz bilik tidur dalam kediaman mempunyai keluasan kurang daripada 8 meter persegi atau sisi kurang daripada 2.5 meter.",
+        kataKunci: "saiz bilik tidur 8 meter persegi 2.5 meter peraturan 12(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 15 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Bilik tidur kediaman tidak disediakan katil dengan ruang minimum 1.7m² setiap orang dewasa dan almari bertetingkat minimum 2.3m².",
+        kataKunci: "katil almari bilik tidur kediaman tetap peraturan 15"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 16 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Dapur kediaman tetap tidak mematuhi spesifikasi minimum (keluasan ≥5m², tinggi ≥2.4m, pengalihudaraan ≥20%, hud/corong asap, meja kerja, almari jejaring lalat, air paip & sink).",
+        kataKunci: "spesifikasi dapur kediaman tetap 5 meter persegi sink air paip peraturan 16"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 17(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Bilik mandi dalam kediaman mempunyai keluasan kurang daripada 1.7 meter persegi atau sisi kurang daripada 1 meter, atau tiada tangki simpanan air atas (270–360 liter).",
+        kataKunci: "bilik mandi 1.7 meter persegi tangki simpanan air peraturan 17"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 18(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman tidak disediakan dengan tandas jenis tangki septik (mengandungi air) sebagaimana diluluskan Pegawai Perubatan Kesihatan.",
+        kataKunci: "tandas tangki septik kemudahan kebersihan peraturan 18(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 20 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman tidak mempunyai minimum enam (6) punca pencahayaan dan dua (2) punca kuasa elektrik (salah satunya di dapur).",
+        kataKunci: "punca pencahayaan lampu punca kuasa soket dapur peraturan 20"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 21 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman tidak dicat di bahagian dalam dan luar dengan cat warna terang.",
+        kataKunci: "cat kediaman warna terang peraturan 21"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 22(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Menempatkan orang lain selain tanggungan pekerja di dalam kediaman yang didiami oleh pasangan suami isteri atau pekerja bersama tanggungannya.",
+        kataKunci: "kongsi rumah keluarga dengan orang luar bukan tanggungan peraturan 22(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 22(2) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Gagal menyediakan ruang bertutup sepenuhnya sekurang-kurangnya 4 meter persegi bagi setiap pekerja bujang yang berkongsi kediaman atau gagal memaklumkan Ketua Pengarah.",
+        kataKunci: "kongsi kediaman pekerja bujang 4 meter persegi maklum kptk peraturan 22(2)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 22(3) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Membenarkan kediaman dikongsi oleh pekerja-pekerja bujang yang berlainan jantina.",
+        kataKunci: "pekerja bujang berlainan jantina kongsi kediaman peraturan 22(3)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 24(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman sementara tidak mematuhi ruang lantai bertutup minimum 26m² (22m² bertutup sepenuhnya) serta kemudahan kebersihan dan membasuh yang ditetapkan.",
+        kataKunci: "kediaman sementara 26 meter persegi 22 meter persegi peraturan 24(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 25 Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Terdapat lebih daripada sepuluh (10) unit kediaman dalam satu blok kediaman sementara tanpa kebenaran Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "kediaman sementara lebih 10 unit satu blok peraturan 25"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 30(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Kediaman pekerja bujang / tanpa keluarga tidak menyediakan ruang bertutup ≥4.5m² setiap pekerja, pelantar tidur ≥1.7m², tetingkat ≥2.5m² atau mencampurkan penghuni berlainan jantina.",
+        kataKunci: "kediaman pekerja bujang 4.5 meter persegi 1.7 meter persegi berlainan jantina peraturan 30(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 33(1) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Gagal mengemukakan pelan bangunan atau pelan tapak dalam empat (4) salinan yang ditandatangani majikan kepada Ketua Pengarah untuk kelulusan.",
+        kataKunci: "kemuka pelan bangunan pelan tapak 4 salinan kelulusan peraturan 33(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 38(3) Peraturan-Peraturan Standard-Standard Minimum Perumahan dan Kemudahan Pekerja 1990",
+        perihal: "Mendiami atau membenarkan kediaman yang baru siap dibina didiami sebelum Perakuan Kelayakan (Borang 2) atau Perakuan Kelayakan Sementara (Borang 3) diberikan oleh Ketua Pengarah.",
+        kataKunci: "diami bangunan tanpa perakuan kelayakan borang 2 borang 3 peraturan 38(3)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 2(1) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Menempatkan atau membenarkan tanggungan pekerja ditempatkan di dalam pusat asuhan kanak-kanak (TASKA) yang tidak mematuhi Peraturan-Peraturan TASKA 1990.",
+        kataKunci: "taska pusat asuhan kanak-kanak tidak patuh peraturan 2(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 2(2) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Mendirikan pusat asuhan kanak-kanak (TASKA) tanpa kelulusan pelan bangunan dan pelan tapak daripada Ketua Pengarah Tenaga Kerja.",
+        kataKunci: "bina taska pusat asuhan tanpa kelulusan pelan peraturan 2(2)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 4(1) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Pusat asuhan kanak-kanak mempunyai ruang lantai bertutup kurang daripada 25 meter persegi atau sisi kurang daripada 5 meter panjang.",
+        kataKunci: "saiz taska 25 meter persegi 5 meter peraturan 4(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 7 Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Menempatkan lebih daripada 10 orang tanggungan di pusat asuhan kanak-kanak tanpa tambahan ruang lantai bertutup sekurang-kurangnya 2.5 meter persegi bagi setiap tanggungan tambahan.",
+        kataKunci: "had kapasiti taska lebih 10 kanak-kanak 2.5 meter persegi peraturan 7"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 17 Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Gagal menyenggara pusat asuhan kanak-kanak supaya sentiasa berada dalam keadaan baik dan bersih.",
+        kataKunci: "selenggara kebersihan taska pusat asuhan peraturan 17"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 18(1) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Gagal membekalkan susu atas perbelanjaan majikan dalam kuantiti dan kualiti yang mencukupi mengikut Jadual bagi setiap tanggungan di pusat asuhan kanak-kanak.",
+        kataKunci: "bekalan susu taska pusat asuhan jadual peraturan 18(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 19(1) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Gagal menyediakan sekurang-kurangnya seorang pengasuh kanak-kanak bagi setiap lima (5) orang tanggungan atau kurang di pusat asuhan kanak-kanak.",
+        kataKunci: "nisbah pengasuh kanak-kanak 1:5 taska peraturan 19(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 19(2) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Gagal menyenggara rekod lengkap tanggungan, daftar kehadiran harian, rekod kesihatan/imunisasi dan butiran pengasuh di pusat asuhan kanak-kanak.",
+        kataKunci: "rekod kehadiran kesihatan imunisasi taska peraturan 19(2)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 20(1) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Mengambil pengasuh kanak-kanak yang berumur kurang daripada 18 tahun atau lebih daripada 55 tahun, tidak terlatih/berpengalaman atau tidak sihat daripada segi perubatan.",
+        kataKunci: "kelayakan umur pengasuh taska 18 55 tahun terlatih peraturan 20(1)"
+      },
+      {
+        kategori: "Peraturan Akta 446 - Kediaman & TASKA",
+        seksyen: "Peraturan 23(1) Peraturan-Peraturan Standard Minimum Perumahan dan Kemudahan Pekerja (Pusat Asuhan Kanak-Kanak) 1990",
+        perihal: "Gagal memastikan pusat asuhan kanak-kanak diperiksa sekurang-kurangnya sekali dalam masa dua (2) minggu oleh pengamal perubatan berdaftar.",
+        kataKunci: "pemeriksaan doktor pengamal perubatan taska 2 minggu peraturan 23(1)"
+      },
+
+      // ==================== 10. AKTA MAJLIS PERUNDINGAN GAJI NEGARA 2011 (AKTA 732) ====================
+      {
+        kategori: "Akta 732 - Gaji Minimum",
+        seksyen: "Seksyen 23 Akta Majlis Perundingan Gaji Negara 2011 (Akta 732)",
+        perihal: "Gagal membayar gaji pokok mengikut kadar Perintah Gaji Minimum yang berkuat kuasa kepada pekerja.",
+        kataKunci: "gaji minimum kurang kadar pokok perintah gaji minimum akta 732 seksyen 23"
+      },
+
+      // ==================== 11. AKTA UMUR PERSARAAN MINIMUM 2012 (AKTA 753) ====================
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 4(1) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Menetapkan umur persaraan pekerja lebih rendah daripada umur persaraan minimum yang diperuntukkan iaitu enam puluh (60) tahun.",
+        kataKunci: "umur persaraan minimum 60 tahun bersara akta 753 seksyen 4(1)"
+      },
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 5(1) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Membersarakan secara pramasa seseorang pekerja sebelum pekerja itu mencapai umur persaraan minimum 60 tahun.",
+        kataKunci: "persaraan pramasa premature retirement sebelum umur 60 tahun akta 753 seksyen 5(1)"
+      },
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 5(2) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Kesalahan membersarakan secara pramasa seseorang pekerja sebelum mencapai umur persaraan minimum (Denda tidak melebihi RM10,000).",
+        kataKunci: "kesalahan persaraan pramasa denda 10000 akta 753 seksyen 5(2)"
+      },
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 7(1) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Memasukkan terma umur persaraan dalam kontrak perkhidmatan atau perjanjian kolektif yang lebih rendah daripada umur persaraan minimum 60 tahun.",
+        kataKunci: "terma kontrak umur persaraan rendah terbatal akta 753 seksyen 7(1)"
+      },
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 7(2) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Memasukkan terma dalam kontrak perkhidmatan atau perjanjian kolektif yang mengecualikan atau mengehadkan kuat kuasa Akta Umur Persaraan Minimum 2012.",
+        kataKunci: "terma kontrak kecuali had kuat kuasa akta 753 seksyen 7(2)"
+      },
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 11(1) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Kesalahan majikan tidak mematuhi arahan Ketua Pengarah di bawah perenggan 8(5)(b) untuk mengembalikan pekerja kepada pekerjaan asal beserta tunggakan gaji atau membayar pampasan ganti pengembalian kerja (Denda tidak melebihi RM10,000).",
+        kataKunci: "ingkar arahan ketua pengarah persaraan pramasa pampasan denda 10000 akta 753 seksyen 11(1)"
+      },
+      {
+        kategori: "Akta 753 - Umur Persaraan Minimum",
+        seksyen: "Seksyen 14(1)(a) Akta Umur Persaraan Minimum 2012 (Akta 753)",
+        perihal: "Gagal mengemukakan kontrak perkhidmatan atau dokumen lain yang berhubungan dengan pekerjaan pekerja yang membuat aduan persaraan pramasa apabila dikehendaki Ketua Pengarah.",
+        kataKunci: "gagal kemuka kontrak dokumen siasatan persaraan akta 753 seksyen 14(1)"
+      },
+
+      // ==================== 12. AKTA AGENSI PEKERJAAN SWASTA 1981 (AKTA 246) ====================
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 7(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Menjalankan aktiviti merekrut pekerja atau pencari kerja tanpa diberikan lesen di bawah Akta Agensi Pekerjaan Swasta 1981 (Denda sehingga RM200,000 atau penjara sehingga 3 tahun atau kedua-duanya).",
+        kataKunci: "merekrut tanpa lesen agensi pekerjaan swasta aps haram akta 246 seksyen 7(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 11A(5) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal mengiklankan dalam surat khabar bahasa kebangsaan, mempamerkan di premis dan menyiarkan di laman sesawang notis pemberhentian operasi selepas menerima notis penggantungan atau pembatalan lesen.",
+        kataKunci: "notis penggantungan pembatalan lesen iklan surat khabar akta 246 seksyen 11A(5)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 11A(9)(a) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal menyerahkan lesen yang telah dibatalkan kepada Ketua Pengarah dalam tempoh empat belas (14) hari dari tarikh pembatalan lesen itu.",
+        kataKunci: "serah lesen dibatalkan 14 hari akta 246 seksyen 11A(9)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 12 Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Menjalankan perniagaan agensi pekerjaan swasta di tempat selain daripada yang disebutkan dalam lesen atau menukar tempat perniagaan tanpa kebenaran bertulis Ketua Pengarah.",
+        kataKunci: "tukar alamat premis tempat perniagaan tanpa kebenaran lesen akta 246 seksyen 12"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal mempamerkan lesen agensi pekerjaan swasta di tempat yang mudah kelihatan di dalam premis sebagaimana dinyatakan dalam lesen (Denda sehingga RM50,000).",
+        kataKunci: "gagal pamer lesen premis aps denda 50000 akta 246 seksyen 13(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13A(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal memohon salinan gantian lesen daripada Ketua Pengarah berserta fi proses apabila lesen asal hilang, musnah atau rosak (Denda sehingga RM10,000).",
+        kataKunci: "lesen hilang musnah rosak salinan gantian akta 246 seksyen 13A(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13B(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Menyerah hak atau memindahkan lesen agensi pekerjaan swasta kepada mana-mana orang lain tanpa kelulusan bertulis terlebih dahulu daripada Ketua Pengarah (Denda sehingga RM100,000 atau penjara sehingga 2 tahun).",
+        kataKunci: "serah hak pindah milik lesen aps akta 246 seksyen 13B(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13C(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Menyewakan atau memajakkan lesen agensi pekerjaan swasta kepada mana-mana orang lain (Denda sehingga RM100,000 atau penjara sehingga 2 tahun).",
+        kataKunci: "sewa pajak lesen aps alibaba akta 246 seksyen 13C(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13D(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal memohon dokumen pengenalan diri daripada Ketua Pengarah bagi pekerja agensi pekerjaan swasta yang menjalankan aktiviti merekrut (Denda sehingga RM10,000).",
+        kataKunci: "dokumen pengenalan diri pekerja merekrut perunding akta 246 seksyen 13D(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13D(2) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Agensi pekerjaan swasta gagal memberikan dokumen pengenalan diri kepada pekerjanya yang menjalankan aktiviti merekrut (Denda sehingga RM10,000).",
+        kataKunci: "gagal beri dokumen pengenalan diri pekerja merekrut akta 246 seksyen 13D(2)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13D(5) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Pekerja agensi pekerjaan swasta gagal mengemukakan dokumen pengenalan diri apabila dikehendaki semasa menjalankan aktiviti merekrut (Denda sehingga RM2,000).",
+        kataKunci: "pekerja aps gagal tunjuk kemuka dokumen pengenalan diri akta 246 seksyen 13D(5)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13D(6) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal memohon salinan gantian dokumen pengenalan diri daripada Ketua Pengarah apabila dokumen tersebut hilang, musnah atau rosak (Denda sehingga RM10,000).",
+        kataKunci: "dokumen pengenalan diri hilang rosak ganti akta 246 seksyen 13D(6)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13E(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Menubuhkan dan menjalankan aktiviti merekrut di suatu cawangan tanpa memohon dan mendapatkan lesen cawangan daripada Ketua Pengarah (Denda sehingga RM200,000 atau penjara sehingga 3 tahun).",
+        kataKunci: "tubuh cawangan aps tanpa lesen cawangan akta 246 seksyen 13E(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 13G(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Memberhentikan operasi agensi pekerjaan swasta tanpa mengemukakan notis bertulis kepada Ketua Pengarah, mengiklan dalam akhbar, menampal notis di premis dan menyiarkan di laman sesawang sekurang-kurangnya 60 hari sebelum tarikh pemberhentian (Denda sehingga RM100,000 atau penjara sehingga 2 tahun).",
+        kataKunci: "notis pemberhentian operasi 60 hari tutup aps akta 246 seksyen 13G(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 14(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Mengenakan fi perkhidmatan kepada pencari kerja atau pekerja bukan warganegara melebihi kadar yang dinyatakan dalam Jadual Pertama atau gagal mengeluarkan resit bagi setiap fi yang diterima.",
+        kataKunci: "fi perkhidmatan lebih kadar resit jadual pertama akta 246 seksyen 14(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 14A Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Mengenakan fi pendaftaran melebihi had Jadual Pertama (melebihi RM30 dalam Malaysia / melebihi RM50 luar Malaysia) atau sebelum pendaftaran pencari kerja.",
+        kataKunci: "fi pendaftaran rm30 rm50 pencari kerja akta 246 seksyen 14A"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 14B(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Mengenakan fi penempatan sebelum penerimaan tawaran pekerjaan atau melebihi kadar Jadual Pertama (melebihi 25% gaji pokok bulan pertama bagi warganegara; melebihi 1 bulan gaji pokok bagi pekerja bukan warganegara).",
+        kataKunci: "fi penempatan 25 peratus 1 bulan gaji pokok jadual pertama akta 246 seksyen 14B(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 14B(3) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Menuntut fi penempatan daripada pencari kerja atau pekerja bukan warganegara sedangkan fi penempatan tersebut telah dibayar oleh majikan.",
+        kataKunci: "tuntut fi penempatan berganda majikan sudah bayar akta 246 seksyen 14B(3)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 18(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Mengiklan aktiviti merekrut dalam mana-mana media massa tanpa menyertakan nombor lesen atau menyiarkan maklumat tidak betul mengenai iklan itu (Denda sehingga RM50,000 atau penjara sehingga 1 tahun).",
+        kataKunci: "iklan jawatan kosong tiada nombor lesen maklumat palsu akta 246 seksyen 18(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 19(1) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal menyedia, menyenggara dan menyimpan rekod pendaftaran pencari kerja, rekod majikan, kekosongan pekerjaan, penempatan dan rekod fi yang dipungut (Denda sehingga RM20,000).",
+        kataKunci: "gagal sedia simpan rekod pendaftaran penempatan fi aps akta 246 seksyen 19(1)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 19(2) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal menyimpan rekod-rekod agensi pekerjaan swasta bagi tempoh tidak kurang daripada enam (6) tahun dari tarikh perekodan (Denda sehingga RM20,000).",
+        kataKunci: "simpan rekod aps 6 tahun akta 246 seksyen 19(2)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 19(3) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal mengemukakan rekod-rekod agensi pekerjaan swasta apabila dikehendaki melalui arahan bertulis oleh Ketua Pengarah Tenaga Kerja (Denda sehingga RM20,000).",
+        kataKunci: "gagal kemuka rekod arahan ketua pengarah aps akta 246 seksyen 19(3)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 19A Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal memberitahu Ketua Pengarah secara bertulis apabila berlaku perubahan material dalam maklumat rekod atau pengarah yang bertanggungjawab bagi hal ehwal agensi pekerjaan swasta.",
+        kataKunci: "perubahan maklumat pengarah rekod aps maklum kptk akta 246 seksyen 19A"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 23 Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Gagal mematuhi arahan bertulis yang dikeluarkan oleh Ketua Pengarah Tenaga Kerja dalam tempoh yang dinyatakan dalam arahan itu.",
+        kataKunci: "ingkar arahan ketua pengarah aps akta 246 seksyen 23"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 28(a) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Mengenakan atau menerima sendiri atau melalui orang lain bagi perkhidmatannya apa-apa jumlah fi yang lebih besar daripada fi yang dinyatakan dalam Jadual Pertama (Denda sehingga RM50,000 atau penjara sehingga 1 tahun).",
+        kataKunci: "caj fi berlebihan lebih jadual pertama aps denda 50000 akta 246 seksyen 28(a)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 28(b) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Dengan diketahuinya memperdaya mana-mana pencari kerja, majikan atau pekerja bukan warganegara dengan memberikan maklumat palsu (Denda sehingga RM50,000 atau penjara sehingga 1 tahun).",
+        kataKunci: "tipu memperdaya maklumat palsu pencari kerja majikan pekerja asing akta 246 seksyen 28(b)"
+      },
+      {
+        kategori: "Akta 246 - Agensi Pekerjaan Swasta",
+        seksyen: "Seksyen 28(c) Akta Agensi Pekerjaan Swasta 1981 (Akta 246)",
+        perihal: "Penalti Am Akta 246: Melanggar mana-mana peruntukan Akta Agensi Pekerjaan Swasta 1981 atau perundangan subsidiari di bawahnya (Denda sehingga RM50,000 atau penjara sehingga 1 tahun).",
+        kataKunci: "penalti am akta 246 denda 50000 seksyen 28(c)"
+      },
+
+      // ==================== 13. AKTA KANAK-KANAK DAN ORANG MUDA (PEKERJAAN) 1966 (AKTA 350) ====================
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 2(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Mengambil kerja, menghendaki atau membenarkan mana-mana kanak-kanak (bawah 15 tahun) atau orang muda (15 hingga bawah 18 tahun) terlibat dalam kerja berbahaya atau pekerjaan selain daripada yang dibenarkan di bawah seksyen 2.",
+        kataKunci: "kanak-kanak orang muda kerja berbahaya bawah 15 18 tahun akta 350 seksyen 2(1)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 2(2) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Mengambil kerja kanak-kanak (bawah 15 tahun) selain dalam kerja ringan perusahaan keluarga, hiburan awam berlesen, kerja diluluskan Kerajaan di sekolah/institusi latihan atau kontrak perantisan bertulis diluluskan Ketua Pengarah.",
+        kataKunci: "kanak-kanak bawah 15 tahun kerja ringan perantisan akta 350 seksyen 2(2)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 2(3) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Mengambil kerja orang muda (15 hingga bawah 18 tahun) dalam pekerjaan yang tidak dibenarkan atau mengambil orang muda perempuan bekerja di hotel, bar, restoran, rumah tumpangan atau kelab yang bukan di bawah kawalan ibu bapa/penjaganya tanpa kelulusan Ketua Pengarah.",
+        kataKunci: "orang muda perempuan hotel bar restoran kelab akta 350 seksyen 2(3)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 2(5) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Mengambil kerja kanak-kanak atau orang muda dalam pekerjaan yang bertentangan dengan Akta Kilang dan Jentera 1967, Akta Keselamatan dan Kesihatan Pekerjaan 1994, Akta Bekalan Elektrik 1990 atau kerja di bawah tanah.",
+        kataKunci: "kerja bawah tanah kilang jentera berbahaya kanak-kanak orang muda akta 350 seksyen 2(5)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 3 Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Melanggar perintah Menteri yang melarang mana-mana kanak-kanak atau orang muda daripada terlibat dalam sesuatu pekerjaan yang memudaratkan kepentingannya.",
+        kataKunci: "larangan menteri kanak-kanak orang muda akta 350 seksyen 3"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 4 Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan mana-mana kanak-kanak atau orang muda bekerja lebih daripada enam (6) hari dalam mana-mana tempoh tujuh (7) hari berturut-turut.",
+        kataKunci: "hari bekerja kanak-kanak orang muda lebih 6 hari seminggu akta 350 seksyen 4"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 5(1)(a) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan kanak-kanak bekerja di antara pukul 8.00 malam hingga pukul 7.00 pagi (kecuali hiburan awam berlesen).",
+        kataKunci: "kanak-kanak kerja malam 8 malam 7 pagi akta 350 seksyen 5(1)(a)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 5(1)(b) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan kanak-kanak bekerja lebih daripada tiga (3) jam berturut-turut tanpa tempoh rehat sekurang-kurangnya tiga puluh (30) minit.",
+        kataKunci: "kanak-kanak kerja lebih 3 jam rehat 30 minit akta 350 seksyen 5(1)(b)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 5(1)(c) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan kanak-kanak bekerja lebih daripada enam (6) jam sehari, atau melebihi tujuh (7) jam sehari termasuk masa menghadiri sekolah.",
+        kataKunci: "kanak-kanak waktu kerja lebih 6 jam 7 jam sekolah akta 350 seksyen 5(1)(c)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 5(1)(d) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan kanak-kanak memulakan kerja pada mana-mana hari tanpa mendapat tempoh bebas daripada kerja sekurang-kurangnya empat belas (14) jam berturut-turut.",
+        kataKunci: "kanak-kanak tempoh rehat bebas kerja 14 jam akta 350 seksyen 5(1)(d)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 6(1)(a) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan orang muda bekerja di antara pukul 8.00 malam hingga pukul 6.00 pagi (kecuali pertanian, hiburan awam berlesen atau kapal di bawah jagaan ibu bapa/penjaga).",
+        kataKunci: "orang muda kerja malam 8 malam 6 pagi akta 350 seksyen 6(1)(a)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 6(1)(b) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan orang muda bekerja lebih daripada empat (4) jam berturut-turut tanpa tempoh rehat sekurang-kurangnya tiga puluh (30) minit.",
+        kataKunci: "orang muda kerja lebih 4 jam rehat 30 minit akta 350 seksyen 6(1)(b)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 6(1)(c) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan orang muda bekerja lebih daripada tujuh (7) jam sehari (atau 8 jam bagi perantis), atau melebihi lapan (8) jam sehari termasuk masa menghadiri sekolah.",
+        kataKunci: "orang muda waktu kerja lebih 7 jam 8 jam sekolah perantis akta 350 seksyen 6(1)(c)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 6(1)(d) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Menghendaki atau membenarkan orang muda memulakan kerja pada mana-mana hari tanpa mendapat tempoh bebas daripada kerja sekurang-kurangnya dua belas (12) jam berturut-turut.",
+        kataKunci: "orang muda tempoh rehat bebas kerja 12 jam akta 350 seksyen 6(1)(d)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 7(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Mengambil bahagian atau menghendaki/membenarkan kanak-kanak atau orang muda mengambil bahagian dalam mana-mana hiburan awam tanpa lesen daripada Ketua Pengarah Tenaga Kerja atau melanggar syarat lesen.",
+        kataKunci: "hiburan awam tanpa lesen lakonan persembahan kanak-kanak orang muda akta 350 seksyen 7(1)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 8(4) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Membayar upah kepada kanak-kanak atau orang muda lebih rendah daripada kadar upah minimum yang ditetapkan oleh Menteri melalui perintah selepas siasatan.",
+        kataKunci: "upah minimum kanak-kanak orang muda perintah menteri akta 350 seksyen 8(4)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Seksyen 14(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)",
+        perihal: "Penalti Am Akta 350: Melanggar mana-mana peruntukan Akta atau peraturan/perintah di bawahnya, atau ibu bapa/penjaga yang membiarkan pelanggaran berlaku (Denda sehingga RM5,000 atau penjara 1 tahun; kesalahan kedua/berikutnya denda sehingga RM10,000 atau penjara 3 tahun).",
+        kataKunci: "penalti am akta 350 denda 5000 10000 ibu bapa penjaga seksyen 14(1)"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Peraturan 3 Peraturan-Peraturan Kanak-Kanak dan Orang Muda (Pekerjaan) 1966",
+        perihal: "Gagal mengemukakan kanak-kanak yang diambil bekerja untuk pemeriksaan pada bila-bila masa semasa waktu bekerja apabila dikehendaki Ketua Pengarah, Majistret atau pegawai diberi kuasa.",
+        kataKunci: "gagal kemuka kanak-kanak untuk pemeriksaan akta 350 peraturan 3"
+      },
+      {
+        kategori: "Akta 350 - Kanak-Kanak & Orang Muda",
+        seksyen: "Peraturan 4 Peraturan-Peraturan Kanak-Kanak dan Orang Muda (Pekerjaan) 1966",
+        perihal: "Gagal mengemukakan kanak-kanak atau orang muda yang mengambil bahagian dalam hiburan awam untuk pemeriksaan perubatan oleh Pegawai Perubatan Kerajaan pada permulaan dan sekurang-kurangnya sekali setiap tiga (3) bulan.",
+        kataKunci: "pemeriksaan perubatan hiburan awam 3 bulan doktor kerajaan akta 350 peraturan 4"
+      },
+
+      // ==================== 14. AKTA PEKERJA GIG 2025 (AKTA 872) & PERUNDANGAN SUBSIDIARI ====================
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 3 Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Perjanjian perkhidmatan yang dibuat antara entiti kontrak dengan pekerja gig gagal menyatakan terma dan syarat wajib (pihak-pihak, tempoh, perkhidmatan, obligasi, kadar/butiran pendapatan, kaedah pembayaran serta faedah/tip dan ganjaran).",
+        kataKunci: "perjanjian perkhidmatan terma syarat wajib pekerja gig akta 872 seksyen 3"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 5(1) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Memasukkan terma dan syarat dalam perjanjian perkhidmatan yang tidak memihak kepada pekerja gig berbanding terma dan syarat yang diperuntukkan di bawah Akta Pekerja Gig 2025.",
+        kataKunci: "terma tidak memihak pekerja gig terbatal akta 872 seksyen 5(1)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 8(1) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Gagal memaklumkan terma perjanjian, kadar pendapatan sebelum persetujuan perkhidmatan, kaedah pembayaran, membayar pendapatan dalam tempoh dipersetujui, berunding perubahan terma, atau menyediakan mekanisme penyelesaian pertikaian kepada pekerja gig.",
+        kataKunci: "hak pekerja gig maklum kadar pendapatan runding perubahan akta 872 seksyen 8(1)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 8(2) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal memaklumkan pekerja gig tentang sistem pemantauan berautomat dan sistem pembuatan keputusan berautomat secara elektronik atau gagal menyediakan mekanisme kajian semula tidak berautomat.",
+        kataKunci: "penyedia platform algoritma pemantauan keputusan berautomat kajian semula akta 872 seksyen 8(2)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 9(a) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak mengenakan syarat dalam perjanjian perkhidmatan yang bertujuan menghalang hak pekerja gig untuk membuat perjanjian dengan pihak lain (eksklusiviti).",
+        kataKunci: "larangan halang pekerja gig buat perjanjian pihak lain eksklusif akta 872 seksyen 9(a)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 9(b) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak mendiskriminasi pekerja gig berhubung dengan suasana kerja, penugasan perkhidmatan atau pembayaran pendapatan.",
+        kataKunci: "diskriminasi pekerja gig suasana kerja penugasan pendapatan akta 872 seksyen 9(b)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 9(c) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak menamatkan perjanjian perkhidmatan pekerja gig tanpa alasan atau sebab yang munasabah.",
+        kataKunci: "tamat perjanjian pekerja gig tanpa sebab munasabah akta 872 seksyen 9(c)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 10 Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Memasukkan terma dalam perjanjian perkhidmatan yang menyekat hak pekerja gig untuk menubuhkan, menyertai atau mengambil bahagian dalam aktiviti persatuan pekerja gig.",
+        kataKunci: "persatuan pekerja gig sekatan hak bersekutu akta 872 seksyen 10"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 11(1) & Seksyen 11(2) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak gagal membayar pendapatan pekerja gig dalam tempoh tujuh (7) hari daripada tarikh penyelesaian perkhidmatan apabila tiada terma tempoh pembayaran diperuntukkan.",
+        kataKunci: "lewat bayar pendapatan pekerja gig 7 hari kesalahan boleh kompaun akta 872 seksyen 11"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 12(1) & Seksyen 12(2) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak membuat potongan daripada pendapatan, tip atau ganjaran pekerja gig secara tidak sah atau melebihi had 50% tanpa permohonan bertulis pekerja gig dan kebenaran bertulis Ketua Pengarah (Penentuan JTK GIG S12-1/2026).",
+        kataKunci: "potongan pendapatan tip ganjaran pekerja gig had 50 peratus salah laku akta 872 seksyen 12"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 13(2) & Seksyen 13(3) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak (selain individu) gagal memberikan slip pendapatan mengikut butiran ditetapkan dalam tempoh tiga (3) hari daripada tarikh permintaan pekerja gig (Penentuan JTK GIG S13-1/2026).",
+        kataKunci: "slip pendapatan pekerja gig 3 hari butiran wajib akta 872 seksyen 13"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 14(3) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform mengubah suai atau menggantung akses pekerja gig kepada sistem pengantara digital bagi maksud siasatan melebihi tempoh empat belas (14) hari.",
+        kataKunci: "gantung akses platform siasatan lebih 14 hari penyahaktifan akta 872 seksyen 14(3)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 14(4) & Seksyen 14(10) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal memberitahu pekerja gig mengenai pengubahsuaian atau penggantungan akses sistem pengantara digital melalui notis bertulis.",
+        kataKunci: "notis bertulis penggantungan akses platform penyahaktifan akta 872 seksyen 14(4)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 14(5) & Seksyen 14(10) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal mengaktifkan semula akses atau gagal membayar separuh amaun purata pendapatan harian bagi tempoh penggantungan apabila didapati tiada sebab penyahaktifan.",
+        kataKunci: "aktif semula akses bayar separuh pendapatan harian penggantungan akta 872 seksyen 14(5)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 14(7) & Seksyen 14(10) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal memberikan hak untuk didengar kepada pekerja gig sebelum menamatkan akses/perjanjian atau melanjutkan penggantungan akses.",
+        kataKunci: "hak untuk didengar penyahaktifan tamat akses platform akta 872 seksyen 14(7)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 14(8) & Seksyen 14(10) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal mengaktifkan semula akses pekerja gig selepas habis tempoh penggantungan lanjutan maksimum tujuh (7) hari.",
+        kataKunci: "aktif semula akses selepas 7 hari penggantungan lanjutan akta 872 seksyen 14(8)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 14(9) & Seksyen 14(10) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal memberikan penjelasan bertulis kepada pekerja gig bagi keputusan penamatan atau penggantungan akses.",
+        kataKunci: "penjelasan bertulis keputusan penyahaktifan platform akta 872 seksyen 14(9)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 17(2) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak (selain individu/pemunya tunggal) gagal memulakan dan menyelesaikan aduan pertikaian melalui mekanisme kilanan dalaman dalam masa tiga puluh (30) hari dari tarikh aduan.",
+        kataKunci: "mekanisme kilanan dalaman 30 hari pertikaian pekerja gig akta 872 seksyen 17(2)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 40(3) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Mendedahkan atau menerbitkan dalam akhbar atau selainnya maklumat, buku, dokumen atau benda yang dilarang pendedahannya oleh Tribunal Pekerja Gig.",
+        kataKunci: "dedah terbit maklumat larangan tribunal pekerja gig akta 872 seksyen 40(3)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 45(1) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Gagal mematuhi suatu award yang dibuat oleh Tribunal Pekerja Gig dalam tempoh yang dinyatakan (Denda sehingga RM50,000 atau penjara sehingga 2 tahun, serta denda tambahan RM500 sehari).",
+        kataKunci: "ingkar gagal patuh award tribunal pekerja gig denda 50000 akta 872 seksyen 45(1)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 50(4) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Melanggar perintah Menteri berkenaan kadar pendapatan minimum, formula atau standard minimum pekerja gig yang disiarkan dalam Warta.",
+        kataKunci: "langgar perintah menteri kadar pendapatan minimum pekerja gig akta 872 seksyen 50(4)"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 83(a) & (b) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penyedia platform gagal mengemukakan maklumat pekerja gig kepada PERKESO atau gagal memastikan pendaftaran pekerja gig di bawah Skim Keselamatan Sosial Pekerjaan Sendiri (Akta 789).",
+        kataKunci: "perkeso daftar keselamatan sosial pekerja gig penyedia platform akta 872 seksyen 83"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 83(c) & (d) Akta Pekerja Gig 2025 (Akta 872) / Peraturan 2 Peraturan-Peraturan Pekerja Gig (Keselamatan Sosial) 2026",
+        perihal: "Penyedia platform gagal melaksanakan potongan caruman mandatori keselamatan sosial pada kadar 1.25% daripada pendapatan pekerja gig dan mencarum kepada PERKESO.",
+        kataKunci: "potongan caruman perkeso 1.25 peratus mandatori pekerja gig akta 872 seksyen 83(d) peraturan 2"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Peraturan 3 Peraturan-Peraturan Pekerja Gig (Keselamatan Sosial) 2026 [P.U. (A) 143]",
+        perihal: "Penyedia platform gagal memberitahu pekerja gig melalui sistem pengantara digital dalam tempoh tiga (3) hari dari tarikh pemakluman PERKESO apabila caruman dipotong melebihi kadar minimum.",
+        kataKunci: "pemberitahuan penyedia platform 3 hari caruman lebih perkeso akta 872 peraturan 3"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 85 Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Membuat pernyataan palsu atau mengemukakan dokumen/akuan tidak benar bagi maksud pembayaran caruman atau faedah keselamatan sosial pekerja gig (Penjara sehingga 2 tahun atau denda sehingga RM10,000).",
+        kataKunci: "maklumat palsu pernyataan palsu caruman perkeso pekerja gig akta 872 seksyen 85"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 86 Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Gagal membayar caruman keselamatan sosial, memotong caruman tidak ditentukan PERKESO, gagal mengemukakan penyata/rekod atau menghalang Pemeriksa PERKESO (Penjara sehingga 2 tahun atau denda sehingga RM10,000).",
+        kataKunci: "mungkir bayar caruman perkeso halang pemeriksa pekerja gig akta 872 seksyen 86"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 103(1) & Seksyen 103(2) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Entiti kontrak (selain individu) gagal menjalankan pentaksiran risiko, gagal memastikan keselamatan peralatan/proses kerja, gagal memberi latihan/arahan, gagal menyediakan tatacara kecemasan atau gagal melapor kemalangan/penyakit pekerjaan pekerja gig.",
+        kataKunci: "keselamatan kesihatan pekerjaan osh pentaksiran risiko kemalangan pekerja gig akta 872 seksyen 103"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 104(1) & Seksyen 104(2) Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Pekerja gig gagal mematuhi langkah keselamatan dan kesihatan, arahan keselamatan atau tatacara kecemasan yang disediakan oleh entiti kontrak (Denda sehingga RM2,000 atau penjara sehingga 3 bulan).",
+        kataKunci: "pekerja gig langgar arahan keselamatan kecemasan osh akta 872 seksyen 104"
+      },
+      {
+        kategori: "Akta 872 - Pekerja Gig",
+        seksyen: "Seksyen 108 Akta Pekerja Gig 2025 (Akta 872)",
+        perihal: "Penalti Am Akta 872: Melanggar mana-mana peruntukan Akta Pekerja Gig 2025 atau saman, perintah atau arahan di bawahnya yang tiada penalti khusus diperuntukkan (Denda sehingga RM50,000 atau penjara sehingga 2 tahun).",
+        kataKunci: "penalti am akta 872 pekerja gig denda 50000 seksyen 108"
+      }
+    ];
+
+    let senaraiKesalahanKS = [];
+    let indeksKesalahanKSDipilih = new Set();
+
+    function bukaModalKesalahanKS() {
+      indeksKesalahanKSDipilih.clear();
+      document.getElementById("cariKesalahanKeywordKS").value = "";
+      document.getElementById("tapisKategoriKesalahanKS").value = "";
+      document.getElementById("inputSeksyenKesalahanKS").value = "";
+      document.getElementById("inputPerihalKesalahanKS").value = "";
+      kemaskiniBadgeKesalahanKSDipilih();
+      tapisSenaraiKesalahanKS();
+      document.getElementById("modalKesalahanKS").style.display = "flex";
+      setTimeout(() => document.getElementById("cariKesalahanKeywordKS").focus(), 50);
+    }
+
+    function tutupModalKesalahanKS() {
+      document.getElementById("modalKesalahanKS").style.display = "none";
+    }
+
+    function kemaskiniBadgeKesalahanKSDipilih() {
+      const badge = document.getElementById("badgeBilanganDipilihKS");
+      if (badge) {
+        badge.textContent = `${indeksKesalahanKSDipilih.size} dipilih`;
+      }
+    }
+
+    function dapatkanSetSeksyenSediaAdaKS() {
+      const setSediaAda = new Set();
+      senaraiKesalahanKS.forEach((k) => {
+        if (k && k.seksyen) {
+          setSediaAda.add(k.seksyen.trim().toLowerCase());
+        }
+      });
+      return setSediaAda;
+    }
+
+    function togolPilihKesalahanKS(idxAsal) {
+      const item = SENARAI_KESALAHAN_AKTA[idxAsal];
+      if (!item) return;
+
+      const setSediaAda = dapatkanSetSeksyenSediaAdaKS();
+      if (setSediaAda.has(item.seksyen.trim().toLowerCase())) {
+        return;
+      }
+
+      if (indeksKesalahanKSDipilih.has(idxAsal)) {
+        indeksKesalahanKSDipilih.delete(idxAsal);
+      } else {
+        indeksKesalahanKSDipilih.add(idxAsal);
+      }
+      kemaskiniBadgeKesalahanKSDipilih();
+      tapisSenaraiKesalahanKS();
+    }
+
+    function tapisSenaraiKesalahanKS() {
+      const kw = (document.getElementById("cariKesalahanKeywordKS").value || "").trim().toLowerCase();
+      const kat = document.getElementById("tapisKategoriKesalahanKS").value;
+      const box = document.getElementById("senaraiHasilCarianKesalahanKS");
+      const setSediaAda = dapatkanSetSeksyenSediaAdaKS();
+
+      const hasil = SENARAI_KESALAHAN_AKTA.filter((item) => {
+        const padanKat = !kat || item.kategori === kat;
+        const padanKw =
+          !kw ||
+          item.seksyen.toLowerCase().includes(kw) ||
+          item.perihal.toLowerCase().includes(kw) ||
+          item.kataKunci.toLowerCase().includes(kw) ||
+          item.kategori.toLowerCase().includes(kw);
+        return padanKat && padanKw;
+      });
+
+      if (hasil.length === 0) {
+        box.innerHTML =
+          '<div style="padding: 12px; text-align: center; font-size: 12.5px; color: #64748b; font-style: italic;">Tiada padanan ditemui. Anda boleh terus menaip di ruangan manual di bawah.</div>';
+        return;
+      }
+
+      box.innerHTML = hasil
+        .map((item) => {
+          const idxAsal = SENARAI_KESALAHAN_AKTA.indexOf(item);
+          const sudahWujud = setSediaAda.has(item.seksyen.trim().toLowerCase());
+          const isChecked = sudahWujud || indeksKesalahanKSDipilih.has(idxAsal);
+
+          if (sudahWujud) {
+            return `
+              <div
+                style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; border-radius: 6px; background-color: #f1f5f9; opacity: 0.72; cursor: not-allowed;"
+                title="Kesalahan ini telah direkodkan"
+              >
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                  style="margin-top: 3px; width: 15px; height: 15px; cursor: not-allowed; accent-color: #64748b;"
+                />
+                <div style="flex: 1;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span style="font-weight: 700; font-size: 12.5px; color: #475569;">${item.seksyen}</span>
+                    <div style="display: flex; gap: 5px; align-items: center;">
+                      <span style="font-size: 10.5px; font-weight: 700; background: #dcfce7; color: #166534; padding: 1px 7px; border-radius: 999px;">✔ Sudah Direkodkan</span>
+                      <span style="font-size: 10.5px; background: #e2e8f0; color: #475569; padding: 1px 7px; border-radius: 999px;">${item.kategori}</span>
+                    </div>
+                  </div>
+                  <div style="font-size: 12px; color: #64748b; margin-top: 2px; line-height: 1.35;">${item.perihal}</div>
+                </div>
+              </div>
+            `;
+          }
+
+          const bgStyle = isChecked ? "background-color: #dbeafe;" : "background-color: transparent;";
+          return `
+            <div
+              onclick="togolPilihKesalahanKS(${idxAsal})"
+              style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; cursor: pointer; border-radius: 6px; transition: background-color 0.15s; ${bgStyle}"
+              onmouseover="if(!${isChecked}) this.style.backgroundColor='#eff6ff';"
+              onmouseout="this.style.backgroundColor='${isChecked ? "#dbeafe" : "transparent"}';"
+            >
+              <input
+                type="checkbox"
+                ${isChecked ? "checked" : ""}
+                onclick="event.stopPropagation(); togolPilihKesalahanKS(${idxAsal});"
+                style="margin-top: 3px; width: 15px; height: 15px; cursor: pointer; accent-color: #2563eb;"
+              />
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="font-weight: 700; font-size: 12.5px; color: #1e40af;">${item.seksyen}</span>
+                  <span style="font-size: 10.5px; background: #e2e8f0; color: #334155; padding: 1px 7px; border-radius: 999px;">${item.kategori}</span>
+                </div>
+                <div style="font-size: 12px; color: #334155; margin-top: 2px; line-height: 1.35;">${item.perihal}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function simpanKesalahanKS() {
+      const seksyenManual = document.getElementById("inputSeksyenKesalahanKS").value.trim();
+      const perihalManual = document.getElementById("inputPerihalKesalahanKS").value.trim();
+
+      if ((seksyenManual && !perihalManual) || (!seksyenManual && perihalManual)) {
+        alert("Sila lengkapkan kedua-dua ruangan Akta / Seksyen Kesalahan dan Keterangan Ringkas Kesalahan bagi input manual.");
+        return;
+      }
+
+      if (indeksKesalahanKSDipilih.size === 0 && !seksyenManual) {
+        alert("Sila tandakan (✓) sekurang-kurangnya satu kesalahan daripada senarai atau isi ruangan manual di bawah.");
+        return;
+      }
+
+      const setSediaAda = dapatkanSetSeksyenSediaAdaKS();
+
+      if (seksyenManual && setSediaAda.has(seksyenManual.toLowerCase())) {
+        alert(`Kesalahan "${seksyenManual}" telah pun direkodkan dalam senarai. Sila masukkan seksyen lain.`);
+        document.getElementById("inputSeksyenKesalahanKS").focus();
+        return;
+      }
+
+      Array.from(indeksKesalahanKSDipilih)
+        .sort((a, b) => a - b)
+        .forEach((idxAsal) => {
+          const item = SENARAI_KESALAHAN_AKTA[idxAsal];
+          if (item && !setSediaAda.has(item.seksyen.trim().toLowerCase())) {
+            senaraiKesalahanKS.push({
+              seksyen: item.seksyen,
+              perihal: item.perihal
+            });
+            setSediaAda.add(item.seksyen.trim().toLowerCase());
+          }
+        });
+
+      if (seksyenManual && perihalManual && !setSediaAda.has(seksyenManual.toLowerCase())) {
+        senaraiKesalahanKS.push({
+          seksyen: seksyenManual,
+          perihal: perihalManual
+        });
+      }
+
+      indeksKesalahanKSDipilih.clear();
+      simpanDataKesalahanKS();
+      renderJadualKesalahanKS();
+      tutupModalKesalahanKS();
+    }
+
+    function renderJadualKesalahanKS() {
+      const tbody = document.getElementById("tbodyKesalahanKS");
+      if (!tbody) return;
+
+      if (senaraiKesalahanKS.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align: center; color: #64748b; font-style: italic;">
+              Tiada maklumat kesalahan direkodkan. Klik "+ Tambah Kesalahan / Seksyen" untuk membuat carian seksyen/akta.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = senaraiKesalahanKS
+        .map(
+          (k, i) => `
+          <tr>
+            <td style="text-align: center; font-weight: 600;">${i + 1}</td>
+            <td style="font-weight: 700; color: #0f172a;">
+              <div
+                contenteditable="true"
+                spellcheck="false"
+                style="outline: none; padding: 3px 6px; margin: -3px -6px; border-radius: 5px; cursor: text;"
+                onfocus="this.style.backgroundColor='#eff6ff'; this.style.boxShadow='inset 0 0 0 1px #3b82f6';"
+                onblur="this.style.backgroundColor='transparent'; this.style.boxShadow='none'; simpanInlineKesalahanKS(${i}, 'seksyen', this);"
+                oninput="simpanInlineKesalahanKS(${i}, 'seksyen', this);"
+                title="Klik untuk sunting Akta / Seksyen Kesalahan"
+              >${k.seksyen}</div>
+            </td>
+            <td style="line-height: 1.45;">
+              <div
+                contenteditable="true"
+                spellcheck="false"
+                style="outline: none; padding: 3px 6px; margin: -3px -6px; border-radius: 5px; cursor: text;"
+                onfocus="this.style.backgroundColor='#eff6ff'; this.style.boxShadow='inset 0 0 0 1px #3b82f6';"
+                onblur="this.style.backgroundColor='transparent'; this.style.boxShadow='none'; simpanInlineKesalahanKS(${i}, 'perihal', this);"
+                oninput="simpanInlineKesalahanKS(${i}, 'perihal', this);"
+                title="Klik untuk sunting Keterangan Ringkas Kesalahan"
+              >${k.perihal}</div>
+            </td>
+            <td style="text-align: center;">
+              <button type="button" class="btn-sm-del" onclick="hapusKesalahanKS(${i})" title="Padam Kesalahan">🗑️</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function simpanInlineKesalahanKS(idx, field, el) {
+      if (!senaraiKesalahanKS[idx]) return;
+      senaraiKesalahanKS[idx][field] = el.textContent.trim();
+      simpanDataKesalahanKS();
+    }
+
+    function hapusKesalahanKS(idx) {
+      if (confirm("Adakah anda pasti ingin memadam rekod kesalahan ini?")) {
+        senaraiKesalahanKS.splice(idx, 1);
+        simpanDataKesalahanKS();
+        renderJadualKesalahanKS();
+      }
+    }
+
+    function simpanDataKesalahanKS() {
+      const ulasan = document.getElementById("ulasanPegawaiKS")?.value || "";
+      localStorage.setItem("myKS_senaraiKesalahan", JSON.stringify(senaraiKesalahanKS));
+      localStorage.setItem("myKS_ulasanPegawai", ulasan);
+    }
+
+    function muatkanDataKesalahanKS() {
+      try {
+        const savedList = JSON.parse(localStorage.getItem("myKS_senaraiKesalahan") || "[]");
+        if (Array.isArray(savedList)) {
+          senaraiKesalahanKS = savedList;
+        }
+        const savedUlasan = localStorage.getItem("myKS_ulasanPegawai");
+        const elUlasan = document.getElementById("ulasanPegawaiKS");
+        if (savedUlasan !== null && elUlasan) {
+          elUlasan.value = savedUlasan;
+        }
+      } catch (e) {}
+      renderJadualKesalahanKS();
     }
 
     // 7. Auto-Extract Maklumat Sistem ke BUTIR-BUTIR PENGADUAN (Folio A)
@@ -2245,7 +4452,6 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </div>
 
-        <!-- BAHAGIAN PEMERIKSAAN SAKSI -->
         <div class="form-grid" style="align-items: start;">
           <div class="nested-2col">
             <div class="form-group">
@@ -2317,7 +4523,6 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 1: PENGENALAN, TELEFON, NAMA & JAWATAN -->
         <div class="form-grid" style="align-items: stretch;">
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="nested-2col">
@@ -2364,7 +4569,6 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 2: LAJUR KIRI (ALAMAT KEDIAMAN) | LAJUR KANAN (4 BARIS SEJAJAR) -->
         <div class="form-grid" style="align-items: stretch;">
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="address-stack" style="justify-content: space-between; gap: 14px;">
@@ -2510,38 +4714,18 @@ Itu sahaja aduan saya.</textarea>
       if (!jenis) {
         inpId.disabled = true;
         inpId.placeholder = "No. MyKad / Pasport";
-        if (inpJantina) {
-          inpJantina.readOnly = true;
-          inpJantina.placeholder = "Lelaki";
-        }
-        if (inpUmur) {
-          inpUmur.readOnly = true;
-          inpUmur.placeholder = "Umur";
-        }
-        if (selBangsa) {
-          selBangsa.style.display = "block";
-          selBangsa.disabled = true;
-          selBangsa.options[0].textContent = "Bangsa";
-        }
+        if (inpJantina) { inpJantina.readOnly = true; inpJantina.placeholder = "Lelaki"; }
+        if (inpUmur) { inpUmur.readOnly = true; inpUmur.placeholder = "Umur"; }
+        if (selBangsa) { selBangsa.style.display = "block"; selBangsa.disabled = true; selBangsa.options[0].textContent = "Bangsa"; }
         if (inpBangsaManual) inpBangsaManual.style.display = "none";
       } else if (jenis === "MyKad") {
         inpId.disabled = false;
         inpId.maxLength = 14;
         inpId.placeholder = "Cth: 880101-01-1234";
         if (inpWarga) inpWarga.value = "Malaysia";
-        if (inpJantina) {
-          inpJantina.readOnly = true;
-          inpJantina.placeholder = "Lelaki";
-        }
-        if (inpUmur) {
-          inpUmur.readOnly = true;
-          inpUmur.placeholder = "Umur";
-        }
-        if (selBangsa) {
-          selBangsa.style.display = "block";
-          selBangsa.disabled = false;
-          selBangsa.options[0].textContent = "-Sila Pilih-";
-        }
+        if (inpJantina) { inpJantina.readOnly = true; inpJantina.placeholder = "Lelaki"; }
+        if (inpUmur) { inpUmur.readOnly = true; inpUmur.placeholder = "Umur"; }
+        if (selBangsa) { selBangsa.style.display = "block"; selBangsa.disabled = false; selBangsa.options[0].textContent = "-Sila Pilih-"; }
         if (inpBangsaManual) inpBangsaManual.style.display = "none";
         inpId.focus();
       } else {
@@ -2549,18 +4733,9 @@ Itu sahaja aduan saya.</textarea>
         inpId.maxLength = 20;
         inpId.placeholder = "Cth: A12345678";
         if (inpWarga) inpWarga.value = "";
-        if (inpJantina) {
-          inpJantina.readOnly = false;
-          inpJantina.placeholder = "Lelaki";
-        }
-        if (inpUmur) {
-          inpUmur.readOnly = false;
-          inpUmur.placeholder = "Umur";
-        }
-        if (selBangsa) {
-          selBangsa.style.display = "none";
-          selBangsa.disabled = true;
-        }
+        if (inpJantina) { inpJantina.readOnly = false; inpJantina.placeholder = "Lelaki"; }
+        if (inpUmur) { inpUmur.readOnly = false; inpUmur.placeholder = "Umur"; }
+        if (selBangsa) { selBangsa.style.display = "none"; selBangsa.disabled = true; }
         if (inpBangsaManual) inpBangsaManual.style.display = "block";
         inpId.focus();
       }
@@ -2646,7 +4821,7 @@ Itu sahaja aduan saya.</textarea>
       }
     }
 
-    // 12. Kawalan Modal Pop-up Q&A Siasatan Saksi (Auto-Meluas, Simpan & Salin Format Rasmi)
+    // 12. Kawalan Modal Pop-up Q&A Siasatan Saksi
     const rekodQaSaksi = {};
     const rekodMasaRpSelesaiSaksi = {};
     let saksiQaAktif = 1;
@@ -2872,7 +5047,7 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalQaSiasatanSaksi").style.display = "none";
     }
 
-    // 13. Kawalan Modal Pop-up Jurubahasa (Kunci/Buka Field Bahasa Saksi Secara Automatik)
+    // 13. Kawalan Modal Pop-up Jurubahasa
     const rekodJurubahasaSaksi = {};
     let saksiJurubahasaAktif = 1;
 
@@ -2950,7 +5125,7 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalJurubahasaSaksi").style.display = "none";
     }
 
-    // 14. Kawalan Modal Pop-up Waris (Nama Bapa/Waris, Alamat Bapa/Waris, No. Telefon)
+    // 14. Kawalan Modal Pop-up Waris
     const rekodWarisSaksi = {};
     let saksiWarisAktif = 1;
 
@@ -3003,7 +5178,7 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalWarisSaksi").style.display = "none";
     }
 
-    // 14B. Kawalan Modal Pop-up Maklumat Pekerjaan Saksi & OKS/Wakil OKS (2 Soalan Radio Bebas + Auto-Extract OKS / Manual Poskod)
+    // 14B. Kawalan Modal Pop-up Maklumat Pekerjaan Saksi & OKS/Wakil OKS
     const rekodPekerjaanSaksi = {};
     let saksiPekerjaanAktif = 1;
 
@@ -3141,7 +5316,7 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalPekerjaanSaksi").style.display = "none";
     }
 
-    // 15. Auto-Sync Dwi-Arah & Auto-Save Maklumat OKS (Butiran KS <-> Kad Paparan Folio B) + Kawalan Maklumat OKS/Wakil OKS
+    // 15. Auto-Sync Dwi-Arah & Auto-Save Maklumat OKS
     const senaraiIdMedanOksKS = [
       "jenisDaftarOksKS",
       "noDaftarOksKS",
@@ -3564,7 +5739,6 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 2: LAJUR KIRI (ALAMAT KEDIAMAN) | LAJUR KANAN (4 BARIS SEJAJAR SEPERTI MAKLUMAT SAKSI) -->
         <div class="form-grid" style="align-items: stretch;">
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="address-stack" style="justify-content: space-between; gap: 14px;">
@@ -3642,6 +5816,95 @@ Itu sahaja aduan saya.</textarea>
     }
   </script>
 
+  <!-- MODAL TAMBAH KESALAHAN / SEKSYEN (BUTIRAN KS) -->
+  <div id="modalKesalahanKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1100; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);">
+      <div style="font-size: 16px; font-weight: 700; color: #2563eb; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0;">
+        ⚖️ Tambah Kesalahan / Seksyen (Kertas Siasatan)
+      </div>
+
+      <!-- CARIAN KATA KUNCI & PENAPIS KATEGORI -->
+      <div style="display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 10px;">
+        <div class="form-group">
+          <label>🔍 Cari Kesalahan / Seksyen (Kata Kunci)</label>
+          <input
+            type="text"
+            id="cariKesalahanKeywordKS"
+            placeholder="Taip kata kunci (cth: tunai, 25A, slip gaji, register, cuti, kontrak, gig...)"
+            oninput="tapisSenaraiKesalahanKS()"
+          />
+        </div>
+        <div class="form-group">
+          <label>Kategori Akta / Topik</label>
+          <select id="tapisKategoriKesalahanKS" onchange="tapisSenaraiKesalahanKS()">
+            <option value="">Semua Kategori</option>
+            <option value="Kontrak & Penamatan">Kontrak & Penamatan (Bhg. II & XIIA)</option>
+            <option value="Upah & Potongan Gaji">Upah & Potongan Gaji (Bhg. III - VII)</option>
+            <option value="Kehamilan, Bersalin & Paterniti">Kehamilan, Bersalin & Paterniti (Bhg. IX & XII)</option>
+            <option value="Waktu Kerja, Cuti & OT">Waktu Kerja, Cuti & OT (Bhg. XII)</option>
+            <option value="Pekerja Domestik & Pekerja Asing">Pekerja Domestik & Pekerja Asing (Bhg. XI & XIIB)</option>
+            <option value="Daftar, Penyata Gaji & Notis">Daftar, Penyata Gaji & Notis (Bhg. XIII & Peraturan)</option>
+            <option value="Gangguan Seksual, Buruh Paksa & Pemeriksaan">Gangguan Seksual, Buruh Paksa & Pemeriksaan (Bhg. XIV - XVII)</option>
+            <option value="Pekerja Separa Masa">Pekerja Separa Masa (Peraturan 2010)</option>
+            <option value="Akta 446 - Perumahan & Penginapan">Akta 446 - Perumahan, Penginapan & Kemudahan (Bhg. II - V)</option>
+            <option value="Peraturan Akta 446 - Penginapan & Sewa">Peraturan Akta 446 - Penginapan, Sewa & Pekerja Asing (2020/2021)</option>
+            <option value="Peraturan Akta 446 - Kediaman & TASKA">Peraturan Akta 446 - Kediaman Tetap/Sementara & TASKA (1990)</option>
+            <option value="Akta 732 - Gaji Minimum">Akta Majlis Perundingan Gaji Negara 2011 (Akta 732)</option>
+            <option value="Akta 753 - Umur Persaraan Minimum">Akta Umur Persaraan Minimum 2012 (Akta 753)</option>
+            <option value="Akta 246 - Agensi Pekerjaan Swasta">Akta Agensi Pekerjaan Swasta 1981 (Akta 246)</option>
+            <option value="Akta 350 - Kanak-Kanak & Orang Muda">Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 (Akta 350)</option>
+            <option value="Akta 872 - Pekerja Gig">Akta Pekerja Gig 2025 (Akta 872) & Peraturan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SENARAI HASIL CARIAN PANTAS (PILIHAN BERGANDA / CHECKBOX) -->
+      <div style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569;">Tandakan (✓) satu atau lebih kesalahan daripada senarai rujukan di bawah:</span>
+          <span
+            id="badgeBilanganDipilihKS"
+            style="font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: #dbeafe; padding: 2px 9px; border-radius: 999px;"
+          >0 dipilih</span>
+        </div>
+        <div
+          id="senaraiHasilCarianKesalahanKS"
+          style="max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; padding: 6px;"
+        ></div>
+      </div>
+
+      <hr class="sub-divider" style="margin: 12px 0;" />
+
+      <div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 8px;">
+        Atau / Tambahan Input Manual (jika kesalahan tiada dalam senarai di atas):
+      </div>
+
+      <!-- MEDAN PERUNTUKAN SEKSYEN & KETERANGAN RINGKAS KESALAHAN (MANUAL) -->
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Akta / Seksyen Kesalahan</label>
+        <input
+          type="text"
+          id="inputSeksyenKesalahanKS"
+          placeholder="Contoh: Seksyen 25A Akta Kerja 1955"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Keterangan Ringkas Kesalahan</label>
+        <textarea
+          id="inputPerihalKesalahanKS"
+          rows="2"
+          placeholder="Nyatakan keterangan ringkas kesalahan dan fakta khusus kes..."
+        ></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-outline" onclick="tutupModalKesalahanKS()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="simpanKesalahanKS()">✔ Simpan Kesalahan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL POP-UP MAKLUMAT PEKERJAAN SAKSI -->
   <div id="modalPekerjaanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1040; align-items: center; justify-content: center; padding: 16px;">
     <div style="background: #ffffff; width: 100%; max-width: 540px; border-radius: 10px; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); max-height: 90vh; overflow-y: auto;">
@@ -3650,7 +5913,6 @@ Itu sahaja aduan saya.</textarea>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px;">
-        <!-- SOALAN 1 -->
         <div class="form-group">
           <label style="white-space: normal;">1) Adakah OKS adalah Majikan Saksi?</label>
           <div class="radio-group">
@@ -3659,7 +5921,6 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </div>
 
-        <!-- SOALAN 2 -->
         <div class="form-group">
           <label style="white-space: normal;">2) Adakah Alamat Tempat Bekerja sama dengan Alamat OKS?</label>
           <div class="radio-group">
@@ -3668,19 +5929,16 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </div>
 
-        <!-- PAPARAN AUTO-EKSTRAK OKS (JIKA YA) -->
         <div
           id="ringkasanAutoOksPekerjaanFA"
           style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 6px; padding: 12px; font-size: 13px; color: #0f172a; line-height: 1.5;"
         ></div>
 
-        <!-- INPUT NAMA MAJIKAN (HANYA DIPAPAR JIKA SOALAN 1 = TIDAK) -->
         <div id="blokNamaMajikanPekerjaanFA" class="form-group" style="display: none;">
           <label>Nama Majikan</label>
           <input type="text" id="inpNamaMajikanPekerjaanFA" placeholder="Masukkan nama penuh majikan / syarikat" />
         </div>
 
-        <!-- INPUT ALAMAT TEMPAT BEKERJA (HANYA DIPAPAR JIKA SOALAN 2 = TIDAK) -->
         <div id="blokAlamatKerjaPekerjaanFA" style="display: none; flex-direction: column; gap: 10px;">
           <label>Alamat Tempat Bekerja</label>
           <input type="text" id="inpAlamatKerjaModalFA1" placeholder="Alamat Tempat Bekerja (Baris 1)" />
@@ -3770,10 +6028,9 @@ Itu sahaja aduan saya.</textarea>
     </div>
   </div>
 
-  <!-- MODAL POP-UP Q&A SIASATAN SAKSI (LUAS & MESRA RUJUKAN) -->
+  <!-- MODAL POP-UP Q&A SIASATAN SAKSI -->
   <div id="modalQaSiasatanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 20px;">
     <div style="background: #ffffff; width: 95%; max-width: 960px; height: 88vh; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
-      <!-- Pengepala Modal (Sticky) -->
       <div style="padding: 18px 24px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <div id="tajukModalQaSaksi" style="font-size: 16.5px; font-weight: 700;">Q&A Siasatan</div>
@@ -3790,10 +6047,8 @@ Itu sahaja aduan saya.</textarea>
         </div>
       </div>
 
-      <!-- Badan Modal (Scrollable supaya mudah rujuk soalan & jawapan terdahulu) -->
       <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f1f5f9;"></div>
 
-      <!-- Pengaki Modal (Sticky) -->
       <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Selesai)</label>
