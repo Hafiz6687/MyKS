@@ -397,6 +397,7 @@
     input[type="text"],
     input[type="email"],
     input[type="date"],
+    input[type="time"],
     select,
     textarea {
       width: 100%;
@@ -1115,14 +1116,14 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
-        <!-- KAD BAWAH: MAKLUMAT SAKSI (DISUSUN SEPERTI PENGADU: ATTACHMENT 2, 3 & 4) -->
+        <!-- KAD BAWAH: MAKLUMAT SAKSI -->
         <section class="card">
           <div class="card-header">
             <h2 class="card-title">Maklumat Saksi</h2>
             <button type="button" class="btn btn-outline" onclick="tambahKadSaksiFA()">+ Tambah Saksi</button>
           </div>
 
-          <!-- BAHAGIAN PEMERIKSAAN SAKSI (DI ANTARA HEADER MAKLUMAT SAKSI & BUTIRAN SAKSI) -->
+          <!-- BAHAGIAN PEMERIKSAAN SAKSI (ATTACHMENT 1: PEGAWAI, TEMPAT | TARIKH, MASA MULA, BAHASA, JURUBAHASA) -->
           <div class="form-grid" style="align-items: start;">
             <!-- LAJUR KIRI: PEGAWAI YANG MEMERIKSA & TEMPAT -->
             <div class="nested-2col">
@@ -1145,8 +1146,8 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: TARIKH & MASA -->
-            <div class="nested-2col">
+            <!-- LAJUR KANAN: 4 CARD (TARIKH, MASA MULA, BAHASA & JURUBAHASA) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; gap: 10px;">
               <div class="form-group">
                 <label>Tarikh</label>
                 <input
@@ -1159,7 +1160,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
 
               <div class="form-group">
-                <label>Masa</label>
+                <label>Masa Mula</label>
                 <input
                   type="text"
                   id="masaPeriksaSaksiFA"
@@ -1168,12 +1169,34 @@ Itu sahaja aduan saya.</textarea>
                   onblur="if(!this.value) this.type='text'"
                 />
               </div>
+
+              <div class="form-group">
+                <label>Bahasa</label>
+                <input
+                  type="text"
+                  id="bahasaSaksiFA_1"
+                  value="Bahasa Malaysia"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Jurubahasa</label>
+                <button
+                  type="button"
+                  id="btnJurubahasaSaksiFA_1"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                  onclick="bukaModalJurubahasaSaksi(1)"
+                >
+                  🗣️ Jurubahasa
+                </button>
+              </div>
             </div>
           </div>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 1 (ATTACHMENT 2): PENGENALAN, TELEFON, NAMA & JAWATAN -->
+          <!-- BAHAGIAN 1: PENGENALAN, TELEFON, NAMA & JAWATAN -->
           <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR KIRI -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
@@ -1222,7 +1245,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 2 (ATTACHMENT 3): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+          <!-- BAHAGIAN 2: ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
           <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
             <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
@@ -1285,7 +1308,7 @@ Itu sahaja aduan saya.</textarea>
 
           <hr class="sub-divider" />
 
-          <!-- BAHAGIAN 3 (ATTACHMENT 4): WARGANEGARA, BANGSA, JANTINA, UMUR & Q&A SIASATAN -->
+          <!-- BAHAGIAN 3 (ATTACHMENT 2): WARGANEGARA & BANGSA | 4 CARD (JANTINA, UMUR, WARIS & RAKAMAN PERCAKAPAN) -->
           <div class="form-grid" style="align-items: start;">
             <!-- LAJUR KIRI: WARGANEGARA * & BANGSA * -->
             <div class="nested-2col">
@@ -1312,22 +1335,39 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <!-- LAJUR KANAN: (JANTINA & UMUR) + BUTTON Q&A SIASATAN -->
-            <div class="nested-2col">
-              <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
-                <div class="form-group">
-                  <label>Jantina <span class="req">*</span></label>
-                  <select id="jantinaSaksiFA">
-                    <option value="">-Pilih-</option>
-                    <option value="Lelaki">Lelaki</option>
-                    <option value="Perempuan">Perempuan</option>
-                  </select>
-                </div>
+            <!-- LAJUR KANAN: 4 CARD (JANTINA, UMUR, WARIS & RAKAMAN PERCAKAPAN) -->
+            <div style="display: grid; grid-template-columns: 1fr 80px 95px 1.3fr; gap: 10px;">
+              <div class="form-group">
+                <label>Jantina <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="jantinaSaksiFA"
+                  placeholder="Auto"
+                  readonly
+                />
+              </div>
 
-                <div class="form-group">
-                  <label>Umur <span class="req">*</span></label>
-                  <input type="text" id="umurSaksiFA" placeholder="Auto" readonly />
-                </div>
+              <div class="form-group">
+                <label>Umur <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="umurSaksiFA"
+                  placeholder="Auto"
+                  readonly
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Waris</label>
+                <button
+                  type="button"
+                  id="btnWarisSaksiFA_1"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                  onclick="bukaModalWarisSaksi(1)"
+                >
+                  👨‍👩‍👧 Waris
+                </button>
               </div>
 
               <div class="form-group">
@@ -1336,7 +1376,7 @@ Itu sahaja aduan saya.</textarea>
                   type="button"
                   id="btnQaSaksiFA_1"
                   class="btn btn-primary"
-                  style="width: 100%; height: 38px;"
+                  style="width: 100%; height: 38px; padding: 0 10px; font-size: 12.5px;"
                   onclick="bukaModalQaSaksi(1)"
                 >
                   📋 Q&A Siasatan
@@ -1658,12 +1698,10 @@ Itu sahaja aduan saya.</textarea>
       if (boxTeks.dataset.manualEdit === "true" && !paksaReset) return;
       if (paksaReset) boxTeks.dataset.manualEdit = "false";
 
-      // Ekstrak Jawatan Pengadu (Folio A)
       const jawatanVal =
         document.getElementById("jawatanPengaduFA")?.value.trim() ||
         "Ketua Pejabat Tenaga Kerja Kluang";
 
-      // Ekstrak Alamat Tempat Bekerja Pengadu (Folio A)
       const alamatKerjaGabung = [
         document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
         document.getElementById("alamatKerjaPengaduFA2")?.value.trim(),
@@ -1675,12 +1713,10 @@ Itu sahaja aduan saya.</textarea>
         document.getElementById("negeriKerjaPengaduFA")?.value.trim()
       ].filter(Boolean).join(", ") || "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
 
-      // Ekstrak Nama OKS
       const namaOksVal =
         document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() ||
         "ALPHA GUARD SECURITY SERVICES SDN. BHD.";
 
-      // Ekstrak No. Pendaftaran OKS & Alamat OKS dari kad Orang Kena Saman (OKS)
       const kadOks = document.getElementById("namaMajikanInput")?.closest(".card");
       const inputsOks = kadOks ? kadOks.querySelectorAll('input[type="text"]') : [];
       const noPendOksVal =
@@ -1704,7 +1740,6 @@ Itu sahaja aduan saya.</textarea>
         `Itu sahaja aduan saya.`;
     }
 
-    // Segerakkan Butir-butir Pengaduan secara automatik apabila bertukar ke Tab Folio A
     const _asalTukarTabKS = tukarTabKS;
     tukarTabKS = function (namaTab) {
       _asalTukarTabKS(namaTab);
@@ -1869,12 +1904,14 @@ Itu sahaja aduan saya.</textarea>
       const jenis = document.getElementById("jenisDaftarSaksiFA").value;
       const inpId = document.getElementById("noIdSaksiFA");
       const inpWarga = document.getElementById("warganegaraSaksiFA");
+      const inpJantina = document.getElementById("jantinaSaksiFA");
       const inpUmur = document.getElementById("umurSaksiFA");
       const selBangsa = document.getElementById("bangsaSaksiFA");
       const inpBangsaManual = document.getElementById("bangsaSaksiManualFA");
       if (!inpId) return;
 
       inpId.value = "";
+      if (inpJantina) inpJantina.value = "";
       if (inpUmur) inpUmur.value = "";
       if (inpBangsaManual) inpBangsaManual.value = "";
 
@@ -1887,6 +1924,14 @@ Itu sahaja aduan saya.</textarea>
       if (!jenis) {
         inpId.disabled = true;
         inpId.placeholder = "No. MyKad / Pasport";
+        if (inpJantina) {
+          inpJantina.readOnly = true;
+          inpJantina.placeholder = "Auto";
+        }
+        if (inpUmur) {
+          inpUmur.readOnly = true;
+          inpUmur.placeholder = "Auto";
+        }
         if (selBangsa) {
           selBangsa.style.display = "block";
           selBangsa.disabled = true;
@@ -1898,6 +1943,10 @@ Itu sahaja aduan saya.</textarea>
         inpId.maxLength = 14;
         inpId.placeholder = "Cth: 880101-01-1234";
         if (inpWarga) inpWarga.value = "Malaysia";
+        if (inpJantina) {
+          inpJantina.readOnly = true;
+          inpJantina.placeholder = "Auto";
+        }
         if (inpUmur) {
           inpUmur.readOnly = true;
           inpUmur.placeholder = "Auto";
@@ -1914,6 +1963,10 @@ Itu sahaja aduan saya.</textarea>
         inpId.maxLength = 20;
         inpId.placeholder = "Cth: A12345678";
         if (inpWarga) inpWarga.value = "";
+        if (inpJantina) {
+          inpJantina.readOnly = false;
+          inpJantina.placeholder = "Jantina";
+        }
         if (inpUmur) {
           inpUmur.readOnly = false;
           inpUmur.placeholder = "Umur";
@@ -1993,7 +2046,7 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </div>
 
-        <!-- BAHAGIAN PEMERIKSAAN SAKSI -->
+        <!-- BAHAGIAN PEMERIKSAAN SAKSI (4 CARD: TARIKH, MASA MULA, BAHASA, JURUBAHASA) -->
         <div class="form-grid" style="align-items: start;">
           <div class="nested-2col">
             <div class="form-group">
@@ -2016,7 +2069,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <div class="nested-2col">
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; gap: 10px;">
             <div class="form-group">
               <label>Tarikh</label>
               <input
@@ -2029,7 +2082,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
 
             <div class="form-group">
-              <label>Masa</label>
+              <label>Masa Mula</label>
               <input
                 type="text"
                 id="masaPeriksaSaksiFA_${idx}"
@@ -2038,14 +2091,35 @@ Itu sahaja aduan saya.</textarea>
                 onblur="if(!this.value) this.type='text'"
               />
             </div>
+
+            <div class="form-group">
+              <label>Bahasa</label>
+              <input
+                type="text"
+                id="bahasaSaksiFA_${idx}"
+                value="Bahasa Malaysia"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Jurubahasa</label>
+              <button
+                type="button"
+                id="btnJurubahasaSaksiFA_${idx}"
+                class="btn btn-outline"
+                style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                onclick="bukaModalJurubahasaSaksi(${idx})"
+              >
+                🗣️ Jurubahasa
+              </button>
+            </div>
           </div>
         </div>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 1 (ATTACHMENT 2): PENGENALAN, TELEFON, NAMA & JAWATAN -->
+        <!-- BAHAGIAN 1: PENGENALAN, TELEFON, NAMA & JAWATAN -->
         <div class="form-grid" style="align-items: stretch;">
-          <!-- LAJUR KIRI -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="nested-2col">
               <div class="form-group">
@@ -2078,7 +2152,6 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <!-- LAJUR KANAN: NAMA PENUH SAKSI & JAWATAN -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="form-group">
               <input type="text" id="namaSaksiFA_${idx}" placeholder="Nama penuh saksi" />
@@ -2092,9 +2165,8 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 2 (ATTACHMENT 3): ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
+        <!-- BAHAGIAN 2: ALAMAT KEDIAMAN (KIRI) & ALAMAT TEMPAT BEKERJA (KANAN) -->
         <div class="form-grid" style="align-items: stretch;">
-          <!-- LAJUR KIRI: ALAMAT KEDIAMAN -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="address-stack" style="justify-content: space-between; gap: 14px;">
               <input type="text" id="alamatSaksiFA1_${idx}" placeholder="Alamat Kediaman (Baris 1)" />
@@ -2123,7 +2195,6 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <!-- LAJUR KANAN: ALAMAT TEMPAT BEKERJA -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="address-stack" style="justify-content: space-between; gap: 14px;">
               <input type="text" id="alamatKerjaSaksiFA1_${idx}" placeholder="Alamat Tempat Bekerja (Baris 1)" />
@@ -2155,7 +2226,7 @@ Itu sahaja aduan saya.</textarea>
 
         <hr class="sub-divider" />
 
-        <!-- BAHAGIAN 3 (ATTACHMENT 4): WARGANEGARA, BANGSA, JANTINA, UMUR & Q&A SIASATAN -->
+        <!-- BAHAGIAN 3: WARGANEGARA, BANGSA | 4 CARD (JANTINA, UMUR, WARIS, RAKAMAN PERCAKAPAN) -->
         <div class="form-grid" style="align-items: start;">
           <div class="nested-2col">
             <div class="form-group">
@@ -2181,21 +2252,38 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <div class="nested-2col">
-            <div style="display: grid; grid-template-columns: 1fr 85px; gap: 10px;">
-              <div class="form-group">
-                <label>Jantina <span class="req">*</span></label>
-                <select id="jantinaSaksiFA_${idx}">
-                  <option value="">-Pilih-</option>
-                  <option value="Lelaki">Lelaki</option>
-                  <option value="Perempuan">Perempuan</option>
-                </select>
-              </div>
+          <div style="display: grid; grid-template-columns: 1fr 80px 95px 1.3fr; gap: 10px;">
+            <div class="form-group">
+              <label>Jantina <span class="req">*</span></label>
+              <input
+                type="text"
+                id="jantinaSaksiFA_${idx}"
+                placeholder="Auto"
+                readonly
+              />
+            </div>
 
-              <div class="form-group">
-                <label>Umur <span class="req">*</span></label>
-                <input type="text" id="umurSaksiFA_${idx}" placeholder="Auto" readonly />
-              </div>
+            <div class="form-group">
+              <label>Umur <span class="req">*</span></label>
+              <input
+                type="text"
+                id="umurSaksiFA_${idx}"
+                placeholder="Auto"
+                readonly
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Waris</label>
+              <button
+                type="button"
+                id="btnWarisSaksiFA_${idx}"
+                class="btn btn-outline"
+                style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
+                onclick="bukaModalWarisSaksi(${idx})"
+              >
+                👨‍👩‍👧 Waris
+              </button>
             </div>
 
             <div class="form-group">
@@ -2204,7 +2292,7 @@ Itu sahaja aduan saya.</textarea>
                 type="button"
                 id="btnQaSaksiFA_${idx}"
                 class="btn btn-primary"
-                style="width: 100%; height: 38px;"
+                style="width: 100%; height: 38px; padding: 0 10px; font-size: 12.5px;"
                 onclick="bukaModalQaSaksi(${idx})"
               >
                 📋 Q&A Siasatan
@@ -2230,12 +2318,14 @@ Itu sahaja aduan saya.</textarea>
       const jenis = document.getElementById(`jenisDaftarSaksiFA_${idx}`).value;
       const inpId = document.getElementById(`noIdSaksiFA_${idx}`);
       const inpWarga = document.getElementById(`warganegaraSaksiFA_${idx}`);
+      const inpJantina = document.getElementById(`jantinaSaksiFA_${idx}`);
       const inpUmur = document.getElementById(`umurSaksiFA_${idx}`);
       const selBangsa = document.getElementById(`bangsaSaksiFA_${idx}`);
       const inpBangsaManual = document.getElementById(`bangsaSaksiManualFA_${idx}`);
       if (!inpId) return;
 
       inpId.value = "";
+      if (inpJantina) inpJantina.value = "";
       if (inpUmur) inpUmur.value = "";
       if (inpBangsaManual) inpBangsaManual.value = "";
 
@@ -2248,6 +2338,14 @@ Itu sahaja aduan saya.</textarea>
       if (!jenis) {
         inpId.disabled = true;
         inpId.placeholder = "No. MyKad / Pasport";
+        if (inpJantina) {
+          inpJantina.readOnly = true;
+          inpJantina.placeholder = "Auto";
+        }
+        if (inpUmur) {
+          inpUmur.readOnly = true;
+          inpUmur.placeholder = "Auto";
+        }
         if (selBangsa) {
           selBangsa.style.display = "block";
           selBangsa.disabled = true;
@@ -2259,6 +2357,10 @@ Itu sahaja aduan saya.</textarea>
         inpId.maxLength = 14;
         inpId.placeholder = "Cth: 880101-01-1234";
         if (inpWarga) inpWarga.value = "Malaysia";
+        if (inpJantina) {
+          inpJantina.readOnly = true;
+          inpJantina.placeholder = "Auto";
+        }
         if (inpUmur) {
           inpUmur.readOnly = true;
           inpUmur.placeholder = "Auto";
@@ -2275,6 +2377,10 @@ Itu sahaja aduan saya.</textarea>
         inpId.maxLength = 20;
         inpId.placeholder = "Cth: A12345678";
         if (inpWarga) inpWarga.value = "";
+        if (inpJantina) {
+          inpJantina.readOnly = false;
+          inpJantina.placeholder = "Jantina";
+        }
         if (inpUmur) {
           inpUmur.readOnly = false;
           inpUmur.placeholder = "Umur";
@@ -2317,11 +2423,14 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
-      if (digits.length === 12) {
-        const lastDigit = parseInt(digits.charAt(11), 10);
-        const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
-        const selJantina = document.getElementById(`jantinaSaksiFA_${idx}`);
-        if (selJantina) selJantina.value = jantinaAuto;
+      const inpJantina = document.getElementById(`jantinaSaksiFA_${idx}`);
+      if (inpJantina) {
+        if (digits.length === 12) {
+          const lastDigit = parseInt(digits.charAt(11), 10);
+          inpJantina.value = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+        } else {
+          inpJantina.value = "";
+        }
       }
     }
 
@@ -2354,11 +2463,14 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
-      if (digits.length === 12) {
-        const lastDigit = parseInt(digits.charAt(11), 10);
-        const jantinaAuto = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
-        const selJantina = document.getElementById("jantinaSaksiFA");
-        if (selJantina) selJantina.value = jantinaAuto;
+      const inpJantina = document.getElementById("jantinaSaksiFA");
+      if (inpJantina) {
+        if (digits.length === 12) {
+          const lastDigit = parseInt(digits.charAt(11), 10);
+          inpJantina.value = lastDigit % 2 !== 0 ? "Lelaki" : "Perempuan";
+        } else {
+          inpJantina.value = "";
+        }
       }
     }
 
@@ -2547,7 +2659,200 @@ Itu sahaja aduan saya.</textarea>
     function tutupModalQaSaksi() {
       document.getElementById("modalQaSiasatanSaksi").style.display = "none";
     }
+
+    // 13. Kawalan Modal Pop-up Jurubahasa (Kunci/Buka Field Bahasa Saksi Secara Automatik)
+    const rekodJurubahasaSaksi = {};
+    let saksiJurubahasaAktif = 1;
+
+    function bukaModalJurubahasaSaksi(idxSaksi) {
+      saksiJurubahasaAktif = idxSaksi;
+      const namaSaksi =
+        (idxSaksi === 1
+          ? document.getElementById("namaSaksiFA")?.value.trim()
+          : document.getElementById(`namaSaksiFA_${idxSaksi}`)?.value.trim()) ||
+        `Saksi ${idxSaksi}`;
+
+      document.getElementById("tajukModalJurubahasaSaksi").textContent = `Maklumat Jurubahasa — ${namaSaksi.toUpperCase()}`;
+
+      const data = rekodJurubahasaSaksi[idxSaksi] || { nama: "", dariBahasa: "", kepadaBahasa: "Bahasa Malaysia" };
+      document.getElementById("inputNamaJurubahasaFA").value = data.nama;
+      document.getElementById("inputDariBahasaFA").value = data.dariBahasa;
+      document.getElementById("inputKepadaBahasaFA").value = data.kepadaBahasa || "Bahasa Malaysia";
+
+      document.getElementById("modalJurubahasaSaksi").style.display = "flex";
+      setTimeout(() => document.getElementById("inputNamaJurubahasaFA").focus(), 50);
+    }
+
+    function simpanJurubahasaSaksiFA() {
+      const nama = document.getElementById("inputNamaJurubahasaFA").value.trim();
+      const dariBahasa = document.getElementById("inputDariBahasaFA").value.trim();
+      const kepadaBahasa = document.getElementById("inputKepadaBahasaFA").value.trim();
+
+      const inpBahasa = document.getElementById(`bahasaSaksiFA_${saksiJurubahasaAktif}`);
+      const btnTrigger = document.getElementById(`btnJurubahasaSaksiFA_${saksiJurubahasaAktif}`);
+
+      if (nama || dariBahasa) {
+        rekodJurubahasaSaksi[saksiJurubahasaAktif] = { nama, dariBahasa, kepadaBahasa };
+        if (inpBahasa) {
+          inpBahasa.value = dariBahasa || "Bahasa Asing";
+          inpBahasa.disabled = true;
+        }
+        if (btnTrigger) {
+          btnTrigger.textContent = "🗣️ Jurubahasa ✔";
+          btnTrigger.classList.remove("btn-outline");
+          btnTrigger.classList.add("btn-primary");
+        }
+      } else {
+        delete rekodJurubahasaSaksi[saksiJurubahasaAktif];
+        if (inpBahasa) {
+          inpBahasa.disabled = false;
+          inpBahasa.value = "Bahasa Malaysia";
+        }
+        if (btnTrigger) {
+          btnTrigger.textContent = "🗣️ Jurubahasa";
+          btnTrigger.classList.remove("btn-primary");
+          btnTrigger.classList.add("btn-outline");
+        }
+      }
+
+      document.getElementById("modalJurubahasaSaksi").style.display = "none";
+    }
+
+    function padamJurubahasaSaksiFA() {
+      delete rekodJurubahasaSaksi[saksiJurubahasaAktif];
+      const inpBahasa = document.getElementById(`bahasaSaksiFA_${saksiJurubahasaAktif}`);
+      const btnTrigger = document.getElementById(`btnJurubahasaSaksiFA_${saksiJurubahasaAktif}`);
+      if (inpBahasa) {
+        inpBahasa.disabled = false;
+        inpBahasa.value = "Bahasa Malaysia";
+      }
+      if (btnTrigger) {
+        btnTrigger.textContent = "🗣️ Jurubahasa";
+        btnTrigger.classList.remove("btn-primary");
+        btnTrigger.classList.add("btn-outline");
+      }
+      document.getElementById("modalJurubahasaSaksi").style.display = "none";
+    }
+
+    function tutupModalJurubahasaSaksi() {
+      document.getElementById("modalJurubahasaSaksi").style.display = "none";
+    }
+
+    // 14. Kawalan Modal Pop-up Waris (Nama Bapa/Waris, Alamat Bapa/Waris, No. Telefon)
+    const rekodWarisSaksi = {};
+    let saksiWarisAktif = 1;
+
+    function bukaModalWarisSaksi(idxSaksi) {
+      saksiWarisAktif = idxSaksi;
+      const namaSaksi =
+        (idxSaksi === 1
+          ? document.getElementById("namaSaksiFA")?.value.trim()
+          : document.getElementById(`namaSaksiFA_${idxSaksi}`)?.value.trim()) ||
+        `Saksi ${idxSaksi}`;
+
+      document.getElementById("tajukModalWarisSaksi").textContent = `Maklumat Waris — ${namaSaksi.toUpperCase()}`;
+
+      const data = rekodWarisSaksi[idxSaksi] || { nama: "", alamat: "", telefon: "" };
+      document.getElementById("inputNamaWarisFA").value = data.nama;
+      document.getElementById("inputAlamatWarisFA").value = data.alamat;
+      document.getElementById("inputTelefonWarisFA").value = data.telefon;
+
+      document.getElementById("modalWarisSaksi").style.display = "flex";
+      setTimeout(() => document.getElementById("inputNamaWarisFA").focus(), 50);
+    }
+
+    function simpanWarisSaksiFA() {
+      const nama = document.getElementById("inputNamaWarisFA").value.trim();
+      const alamat = document.getElementById("inputAlamatWarisFA").value.trim();
+      const telefon = document.getElementById("inputTelefonWarisFA").value.trim();
+
+      const btnTrigger = document.getElementById(`btnWarisSaksiFA_${saksiWarisAktif}`);
+
+      if (nama || alamat || telefon) {
+        rekodWarisSaksi[saksiWarisAktif] = { nama, alamat, telefon };
+        if (btnTrigger) {
+          btnTrigger.textContent = "👨‍👩‍👧 Waris ✔";
+          btnTrigger.classList.remove("btn-outline");
+          btnTrigger.classList.add("btn-primary");
+        }
+      } else {
+        delete rekodWarisSaksi[saksiWarisAktif];
+        if (btnTrigger) {
+          btnTrigger.textContent = "👨‍👩‍👧 Waris";
+          btnTrigger.classList.remove("btn-primary");
+          btnTrigger.classList.add("btn-outline");
+        }
+      }
+
+      document.getElementById("modalWarisSaksi").style.display = "none";
+    }
+
+    function tutupModalWarisSaksi() {
+      document.getElementById("modalWarisSaksi").style.display = "none";
+    }
   </script>
+
+  <!-- MODAL POP-UP JURUBAHASA SAKSI -->
+  <div id="modalJurubahasaSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1040; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 460px; border-radius: 10px; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);">
+      <div id="tajukModalJurubahasaSaksi" style="font-size: 15.5px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
+        Maklumat Jurubahasa
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;">
+        <div class="form-group">
+          <label>Nama Jurubahasa <span class="req">*</span></label>
+          <input type="text" id="inputNamaJurubahasaFA" placeholder="Nama penuh jurubahasa" />
+        </div>
+        <div class="nested-2col">
+          <div class="form-group">
+            <label>Dari Bahasa <span class="req">*</span></label>
+            <input type="text" id="inputDariBahasaFA" placeholder="Cth: Bahasa Tamil / Burma" />
+          </div>
+          <div class="form-group">
+            <label>Kepada Bahasa <span class="req">*</span></label>
+            <input type="text" id="inputKepadaBahasaFA" value="Bahasa Malaysia" placeholder="Cth: Bahasa Malaysia" />
+          </div>
+        </div>
+        <span class="helper-text">*Apabila disimpan, medan Bahasa pada maklumat saksi akan dikunci secara automatik.</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamJurubahasaSaksiFA()">
+          Reset Bahasa
+        </button>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="tutupModalJurubahasaSaksi()">Batal</button>
+          <button type="button" class="btn btn-primary" onclick="simpanJurubahasaSaksiFA()">✔ Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP WARIS SAKSI -->
+  <div id="modalWarisSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1040; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 480px; border-radius: 10px; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);">
+      <div id="tajukModalWarisSaksi" style="font-size: 15.5px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
+        Maklumat Waris
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;">
+        <div class="form-group">
+          <label>Nama Bapa / Waris <span class="req">*</span></label>
+          <input type="text" id="inputNamaWarisFA" placeholder="Nama penuh bapa / waris saksi" />
+        </div>
+        <div class="form-group">
+          <label>Alamat Bapa / Waris <span class="req">*</span></label>
+          <textarea id="inputAlamatWarisFA" rows="3" placeholder="Alamat lengkap bapa / waris"></textarea>
+        </div>
+        <div class="form-group">
+          <label>No. Telefon <span class="req">*</span></label>
+          <input type="text" id="inputTelefonWarisFA" placeholder="Contoh: 012-3456789" />
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-outline" onclick="tutupModalWarisSaksi()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="simpanWarisSaksiFA()">✔ Simpan</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL POP-UP Q&A SIASATAN SAKSI (LUAS & MESRA RUJUKAN) -->
   <div id="modalQaSiasatanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 20px;">
