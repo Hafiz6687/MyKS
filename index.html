@@ -572,10 +572,10 @@
       margin-top: 16px;
     }
 
-    /* Butang Terapung Rekod Dokumen Pantas (Semua Tab) */
+    /* Butang Terapung Rekod Dokumen Pantas (Sebelah Kiri Bawah) */
     .floating-doc-btn {
       position: fixed;
-      right: 24px;
+      left: 24px;
       bottom: 24px;
       z-index: 950;
       background-color: #0f172a;
@@ -1928,12 +1928,9 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-outline" onclick="bukaModalTambahDokumenFD()">
+            <div style="display: flex; justify-content: flex-end; margin-left: auto;">
+              <button type="button" class="btn btn-primary" onclick="bukaModalTambahDokumenFD()">
                 + Rekod Dokumen
-              </button>
-              <button type="button" class="btn btn-primary" onclick="bukaModalPratontonBongkar()">
-                🖨️ Pratonton / Cetak Borang Bongkar
               </button>
             </div>
           </div>
@@ -1986,9 +1983,9 @@ Itu sahaja aduan saya.</textarea>
             <span class="helper-text">Pilih pihak daripada rekod sistem untuk auto-isi nama, jawatan & No. MyKad</span>
           </div>
 
-          <div class="form-grid" style="align-items: start;">
+          <div class="form-grid" style="align-items: stretch;">
             <!-- LAJUR KIRI: DISERAHKAN OLEH / DIAMBIL DARIPADA -->
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
               <div style="font-size: 13px; font-weight: 700; color: #1e293b;">DISERAHKAN OLEH / DIAMBIL DARIPADA:</div>
 
               <div class="form-group">
@@ -2003,29 +2000,22 @@ Itu sahaja aduan saya.</textarea>
                 <input type="text" id="namaPenyerahBongkarFD" placeholder="Cth: AZMI BIN ABDUL HAMID" oninput="simpanDataBongkarFD()" />
               </div>
 
-              <div class="form-group">
-                <label>Jawatan</label>
-                <input type="text" id="jawatanPenyerahBongkarFD" placeholder="Cth: MARKETING / EKSEKUTIF OPERASI" oninput="simpanDataBongkarFD()" />
-              </div>
-
+              <!-- JAWATAN & NO. MYKAD / PASPORT SEBELAH-MENYEBELAH (SAMA SAIZ) -->
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>No. MyKad / Pasport</label>
-                  <input type="text" id="idPenyerahBongkarFD" placeholder="Cth: 641105-01-6907" oninput="simpanDataBongkarFD()" />
+                  <label>Jawatan</label>
+                  <input type="text" id="jawatanPenyerahBongkarFD" placeholder="Cth: MARKETING / EKSEKUTIF OPERASI" oninput="simpanDataBongkarFD()" />
                 </div>
 
                 <div class="form-group">
-                  <label>Tarikh & Masa Serahan</label>
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                    <input type="date" id="tarikhSerahBongkarFD" oninput="simpanDataBongkarFD()" />
-                    <input type="time" id="masaSerahBongkarFD" oninput="simpanDataBongkarFD()" />
-                  </div>
+                  <label>No. MyKad / Pasport</label>
+                  <input type="text" id="idPenyerahBongkarFD" placeholder="Cth: 641105-01-6907" oninput="simpanDataBongkarFD()" />
                 </div>
               </div>
             </div>
 
             <!-- LAJUR KANAN: DISERAH KEPADA / DIAMBIL OLEH -->
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
               <div style="font-size: 13px; font-weight: 700; color: #1e293b;">DISERAH KEPADA / DIAMBIL OLEH:</div>
 
               <div class="form-group">
@@ -2033,23 +2023,38 @@ Itu sahaja aduan saya.</textarea>
                 <input type="text" id="namaPenerimaBongkarFD" placeholder="Nama pegawai penyiasat" oninput="simpanDataBongkarFD()" />
               </div>
 
-              <div class="form-group">
-                <label>Jawatan</label>
-                <input type="text" id="jawatanPenerimaBongkarFD" value="Penolong Pengarah Tenaga Kerja" placeholder="Jawatan pegawai" oninput="simpanDataBongkarFD()" />
-              </div>
-
+              <!-- JAWATAN & NO. MYKAD PEGAWAI SEBELAH-MENYEBELAH (SAMA SAIZ) -->
               <div class="nested-2col">
+                <div class="form-group">
+                  <label>Jawatan</label>
+                  <input type="text" id="jawatanPenerimaBongkarFD" value="Penolong Pengarah Tenaga Kerja" placeholder="Jawatan pegawai" oninput="simpanDataBongkarFD()" />
+                </div>
+
                 <div class="form-group">
                   <label>No. MyKad Pegawai</label>
                   <input type="text" id="idPenerimaBongkarFD" placeholder="Cth: 831111-01-6687" oninput="simpanDataBongkarFD()" />
                 </div>
+              </div>
 
+              <!-- BARIS BAWAH: TARIKH & MASA SERAHAN (KIRI) + BUTTON PRATONTON / CETAK BORANG BONGKAR (KANAN - SAMA SAIZ) -->
+              <div class="nested-2col" style="align-items: end;">
                 <div class="form-group">
-                  <label>Tarikh & Masa Terima</label>
+                  <label>Tarikh & Masa Serahan</label>
                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
                     <input type="date" id="tarikhTerimaBongkarFD" oninput="simpanDataBongkarFD()" />
                     <input type="time" id="masaTerimaBongkarFD" oninput="simpanDataBongkarFD()" />
                   </div>
+                </div>
+
+                <div class="form-group">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    style="width: 100%; height: 38px; padding: 0 10px; font-size: 13px;"
+                    onclick="bukaModalPratontonBongkar()"
+                  >
+                    🖨️ Pratonton / Cetak Borang Bongkar
+                  </button>
                 </div>
               </div>
             </div>
@@ -2120,16 +2125,16 @@ Itu sahaja aduan saya.</textarea>
       </section>
     </div>
 
-    <!-- BUTANG TERAPUNG PANTAS REKOD DOKUMEN (BOLEH DIGUNAKAN DI MANA-MANA TAB) -->
-  <button
-    type="button"
-    class="floating-doc-btn"
-    onclick="bukaModalTambahDokumenFD()"
-    title="Rekod dokumen baharu terus ke Folio D tanpa perlu tukar tab"
-  >
-    <span>📁 + Rekod Dokumen</span>
-    <span class="floating-doc-badge" id="badgeFloatingDokumenFD">0</span>
-  </button>
+    <!-- BUTANG TERAPUNG PANTAS REKOD DOKUMEN (SEBELAH KIRI BAWAH — TANPA IKON) -->
+    <button
+      type="button"
+      class="floating-doc-btn"
+      onclick="bukaModalTambahDokumenFD()"
+      title="Rekod dokumen baharu terus ke Folio D tanpa perlu tukar tab"
+    >
+      <span>+ Rekod Dokumen</span>
+      <span class="floating-doc-badge" id="badgeFloatingDokumenFD">0</span>
+    </button>
   </main>
 
   <script>
@@ -6885,18 +6890,19 @@ Itu sahaja aduan saya.</textarea>
         )
         .join("");
 
+      const tarikhSerahTerima = formatTarikhPaparanFC(document.getElementById("tarikhTerimaBongkarFD")?.value || "");
+      const masaSerahTerima = formatMasaPaparanFC(document.getElementById("masaTerimaBongkarFD")?.value || "");
+
       const namaPenyerah = document.getElementById("namaPenyerahBongkarFD")?.value.trim() || "-";
       const jawatanPenyerah = document.getElementById("jawatanPenyerahBongkarFD")?.value.trim() || "";
       const idPenyerah = document.getElementById("idPenyerahBongkarFD")?.value.trim() || "";
-      const tarikhSerah = formatTarikhPaparanFC(document.getElementById("tarikhSerahBongkarFD")?.value || "");
-      const masaSerah = formatMasaPaparanFC(document.getElementById("masaSerahBongkarFD")?.value || "");
 
       document.getElementById("cetakTandatanganPenyerahFD").innerHTML = [
         namaPenyerah,
         jawatanPenyerah,
         idPenyerah,
-        tarikhSerah !== "-" ? tarikhSerah : "",
-        masaSerah !== "-" ? masaSerah : ""
+        tarikhSerahTerima !== "-" ? tarikhSerahTerima : "",
+        masaSerahTerima !== "-" ? masaSerahTerima : ""
       ].filter(Boolean).join("<br>");
 
       const namaPenerima =
@@ -6905,15 +6911,13 @@ Itu sahaja aduan saya.</textarea>
         "-";
       const jawatanPenerima = document.getElementById("jawatanPenerimaBongkarFD")?.value.trim() || "";
       const idPenerima = document.getElementById("idPenerimaBongkarFD")?.value.trim() || "";
-      const tarikhTerima = formatTarikhPaparanFC(document.getElementById("tarikhTerimaBongkarFD")?.value || "");
-      const masaTerima = formatMasaPaparanFC(document.getElementById("masaTerimaBongkarFD")?.value || "");
 
       document.getElementById("cetakTandatanganPenerimaFD").innerHTML = [
         namaPenerima,
         jawatanPenerima,
         idPenerima,
-        tarikhTerima !== "-" ? tarikhTerima : "",
-        masaTerima !== "-" ? masaTerima : ""
+        tarikhSerahTerima !== "-" ? tarikhSerahTerima : "",
+        masaSerahTerima !== "-" ? masaSerahTerima : ""
       ].filter(Boolean).join("<br>");
 
       document.getElementById("modalPratontonBongkar").style.display = "flex";
@@ -6932,8 +6936,6 @@ Itu sahaja aduan saya.</textarea>
         namaPenyerah: document.getElementById("namaPenyerahBongkarFD")?.value || "",
         jawatanPenyerah: document.getElementById("jawatanPenyerahBongkarFD")?.value || "",
         idPenyerah: document.getElementById("idPenyerahBongkarFD")?.value || "",
-        tarikhSerah: document.getElementById("tarikhSerahBongkarFD")?.value || "",
-        masaSerah: document.getElementById("masaSerahBongkarFD")?.value || "",
         namaPenerima: document.getElementById("namaPenerimaBongkarFD")?.value || "",
         jawatanPenerima: document.getElementById("jawatanPenerimaBongkarFD")?.value || "",
         idPenerima: document.getElementById("idPenerimaBongkarFD")?.value || "",
@@ -6953,8 +6955,6 @@ Itu sahaja aduan saya.</textarea>
         if (meta.namaPenyerah !== undefined) document.getElementById("namaPenyerahBongkarFD").value = meta.namaPenyerah;
         if (meta.jawatanPenyerah !== undefined) document.getElementById("jawatanPenyerahBongkarFD").value = meta.jawatanPenyerah;
         if (meta.idPenyerah !== undefined) document.getElementById("idPenyerahBongkarFD").value = meta.idPenyerah;
-        if (meta.tarikhSerah !== undefined) document.getElementById("tarikhSerahBongkarFD").value = meta.tarikhSerah;
-        if (meta.masaSerah !== undefined) document.getElementById("masaSerahBongkarFD").value = meta.masaSerah;
 
         const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
         document.getElementById("namaPenerimaBongkarFD").value = meta.namaPenerima || namaPegawai;
