@@ -572,6 +572,76 @@
       margin-top: 16px;
     }
 
+    /* Butang Terapung Rekod Dokumen Pantas (Semua Tab) */
+    .floating-doc-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 950;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 2px solid #3b82f6;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .floating-doc-btn:hover {
+      background-color: #1e293b;
+      transform: translateY(-2px);
+    }
+
+    .floating-doc-badge {
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Jadual & Borang Bongkar Folio D */
+    .bongkar-table th {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #0f172a;
+      font-size: 12.5px;
+    }
+
+    .bongkar-table td {
+      border: 1px solid #0f172a;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #0f172a;
+      vertical-align: middle;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #kawasanCetakBorangBongkar,
+      #kawasanCetakBorangBongkar * {
+        visibility: visible;
+      }
+      #kawasanCetakBorangBongkar {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        padding: 18mm 15mm;
+        z-index: 9999;
+      }
+    }
+
     @media (max-width: 1150px) {
       .form-grid-4-split,
       .equal-4col {
@@ -1846,13 +1916,144 @@ Itu sahaja aduan saya.</textarea>
         </div>
       </div>
 
-      <!-- ================= TAB 5: FOLIO D ================= -->
+      <!-- ================= TAB 5: FOLIO D (SENARAI DOKUMEN & BORANG BONGKAR) ================= -->
       <div id="tabPanel-folio-d" class="cards-stack" style="display: none;">
+        <!-- KAD 1: SENARAI BARANG / DOKUMEN DIAMBIL MILIK & PEMILIHAN SOKONGAN KS -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Folio D</h2>
+            <div>
+              <h2 class="card-title">Folio D — Senarai Barang / Dokumen Diambil Milik & Sokongan KS</h2>
+              <div class="helper-text" style="margin-top: 4px;">
+                Tandakan (✓) pada ruangan <strong>Sokongan KS</strong> untuk memilih dokumen yang akan dimasukkan ke dalam Borang Bongkar & kertas pertuduhan.
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-outline" onclick="bukaModalTambahDokumenFD()">
+                + Rekod Dokumen
+              </button>
+              <button type="button" class="btn btn-primary" onclick="bukaModalPratontonBongkar()">
+                🖨️ Pratonton / Cetak Borang Bongkar
+              </button>
+            </div>
           </div>
-          <p style="font-size: 13.5px; color: #64748b;">Kandungan bagi Folio D sedia untuk dibina mengikut keperluan anda.</p>
+
+          <!-- BAR RINGKASAN & PENAPIS -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;">
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px;">
+              <span>Jumlah Direkod: <strong id="statJumlahDokumenFD">0</strong></span>
+              <span style="color: #1d4ed8;">Dipilih Sokongan KS: <strong id="statSokonganKsFD">0</strong></span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px;">
+              <label style="margin: 0;">Paparan:</label>
+              <select id="penapisPaparanDokumenFD" style="width: auto; padding: 5px 10px; font-size: 12.5px;" onchange="renderJadualDokumenFD()">
+                <option value="semua">Semua Dokumen Direkod</option>
+                <option value="sokongan">Sokongan KS Sahaja (✓)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- JADUAL SENARAI DOKUMEN -->
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 75px; text-align: center;">Sokongan KS</th>
+                  <th style="width: 55px; text-align: center;">Bil.</th>
+                  <th>Barang / Dokumen Yang Diambil Milik</th>
+                  <th style="width: 95px; text-align: center;">Bilangan Dokumen</th>
+                  <th style="width: 22%;">Catatan</th>
+                  <th style="width: 120px; text-align: center;">Peringkat</th>
+                  <th style="width: 110px; text-align: center;">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyDokumenFolioD">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: #64748b; font-style: italic;">
+                    Tiada dokumen direkodkan. Klik "+ Rekod Dokumen" atau butang pantas di penjuru kanan bawah.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- KAD 2: MAKLUMAT PENYERAHAN & PENERIMAAN (UNTUK CETAKAN BORANG BONGKAR) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Butiran Penyerahan & Penerimaan (Borang Bongkar)</h2>
+            <span class="helper-text">Pilih pihak daripada rekod sistem untuk auto-isi nama, jawatan & No. MyKad</span>
+          </div>
+
+          <div class="form-grid" style="align-items: start;">
+            <!-- LAJUR KIRI: DISERAHKAN OLEH / DIAMBIL DARIPADA -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+              <div style="font-size: 13px; font-weight: 700; color: #1e293b;">DISERAHKAN OLEH / DIAMBIL DARIPADA:</div>
+
+              <div class="form-group">
+                <label>Pilih Pihak dari Sistem (Auto-Isi)</label>
+                <select id="pilihPenyerahSistemFD" onchange="autoIsiPenyerahDariSistemFD(this.value)">
+                  <option value="">-- Pilih Pengadu / Saksi / OKS (atau isi manual di bawah) --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Nama Penyerah</label>
+                <input type="text" id="namaPenyerahBongkarFD" placeholder="Cth: AZMI BIN ABDUL HAMID" oninput="simpanDataBongkarFD()" />
+              </div>
+
+              <div class="form-group">
+                <label>Jawatan</label>
+                <input type="text" id="jawatanPenyerahBongkarFD" placeholder="Cth: MARKETING / EKSEKUTIF OPERASI" oninput="simpanDataBongkarFD()" />
+              </div>
+
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>No. MyKad / Pasport</label>
+                  <input type="text" id="idPenyerahBongkarFD" placeholder="Cth: 641105-01-6907" oninput="simpanDataBongkarFD()" />
+                </div>
+
+                <div class="form-group">
+                  <label>Tarikh & Masa Serahan</label>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <input type="date" id="tarikhSerahBongkarFD" oninput="simpanDataBongkarFD()" />
+                    <input type="time" id="masaSerahBongkarFD" oninput="simpanDataBongkarFD()" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAJUR KANAN: DISERAH KEPADA / DIAMBIL OLEH -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+              <div style="font-size: 13px; font-weight: 700; color: #1e293b;">DISERAH KEPADA / DIAMBIL OLEH:</div>
+
+              <div class="form-group">
+                <label>Nama Pegawai Penerima</label>
+                <input type="text" id="namaPenerimaBongkarFD" placeholder="Nama pegawai penyiasat" oninput="simpanDataBongkarFD()" />
+              </div>
+
+              <div class="form-group">
+                <label>Jawatan</label>
+                <input type="text" id="jawatanPenerimaBongkarFD" value="Penolong Pengarah Tenaga Kerja" placeholder="Jawatan pegawai" oninput="simpanDataBongkarFD()" />
+              </div>
+
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>No. MyKad Pegawai</label>
+                  <input type="text" id="idPenerimaBongkarFD" placeholder="Cth: 831111-01-6687" oninput="simpanDataBongkarFD()" />
+                </div>
+
+                <div class="form-group">
+                  <label>Tarikh & Masa Terima</label>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <input type="date" id="tarikhTerimaBongkarFD" oninput="simpanDataBongkarFD()" />
+                    <input type="time" id="masaTerimaBongkarFD" oninput="simpanDataBongkarFD()" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <div class="form-actions" style="margin-top: 4px;">
@@ -1918,6 +2119,17 @@ Itu sahaja aduan saya.</textarea>
         </table>
       </section>
     </div>
+
+    <!-- BUTANG TERAPUNG PANTAS REKOD DOKUMEN (BOLEH DIGUNAKAN DI MANA-MANA TAB) -->
+  <button
+    type="button"
+    class="floating-doc-btn"
+    onclick="bukaModalTambahDokumenFD()"
+    title="Rekod dokumen baharu terus ke Folio D tanpa perlu tukar tab"
+  >
+    <span>📁 + Rekod Dokumen</span>
+    <span class="floating-doc-badge" id="badgeFloatingDokumenFD">0</span>
+  </button>
   </main>
 
   <script>
@@ -1928,6 +2140,7 @@ Itu sahaja aduan saya.</textarea>
       muatkanDataOksAutoSave();
       muatkanDataKesalahanKS();
       muatkanRekodFolioC();
+      muatkanDataFolioD();
       const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
       const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
@@ -1979,7 +2192,10 @@ Itu sahaja aduan saya.</textarea>
     }
 
     // 3. Kawalan Tab (Butiran KS, Folio A, Folio B, Folio C, Folio D, Folio E, Folio X)
+    let tabSemasaKS = "butiran-ks";
+
     function tukarTabKS(namaTab) {
+      tabSemasaKS = namaTab;
       document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
       const btnAktif = document.getElementById("tabBtn-" + namaTab);
       if (btnAktif) btnAktif.classList.add("active");
@@ -1988,6 +2204,10 @@ Itu sahaja aduan saya.</textarea>
         const panel = document.getElementById("tabPanel-" + idTab);
         if (panel) panel.style.display = idTab === namaTab ? "flex" : "none";
       });
+
+      if (namaTab === "folio-d") {
+        segarkanDropdownPihakFolioD();
+      }
     }
 
     // 4. Auto-extract Nama Majikan / OKS ke Header
@@ -6301,6 +6521,415 @@ Itu sahaja aduan saya.</textarea>
         }
       } catch (e) {}
     }
+
+    // 17. Kawalan Folio D (Rekod Dokumen Merentas Tab, Pilihan Sokongan KS & Borang Bongkar)
+    let senaraiDokumenFolioD = [];
+    let indeksEditDokumenFD = null;
+
+    const labelPeringkatTab = {
+      "butiran-ks": "Butiran KS",
+      "folio-a": "Folio A",
+      "folio-b": "Folio B",
+      "folio-c": "Folio C",
+      "folio-d": "Folio D",
+      "folio-e": "Folio E",
+      "folio-x": "Folio X"
+    };
+
+    function kumpulSenaraiPihakDalamSistem() {
+      const senarai = [];
+
+      const namaPengadu = document.getElementById("namaPengaduFA")?.value.trim();
+      if (namaPengadu) {
+        senarai.push({
+          label: `Pengadu: ${namaPengadu.toUpperCase()}`,
+          nama: namaPengadu.toUpperCase(),
+          jawatan: document.getElementById("jawatanPengaduFA")?.value.trim().toUpperCase() || "",
+          noId: document.getElementById("noIdPengaduFA")?.value.trim() || ""
+        });
+      }
+
+      const namaSaksi1 = document.getElementById("namaSaksiFA")?.value.trim();
+      if (namaSaksi1) {
+        senarai.push({
+          label: `Saksi 1: ${namaSaksi1.toUpperCase()}`,
+          nama: namaSaksi1.toUpperCase(),
+          jawatan: document.getElementById("jawatanSaksiFA")?.value.trim().toUpperCase() || "",
+          noId: document.getElementById("noIdSaksiFA")?.value.trim() || ""
+        });
+      }
+
+      document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
+        const inpNama = kad.querySelector('input[id^="namaSaksiFA_"]');
+        const inpJawatan = kad.querySelector('input[id^="jawatanSaksiFA_"]');
+        const inpId = kad.querySelector('input[id^="noIdSaksiFA_"]');
+        const nama = inpNama?.value.trim();
+        if (nama) {
+          senarai.push({
+            label: `Saksi ${i + 2}: ${nama.toUpperCase()}`,
+            nama: nama.toUpperCase(),
+            jawatan: inpJawatan?.value.trim().toUpperCase() || "",
+            noId: inpId?.value.trim() || ""
+          });
+        }
+      });
+
+      const namaWakil1 = document.getElementById("namaWakilOksFB")?.value.trim();
+      if (namaWakil1) {
+        senarai.push({
+          label: `OKS / Wakil OKS 1: ${namaWakil1.toUpperCase()}`,
+          nama: namaWakil1.toUpperCase(),
+          jawatan: document.getElementById("jawatanWakilOksFB")?.value.trim().toUpperCase() || "",
+          noId: document.getElementById("noIdWakilOksFB")?.value.trim() || ""
+        });
+      }
+
+      document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
+        const inpNama = kad.querySelector('input[id^="namaWakilOksFB_"]');
+        const inpJawatan = kad.querySelector('input[id^="jawatanWakilOksFB_"]');
+        const inpId = kad.querySelector('input[id^="noIdWakilOksFB_"]');
+        const nama = inpNama?.value.trim();
+        if (nama) {
+          senarai.push({
+            label: `OKS / Wakil OKS ${i + 2}: ${nama.toUpperCase()}`,
+            nama: nama.toUpperCase(),
+            jawatan: inpJawatan?.value.trim().toUpperCase() || "",
+            noId: inpId?.value.trim() || ""
+          });
+        }
+      });
+
+      return senarai;
+    }
+
+    function segarkanDropdownPihakFolioD() {
+      const senarai = kumpulSenaraiPihakDalamSistem();
+      const selPenyerah = document.getElementById("pilihPenyerahSistemFD");
+      const selIndividu = document.getElementById("pilihIndividuDokumenFD");
+
+      if (selPenyerah) {
+        selPenyerah.innerHTML = '<option value="">-- Pilih Pengadu / Saksi / OKS (atau isi manual di bawah) --</option>';
+        senarai.forEach((p, i) => {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = p.label;
+          selPenyerah.appendChild(opt);
+        });
+      }
+
+      if (selIndividu) {
+        selIndividu.innerHTML = '<option value="">-- Tiada / Umum (Syarikat OKS) --</option>';
+        senarai.forEach((p, i) => {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = p.label;
+          selIndividu.appendChild(opt);
+        });
+      }
+    }
+
+    function autoIsiPenyerahDariSistemFD(indeksStr) {
+      if (indeksStr === "") return;
+      const senarai = kumpulSenaraiPihakDalamSistem();
+      const p = senarai[parseInt(indeksStr, 10)];
+      if (!p) return;
+
+      document.getElementById("namaPenyerahBongkarFD").value = p.nama;
+      document.getElementById("jawatanPenyerahBongkarFD").value = p.jawatan;
+      document.getElementById("idPenyerahBongkarFD").value = p.noId;
+      simpanDataBongkarFD();
+    }
+
+    function bukaModalTambahDokumenFD(idxEdit = null) {
+      indeksEditDokumenFD = idxEdit;
+      segarkanDropdownPihakFolioD();
+
+      document.getElementById("templatJenisDokumenFD").value = "";
+      document.getElementById("pilihIndividuDokumenFD").value = "";
+
+      if (idxEdit !== null && senaraiDokumenFolioD[idxEdit]) {
+        const d = senaraiDokumenFolioD[idxEdit];
+        document.getElementById("tajukModalDokumenFD").textContent = "✏️ Sunting Maklumat Dokumen (Folio D)";
+        document.getElementById("inpNamaDokumenFD").value = d.namaDokumen;
+        document.getElementById("inpBilanganDokumenFD").value = d.bilangan;
+        document.getElementById("inpCatatanDokumenFD").value = d.catatan;
+        document.getElementById("chkSokonganKsModalFD").checked = !!d.sokonganKS;
+      } else {
+        document.getElementById("tajukModalDokumenFD").textContent = `📁 Rekod Dokumen (Dari Tab: ${labelPeringkatTab[tabSemasaKS] || "Butiran KS"})`;
+        document.getElementById("inpNamaDokumenFD").value = "";
+        document.getElementById("inpBilanganDokumenFD").value = "1";
+        document.getElementById("inpCatatanDokumenFD").value = "Diserahkan oleh majikan";
+        document.getElementById("chkSokonganKsModalFD").checked = true;
+      }
+
+      document.getElementById("modalTambahDokumenFD").style.display = "flex";
+      setTimeout(() => document.getElementById("inpNamaDokumenFD").focus(), 50);
+    }
+
+    function tutupModalTambahDokumenFD() {
+      document.getElementById("modalTambahDokumenFD").style.display = "none";
+      indeksEditDokumenFD = null;
+    }
+
+    function janaNamaDokumenDariTemplatFD() {
+      const jenis = document.getElementById("templatJenisDokumenFD").value;
+      const idxIndividu = document.getElementById("pilihIndividuDokumenFD").value;
+      const senarai = kumpulSenaraiPihakDalamSistem();
+      const individu = idxIndividu !== "" ? senarai[parseInt(idxIndividu, 10)] : null;
+      const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "";
+
+      if (!jenis && !individu) return;
+
+      let teks = jenis || "";
+      if (individu) {
+        if (jenis === "SALINAN KAD PENGENALAN") {
+          teks = `${jenis} ${individu.nama}${individu.noId ? ` (NO. K/P: ${individu.noId})` : ""}`;
+        } else {
+          teks = `${jenis ? jenis + " " : ""}${individu.nama}`;
+        }
+      } else if (jenis === "SENARAI CUTI HARI KELEPASAN AM" && namaOks) {
+        teks = `${jenis} SYARIKAT ${namaOks}`;
+      }
+
+      document.getElementById("inpNamaDokumenFD").value = teks.toUpperCase();
+    }
+
+    function simpanDokumenFD() {
+      const namaDokumen = document.getElementById("inpNamaDokumenFD").value.trim().toUpperCase();
+      const bilangan = document.getElementById("inpBilanganDokumenFD").value.trim() || "1";
+      const catatan = document.getElementById("inpCatatanDokumenFD").value.trim();
+      const sokonganKS = document.getElementById("chkSokonganKsModalFD").checked;
+
+      if (!namaDokumen) {
+        alert("Sila masukkan nama barang / dokumen yang diambil milik.");
+        document.getElementById("inpNamaDokumenFD").focus();
+        return;
+      }
+
+      if (indeksEditDokumenFD !== null && senaraiDokumenFolioD[indeksEditDokumenFD]) {
+        senaraiDokumenFolioD[indeksEditDokumenFD] = {
+          ...senaraiDokumenFolioD[indeksEditDokumenFD],
+          namaDokumen,
+          bilangan,
+          catatan,
+          sokonganKS
+        };
+      } else {
+        senaraiDokumenFolioD.push({
+          namaDokumen,
+          bilangan,
+          catatan,
+          sokonganKS,
+          peringkat: labelPeringkatTab[tabSemasaKS] || "Butiran KS"
+        });
+      }
+
+      simpanDataFolioD();
+      renderJadualDokumenFD();
+      tutupModalTambahDokumenFD();
+    }
+
+    function togolSokonganKsFD(idx, nilaiChecked) {
+      if (!senaraiDokumenFolioD[idx]) return;
+      senaraiDokumenFolioD[idx].sokonganKS = nilaiChecked;
+      simpanDataFolioD();
+      renderJadualDokumenFD();
+    }
+
+    function gerakBarisDokumenFD(idx, arah) {
+      const target = idx + arah;
+      if (target < 0 || target >= senaraiDokumenFolioD.length) return;
+      const temp = senaraiDokumenFolioD[idx];
+      senaraiDokumenFolioD[idx] = senaraiDokumenFolioD[target];
+      senaraiDokumenFolioD[target] = temp;
+      simpanDataFolioD();
+      renderJadualDokumenFD();
+    }
+
+    function padamDokumenFD(idx) {
+      if (!confirm("Padam rekod dokumen ini daripada Folio D?")) return;
+      senaraiDokumenFolioD.splice(idx, 1);
+      simpanDataFolioD();
+      renderJadualDokumenFD();
+    }
+
+    function renderJadualDokumenFD() {
+      const tbody = document.getElementById("tbodyDokumenFolioD");
+      const penapis = document.getElementById("penapisPaparanDokumenFD")?.value || "semua";
+
+      const jumlahSemua = senaraiDokumenFolioD.length;
+      const jumlahSokongan = senaraiDokumenFolioD.filter((d) => d.sokonganKS).length;
+
+      const elStatJumlah = document.getElementById("statJumlahDokumenFD");
+      const elStatSokongan = document.getElementById("statSokonganKsFD");
+      const elBadgeFloat = document.getElementById("badgeFloatingDokumenFD");
+      if (elStatJumlah) elStatJumlah.textContent = jumlahSemua;
+      if (elStatSokongan) elStatSokongan.textContent = jumlahSokongan;
+      if (elBadgeFloat) elBadgeFloat.textContent = `${jumlahSokongan}/${jumlahSemua}`;
+
+      if (!tbody) return;
+
+      const paparan = senaraiDokumenFolioD
+        .map((d, idx) => ({ ...d, idxAsal: idx }))
+        .filter((d) => (penapis === "sokongan" ? d.sokonganKS : true));
+
+      if (paparan.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; color: #64748b; font-style: italic;">
+              Tiada dokumen dipaparkan bagi penapis semasa.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = paparan
+        .map(
+          (d, i) => `
+          <tr style="${d.sokonganKS ? "background-color: #f8fafc;" : "opacity: 0.72;"}">
+            <td style="text-align: center; vertical-align: middle;">
+              <input
+                type="checkbox"
+                ${d.sokonganKS ? "checked" : ""}
+                onchange="togolSokonganKsFD(${d.idxAsal}, this.checked)"
+                style="width: 17px; height: 17px; accent-color: #2563eb; cursor: pointer;"
+                title="Tandakan untuk masukkan ke Borang Bongkar & Sokongan KS"
+              />
+            </td>
+            <td style="text-align: center; font-weight: 700;">${i + 1}.</td>
+            <td style="font-weight: 600; color: #0f172a; line-height: 1.45;">${d.namaDokumen}</td>
+            <td style="text-align: center; font-weight: 600;">${d.bilangan}</td>
+            <td>${d.catatan || "-"}</td>
+            <td style="text-align: center;">
+              <span style="font-size: 11px; font-weight: 600; background: #e2e8f0; color: #334155; padding: 2px 8px; border-radius: 999px;">
+                ${d.peringkat || "Butiran KS"}
+              </span>
+            </td>
+            <td style="text-align: center;">
+              <div style="display: flex; justify-content: center; gap: 4px;">
+                <button type="button" class="btn btn-outline" style="padding: 4px 7px; font-size: 11.5px;" title="Naikkan" onclick="gerakBarisDokumenFD(${d.idxAsal}, -1)">↑</button>
+                <button type="button" class="btn btn-outline" style="padding: 4px 7px; font-size: 11.5px;" title="Turunkan" onclick="gerakBarisDokumenFD(${d.idxAsal}, 1)">↓</button>
+                <button type="button" class="btn btn-outline" style="padding: 4px 7px; font-size: 11.5px;" title="Edit" onclick="bukaModalTambahDokumenFD(${d.idxAsal})">✏️</button>
+                <button type="button" class="btn-sm-del" style="padding: 4px 7px; font-size: 11.5px;" title="Padam" onclick="padamDokumenFD(${d.idxAsal})">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function bukaModalPratontonBongkar() {
+      const dokumenSokongan = senaraiDokumenFolioD.filter((d) => d.sokonganKS);
+      if (dokumenSokongan.length === 0) {
+        alert("Sila tandakan (✓) sekurang-kurangnya satu dokumen pada ruangan 'Sokongan KS' terlebih dahulu.");
+        return;
+      }
+
+      const infoPejabatLines = (document.getElementById("infoPejabatSidebar")?.innerText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      document.getElementById("cetakPejabatBongkarFD").textContent = infoPejabatLines[0] || "PEJABAT TENAGA KERJA KLUANG";
+
+      const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "-";
+      document.getElementById("cetakNamaOksBongkarFD").textContent = namaOks;
+
+      const tbodyCetak = document.getElementById("cetakTbodyBongkarFD");
+      tbodyCetak.innerHTML = dokumenSokongan
+        .map(
+          (d, i) => `
+          <tr>
+            <td style="text-align: center;">${i + 1}.</td>
+            <td>${d.namaDokumen}</td>
+            <td style="text-align: center;">${d.bilangan}</td>
+            <td style="text-align: center;">${d.catatan || "-"}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const namaPenyerah = document.getElementById("namaPenyerahBongkarFD")?.value.trim() || "-";
+      const jawatanPenyerah = document.getElementById("jawatanPenyerahBongkarFD")?.value.trim() || "";
+      const idPenyerah = document.getElementById("idPenyerahBongkarFD")?.value.trim() || "";
+      const tarikhSerah = formatTarikhPaparanFC(document.getElementById("tarikhSerahBongkarFD")?.value || "");
+      const masaSerah = formatMasaPaparanFC(document.getElementById("masaSerahBongkarFD")?.value || "");
+
+      document.getElementById("cetakTandatanganPenyerahFD").innerHTML = [
+        namaPenyerah,
+        jawatanPenyerah,
+        idPenyerah,
+        tarikhSerah !== "-" ? tarikhSerah : "",
+        masaSerah !== "-" ? masaSerah : ""
+      ].filter(Boolean).join("<br>");
+
+      const namaPenerima =
+        document.getElementById("namaPenerimaBongkarFD")?.value.trim() ||
+        document.getElementById("namaPegawaiSidebar")?.textContent.trim() ||
+        "-";
+      const jawatanPenerima = document.getElementById("jawatanPenerimaBongkarFD")?.value.trim() || "";
+      const idPenerima = document.getElementById("idPenerimaBongkarFD")?.value.trim() || "";
+      const tarikhTerima = formatTarikhPaparanFC(document.getElementById("tarikhTerimaBongkarFD")?.value || "");
+      const masaTerima = formatMasaPaparanFC(document.getElementById("masaTerimaBongkarFD")?.value || "");
+
+      document.getElementById("cetakTandatanganPenerimaFD").innerHTML = [
+        namaPenerima,
+        jawatanPenerima,
+        idPenerima,
+        tarikhTerima !== "-" ? tarikhTerima : "",
+        masaTerima !== "-" ? masaTerima : ""
+      ].filter(Boolean).join("<br>");
+
+      document.getElementById("modalPratontonBongkar").style.display = "flex";
+    }
+
+    function tutupModalPratontonBongkar() {
+      document.getElementById("modalPratontonBongkar").style.display = "none";
+    }
+
+    function simpanDataFolioD() {
+      localStorage.setItem("myKS_senaraiDokumenFolioD", JSON.stringify(senaraiDokumenFolioD));
+    }
+
+    function simpanDataBongkarFD() {
+      const meta = {
+        namaPenyerah: document.getElementById("namaPenyerahBongkarFD")?.value || "",
+        jawatanPenyerah: document.getElementById("jawatanPenyerahBongkarFD")?.value || "",
+        idPenyerah: document.getElementById("idPenyerahBongkarFD")?.value || "",
+        tarikhSerah: document.getElementById("tarikhSerahBongkarFD")?.value || "",
+        masaSerah: document.getElementById("masaSerahBongkarFD")?.value || "",
+        namaPenerima: document.getElementById("namaPenerimaBongkarFD")?.value || "",
+        jawatanPenerima: document.getElementById("jawatanPenerimaBongkarFD")?.value || "",
+        idPenerima: document.getElementById("idPenerimaBongkarFD")?.value || "",
+        tarikhTerima: document.getElementById("tarikhTerimaBongkarFD")?.value || "",
+        masaTerima: document.getElementById("masaTerimaBongkarFD")?.value || ""
+      };
+      localStorage.setItem("myKS_metaBongkarFolioD", JSON.stringify(meta));
+    }
+
+    function muatkanDataFolioD() {
+      try {
+        const savedDocs = JSON.parse(localStorage.getItem("myKS_senaraiDokumenFolioD") || "[]");
+        if (Array.isArray(savedDocs)) {
+          senaraiDokumenFolioD = savedDocs;
+        }
+        const meta = JSON.parse(localStorage.getItem("myKS_metaBongkarFolioD") || "{}");
+        if (meta.namaPenyerah !== undefined) document.getElementById("namaPenyerahBongkarFD").value = meta.namaPenyerah;
+        if (meta.jawatanPenyerah !== undefined) document.getElementById("jawatanPenyerahBongkarFD").value = meta.jawatanPenyerah;
+        if (meta.idPenyerah !== undefined) document.getElementById("idPenyerahBongkarFD").value = meta.idPenyerah;
+        if (meta.tarikhSerah !== undefined) document.getElementById("tarikhSerahBongkarFD").value = meta.tarikhSerah;
+        if (meta.masaSerah !== undefined) document.getElementById("masaSerahBongkarFD").value = meta.masaSerah;
+
+        const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
+        document.getElementById("namaPenerimaBongkarFD").value = meta.namaPenerima || namaPegawai;
+        if (meta.jawatanPenerima) document.getElementById("jawatanPenerimaBongkarFD").value = meta.jawatanPenerima;
+        if (meta.idPenerima !== undefined) document.getElementById("idPenerimaBongkarFD").value = meta.idPenerima;
+        if (meta.tarikhTerima !== undefined) document.getElementById("tarikhTerimaBongkarFD").value = meta.tarikhTerima;
+        if (meta.masaTerima !== undefined) document.getElementById("masaTerimaBongkarFD").value = meta.masaTerima;
+      } catch (e) {}
+      renderJadualDokumenFD();
+    }
   </script>
 
   <!-- MODAL TAMBAH KESALAHAN / SEKSYEN (BUTIRAN KS) -->
@@ -6597,6 +7226,146 @@ Itu sahaja aduan saya.</textarea>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button type="button" class="btn btn-outline" onclick="batalBangsaLainPengaduFA()">Batal</button>
         <button type="button" class="btn btn-primary" onclick="simpanBangsaLainPengaduFA()">✔ Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / SUNTING DOKUMEN (FOLIO D — AKSES DARI MANA-MANA TAB) -->
+  <div id="modalTambahDokumenFD" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1120; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 580px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); max-height: 92vh; overflow-y: auto;">
+      <div id="tajukModalDokumenFD" style="font-size: 16px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;">
+        📁 Rekod Barang / Dokumen Diambil Milik (Folio D)
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 13px;">
+        <!-- PILIHAN PANTAS JENIS DOKUMEN & INDIVIDU DARI SISTEM -->
+        <div class="nested-2col">
+          <div class="form-group">
+            <label>Templat Dokumen (Pilihan Pantas)</label>
+            <select id="templatJenisDokumenFD" onchange="janaNamaDokumenDariTemplatFD()">
+              <option value="">-- Pilih Jenis Dokumen --</option>
+              <option value="SALINAN KAD PENGENALAN">Salinan Kad Pengenalan</option>
+              <option value="SURAT PERLANTIKAN JAWATAN BERDASARKAN KONTRAK">Surat Perlantikan / Kontrak</option>
+              <option value="APPLICATION FOR EMPLOYMENT">Borang Permohonan Kerja</option>
+              <option value="PENYATA GAJI">Penyata Gaji (Payslip)</option>
+              <option value="JADUAL KEDATANGAN / KAD PERAKAM WAKTU">Jadual Kedatangan / Kad Perakam Waktu</option>
+              <option value="SENARAI CUTI HARI KELEPASAN AM">Senarai Cuti Hari Kelepasan Am</option>
+              <option value="CARIAN SSM / PROFIL SYARIKAT">Carian SSM / Profil Syarikat</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Kaitkan Individu / Pihak (Dari Sistem)</label>
+            <select id="pilihIndividuDokumenFD" onchange="janaNamaDokumenDariTemplatFD()">
+              <option value="">-- Tiada / Umum --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Barang / Dokumen Yang Diambil Milik</label>
+          <textarea
+            id="inpNamaDokumenFD"
+            rows="2"
+            placeholder="Cth: SALINAN KAD PENGENALAN AZMI BIN ABDUL HAMID (NO. K/P:641105-01-6907)"
+            style="text-transform: uppercase;"
+          ></textarea>
+        </div>
+
+        <div class="nested-2col">
+          <div class="form-group">
+            <label>Bilangan Dokumen</label>
+            <input type="text" id="inpBilanganDokumenFD" value="1" placeholder="Cth: 1" />
+          </div>
+
+          <div class="form-group">
+            <label>Catatan</label>
+            <input
+              type="text"
+              id="inpCatatanDokumenFD"
+              list="senaraiCatatanDokumenFD"
+              value="Diserahkan oleh majikan"
+              placeholder="Cth: Diserahkan oleh majikan"
+            />
+            <datalist id="senaraiCatatanDokumenFD">
+              <option value="Diserahkan oleh majikan"></option>
+              <option value="Diserahkan oleh saksi"></option>
+              <option value="Diserahkan oleh pengadu"></option>
+              <option value="Diambil milik semasa pemeriksaan"></option>
+              <option value="Cetakan rasmi sistem"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;">
+          <input type="checkbox" id="chkSokonganKsModalFD" checked style="width: 17px; height: 17px; accent-color: #2563eb; cursor: pointer;" />
+          <label for="chkSokonganKsModalFD" style="margin: 0; cursor: pointer; color: #1e40af;">
+            Jadikan sebagai dokumen sokongan pertuduhan KS (Borang Bongkar)
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
+        <button type="button" class="btn btn-outline" onclick="tutupModalTambahDokumenFD()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="simpanDokumenFD()">✔ Simpan ke Folio D</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & CETAK BORANG BONGKAR (SEPERTI LAMPIRAN 2) -->
+  <div id="modalPratontonBongkar" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1130; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 860px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="font-size: 15.5px; font-weight: 700;">Pratonton Borang Bongkar (Folio D — Dokumen Sokongan KS)</div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px;" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-outline" style="padding: 6px 14px;" onclick="tutupModalPratontonBongkar()">Tutup</button>
+        </div>
+      </div>
+
+      <div id="kawasanCetakBorangBongkar" style="flex: 1; overflow-y: auto; padding: 28px 36px; background: #ffffff; color: #000000; font-family: Arial, sans-serif;">
+        <div style="text-align: center; margin-bottom: 14px;">
+          <div style="font-weight: 700; font-size: 13px; text-decoration: underline;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
+          <div style="font-weight: 700; font-size: 12.5px; text-decoration: underline;">(KEMENTERIAN SUMBER MANUSIA)</div>
+          <div style="font-weight: 700; font-size: 16px; margin-top: 12px; letter-spacing: 0.04em;">BORANG BONGKAR</div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12.5px;">
+          <tr>
+            <td style="border: none; padding: 3px 0; width: 210px; font-weight: 700;">PEJABAT TENAGA KERJA:</td>
+            <td style="border: none; padding: 3px 0; font-weight: 700;" id="cetakPejabatBongkarFD">-</td>
+          </tr>
+          <tr>
+            <td style="border: none; padding: 3px 0; font-weight: 700;">NAMA MAJIKAN/SYARIKAT:</td>
+            <td style="border: none; padding: 3px 0; font-weight: 700;" id="cetakNamaOksBongkarFD">-</td>
+          </tr>
+        </table>
+
+        <table class="bongkar-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
+          <thead>
+            <tr>
+              <th style="width: 48px;">BIL</th>
+              <th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th>
+              <th style="width: 105px;">BILANGAN DOKUMEN</th>
+              <th style="width: 165px;">CATATAN</th>
+            </tr>
+          </thead>
+          <tbody id="cetakTbodyBongkarFD"></tbody>
+        </table>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 24px; font-size: 12px; color: #334155;">
+          <div>
+            <div style="font-weight: 700; margin-bottom: 42px;">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div>
+            <div style="border-top: 1px dotted #334155; padding-top: 6px; text-align: center; line-height: 1.45;" id="cetakTandatanganPenyerahFD"></div>
+          </div>
+
+          <div>
+            <div style="font-weight: 700; margin-bottom: 42px;">DISERAH KEPADA/ DIAMBIL OLEH:</div>
+            <div style="border-top: 1px dotted #334155; padding-top: 6px; text-align: center; line-height: 1.45;" id="cetakTandatanganPenerimaFD"></div>
+          </div>
+        </div>
+
+        <div style="text-align: right; font-weight: 700; font-size: 12px; margin-top: 28px;">SULIT</div>
       </div>
     </div>
   </div>
