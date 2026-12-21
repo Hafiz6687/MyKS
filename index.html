@@ -6250,23 +6250,34 @@ Itu sahaja aduan saya.</textarea>
       return `${jam - 12}.${minit} malam`;
     }
 
-    function tambahKotakPeneranganFormFC(nilaiAwal = "") {
+    function tambahKotakPeneranganFormFC(nilaiAwal = "", masaAwal = "") {
       const bekas = document.getElementById("bekasPeneranganFormFC");
-      const bil = bekas.querySelectorAll(".kumpulan-penerangan-fc").length + 2;
 
       const wrapper = document.createElement("div");
       wrapper.className = "form-group kumpulan-penerangan-fc";
       wrapper.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <label>Penerangan Tambahan #${bil}</label>
-          <button
-            type="button"
-            class="btn btn-outline"
-            style="padding: 3px 9px; font-size: 11.5px; color: #dc2626; border-color: #fecaca; background-color: #fef2f2;"
-            onclick="this.closest('.kumpulan-penerangan-fc').remove()"
-          >
-            🗑️ Buang
-          </button>
+        <div class="form-grid" style="align-items: center; margin-bottom: 4px;">
+          <div class="nested-2col" style="align-items: center;">
+            <label style="margin: 0;">Penerangan Tambahan</label>
+            <div class="form-group" style="margin: 0;">
+              <input
+                type="time"
+                class="input-masa-tambahan-fc"
+                title="Masa bagi Penerangan Tambahan"
+              />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; align-items: center;">
+            <button
+              type="button"
+              class="btn btn-outline"
+              style="padding: 4px 10px; font-size: 11.5px; color: #dc2626; border-color: #fecaca; background-color: #fef2f2;"
+              onclick="this.closest('.kumpulan-penerangan-fc').remove()"
+            >
+              🗑️ Buang
+            </button>
+          </div>
         </div>
         <textarea
           class="input-penerangan-fc"
@@ -6277,7 +6288,9 @@ Itu sahaja aduan saya.</textarea>
         ></textarea>
       `;
 
-      const ta = wrapper.querySelector("textarea");
+      const inpMasa = wrapper.querySelector(".input-masa-tambahan-fc");
+      const ta = wrapper.querySelector(".input-penerangan-fc");
+      if (inpMasa) inpMasa.value = masaAwal || "";
       ta.value = nilaiAwal;
       bekas.appendChild(wrapper);
       autoMeluasTextarea(ta);
@@ -6313,9 +6326,24 @@ Itu sahaja aduan saya.</textarea>
       const masa = document.getElementById("masaSiasatanFC").value;
       const tajuk = document.getElementById("tajukButiranFC").value.trim().toUpperCase();
 
-      const senaraiPenerangan = Array.from(document.querySelectorAll("#bekasPeneranganFormFC .input-penerangan-fc"))
-        .map((ta) => ta.value.trim())
-        .filter(Boolean);
+      const semuaKotak = Array.from(document.querySelectorAll("#bekasPeneranganFormFC .form-group"));
+      const senaraiPenerangan = [];
+      const senaraiMasaTambahan = [];
+
+      const kotakUtama = document.querySelector("#bekasPeneranganFormFC > .form-group:not(.kumpulan-penerangan-fc) .input-penerangan-fc");
+      if (kotakUtama && kotakUtama.value.trim()) {
+        senaraiPenerangan.push(kotakUtama.value.trim());
+        senaraiMasaTambahan.push("");
+      }
+
+      document.querySelectorAll("#bekasPeneranganFormFC .kumpulan-penerangan-fc").forEach((blok) => {
+        const teks = blok.querySelector(".input-penerangan-fc")?.value.trim() || "";
+        const masaTamb = blok.querySelector(".input-masa-tambahan-fc")?.value || "";
+        if (teks) {
+          senaraiPenerangan.push(teks);
+          senaraiMasaTambahan.push(masaTamb);
+        }
+      });
 
       if (!tarikh && !tajuk && senaraiPenerangan.length === 0) {
         alert("Sila lengkapkan sekurang-kurangnya Tarikh, Tajuk Butiran, atau Penerangan.");
@@ -6326,7 +6354,8 @@ Itu sahaja aduan saya.</textarea>
         tarikh,
         masa,
         tajuk,
-        peneranganList: senaraiPenerangan
+        peneranganList: senaraiPenerangan,
+        masaTambahanList: senaraiMasaTambahan
       };
 
       if (indeksEditFolioC !== null && senaraiButiranFolioC[indeksEditFolioC]) {
@@ -6353,6 +6382,7 @@ Itu sahaja aduan saya.</textarea>
       bekas.innerHTML = "";
 
       const senarai = item.peneranganList && item.peneranganList.length > 0 ? item.peneranganList : [""];
+      const senaraiMasa = item.masaTambahanList || [];
       senarai.forEach((teks, i) => {
         if (i === 0) {
           const div = document.createElement("div");
@@ -6372,7 +6402,7 @@ Itu sahaja aduan saya.</textarea>
           bekas.appendChild(div);
           autoMeluasTextarea(ta);
         } else {
-          tambahKotakPeneranganFormFC(teks);
+          tambahKotakPeneranganFormFC(teks, senaraiMasa[i] || "");
         }
       });
 
@@ -6447,7 +6477,11 @@ Itu sahaja aduan saya.</textarea>
 
         const tdMasa = document.createElement("td");
         tdMasa.style.textAlign = "center";
-        tdMasa.textContent = formatMasaPaparanFC(item.masa);
+        const senaraiMasaPaparan = [
+          formatMasaPaparanFC(item.masa),
+          ...(item.masaTambahanList || []).slice(1).filter(Boolean).map((m) => formatMasaPaparanFC(m))
+        ].filter((m, i, arr) => !(i > 0 && m === "-"));
+        tdMasa.innerHTML = senaraiMasaPaparan.join("<br>");
 
         const tdButiran = document.createElement("td");
 
@@ -6467,9 +6501,10 @@ Itu sahaja aduan saya.</textarea>
           divP.className = "diari-penerangan header-editable";
           divP.contentEditable = "true";
           divP.spellcheck = false;
-          divP.textContent = teks;
+          const masaSub = pIdx > 0 && item.masaTambahanList?.[pIdx] ? `[${formatMasaPaparanFC(item.masaTambahanList[pIdx])}] ` : "";
+          divP.textContent = masaSub + teks;
           divP.title = "Klik untuk sunting penerangan secara terus";
-          divP.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divP.innerText, pIdx);
+          divP.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divP.innerText.replace(/^\[.*?\]\s*/, ""), pIdx);
           tdButiran.appendChild(divP);
         });
 
