@@ -2180,6 +2180,10 @@ Itu sahaja aduan saya.</textarea>
         inpTempatWakil1.value = namaPejabat;
         inpTempatWakil1.dataset.autoPejabat = "true";
       }
+      muatkanDataOksAutoSave();
+      muatkanDataKesalahanKS();
+      muatkanRekodFolioC();
+      muatkanDataFolioD();
     });
 
     function ambilNamaPejabatSidebar() {
@@ -4868,6 +4872,8 @@ Itu sahaja aduan saya.</textarea>
           setVal("masaAduanPenerimaFA", pa.masaAduan);
         }
 
+        if (ks.saksiUtama) tulisKadSaksiUtamaFA(ks.saksiUtama);
+
         const bekasSaksiTambahan = document.getElementById("senaraiSaksiTambahanFA");
         if (bekasSaksiTambahan) bekasSaksiTambahan.innerHTML = "";
         kaunterSaksiFA = 1;
@@ -4985,45 +4991,8 @@ Itu sahaja aduan saya.</textarea>
 
         const totalSaksi = 1 + (Array.isArray(ks.saksiTambahan) ? ks.saksiTambahan.length : 0);
         const totalWakil = 1 + (Array.isArray(ks.wakilOksTambahan) ? ks.wakilOksTambahan.length : 0);
-
-        resetBtnModal("btnQaPengaduFA", "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi["pengadu"] || []).length);
-
-        for (let i = 1; i <= totalSaksi; i++) {
-          resetBtnModal(`btnQaSaksiFA_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
-          resetBtnModal(`btnWarisSaksiFA_${i}`, "Maklumat Waris", !!rekodWarisSaksi[i]);
-          resetBtnModal(`btnPekerjaanSaksiFA_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[i]);
-
-          const jb = rekodJurubahasaSaksi[i];
-          resetBtnModal(`btnJurubahasaSaksiFA_${i}`, "Jurubahasa", !!jb);
-          const inpBahasa = document.getElementById(`bahasaSaksiFA_${i}`);
-          if (inpBahasa) {
-            if (jb) {
-              inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
-              inpBahasa.disabled = true;
-            } else {
-              inpBahasa.disabled = false;
-            }
-          }
-        }
-
-        for (let i = 1; i <= totalWakil; i++) {
-          const kunci = `wakil_${i}`;
-          resetBtnModal(`btnQaWakilOksFB_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
-          resetBtnModal(`btnWarisWakilOksFB_${i}`, "Maklumat Waris", !!rekodWarisSaksi[kunci]);
-          resetBtnModal(`btnPekerjaanWakilOksFB_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[kunci]);
-
-          const jb = rekodJurubahasaSaksi[kunci];
-          resetBtnModal(`btnJurubahasaWakilOksFB_${i}`, "Jurubahasa", !!jb);
-          const inpBahasa = document.getElementById(`bahasaWakilOksFB_${i}`);
-          if (inpBahasa) {
-            if (jb) {
-              inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
-              inpBahasa.disabled = true;
-            } else {
-              inpBahasa.disabled = false;
-            }
-          }
-        }
+        if (ks.wakilOksUtama) tulisKadWakilOksUtamaFB(ks.wakilOksUtama);
+        segerakLabelButangModalDariRekod(totalSaksi, totalWakil);
 
         return true;
       } catch (e) {
@@ -5757,6 +5726,7 @@ Itu sahaja aduan saya.</textarea>
             : labelAsal;
       }
 
+      simpanDrafMenyeluruhKS();
       document.getElementById("modalQaSiasatanSaksi").style.display = "none";
     }
 
@@ -7305,6 +7275,177 @@ Itu sahaja aduan saya.</textarea>
     let senaraiKertasSiasatan = [];
     let indeksEditKS = null;
 
+    function bacaKadSaksiUtamaFA() {
+      const getVal = (id) => document.getElementById(id)?.value ?? "";
+      return {
+        pegawaiMemeriksa: getVal("pegawaiMemeriksaSaksiFA"),
+        tempat: getVal("tempatPeriksaSaksiFA"),
+        tarikh: getVal("tarikhPeriksaSaksiFA"),
+        masa: getVal("masaPeriksaSaksiFA"),
+        bahasa: getVal("bahasaSaksiFA_1"),
+        jenisDaftar: getVal("jenisDaftarSaksiFA"),
+        noId: getVal("noIdSaksiFA"),
+        tel: getVal("telSaksiFA"),
+        telKerja: getVal("telKerjaSaksiFA"),
+        nama: getVal("namaSaksiFA"),
+        jawatan: getVal("jawatanSaksiFA"),
+        alamat1: getVal("alamatSaksiFA1"),
+        alamat2: getVal("alamatSaksiFA2"),
+        alamat3: getVal("alamatSaksiFA3"),
+        poskod: getVal("poskodSaksiFA"),
+        negeri: getVal("negeriSaksiFA"),
+        bandar: getVal("bandarSaksiFA"),
+        warganegara: getVal("warganegaraSaksiFA"),
+        bangsa: getVal("bangsaSaksiFA"),
+        bangsaManual: getVal("bangsaSaksiManualFA"),
+        jantina: getVal("jantinaSaksiFA"),
+        umur: getVal("umurSaksiFA")
+      };
+    }
+
+    function tulisKadSaksiUtamaFA(s) {
+      if (!s) return;
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && v !== undefined) el.value = v;
+      };
+      setVal("pegawaiMemeriksaSaksiFA", s.pegawaiMemeriksa);
+      setVal("tempatPeriksaSaksiFA", s.tempat);
+      setVal("tarikhPeriksaSaksiFA", s.tarikh);
+      setVal("masaPeriksaSaksiFA", s.masa);
+      setVal("bahasaSaksiFA_1", s.bahasa);
+      setVal("jenisDaftarSaksiFA", s.jenisDaftar);
+      if (s.jenisDaftar) kawalJenisDaftarSaksiFA();
+      setVal("noIdSaksiFA", s.noId);
+      setVal("telSaksiFA", s.tel);
+      setVal("telKerjaSaksiFA", s.telKerja);
+      setVal("namaSaksiFA", s.nama);
+      setVal("jawatanSaksiFA", s.jawatan);
+      setVal("alamatSaksiFA1", s.alamat1);
+      setVal("alamatSaksiFA2", s.alamat2);
+      setVal("alamatSaksiFA3", s.alamat3);
+      setVal("poskodSaksiFA", s.poskod);
+      setVal("negeriSaksiFA", s.negeri);
+      setVal("bandarSaksiFA", s.bandar);
+      setVal("warganegaraSaksiFA", s.warganegara);
+      setVal("bangsaSaksiFA", s.bangsa);
+      setVal("bangsaSaksiManualFA", s.bangsaManual);
+      setVal("jantinaSaksiFA", s.jantina);
+      setVal("umurSaksiFA", s.umur);
+    }
+
+    function bacaKadWakilOksUtamaFB() {
+      const getVal = (id) => document.getElementById(id)?.value ?? "";
+      return {
+        pegawaiMemeriksa: getVal("pegawaiMemeriksaWakilOksFB"),
+        tempat: getVal("tempatPeriksaWakilOksFB"),
+        tarikh: getVal("tarikhPeriksaWakilOksFB"),
+        masa: getVal("masaPeriksaWakilOksFB"),
+        bahasa: getVal("bahasaWakilOksFB_1"),
+        jenisDaftar: getVal("jenisDaftarWakilOksFB"),
+        noId: getVal("noIdWakilOksFB"),
+        tel: getVal("telWakilOksFB"),
+        telKerja: getVal("telKerjaWakilOksFB"),
+        nama: getVal("namaWakilOksFB"),
+        jawatan: getVal("jawatanWakilOksFB"),
+        alamat1: getVal("alamatWakilOksFB1"),
+        alamat2: getVal("alamatWakilOksFB2"),
+        alamat3: getVal("alamatWakilOksFB3"),
+        poskod: getVal("poskodWakilOksFB"),
+        negeri: getVal("negeriWakilOksFB"),
+        bandar: getVal("bandarWakilOksFB"),
+        warganegara: getVal("warganegaraWakilOksFB"),
+        bangsa: getVal("bangsaWakilOksFB"),
+        bangsaManual: getVal("bangsaWakilOksManualFB"),
+        jantina: getVal("jantinaWakilOksFB"),
+        umur: getVal("umurWakilOksFB")
+      };
+    }
+
+    function tulisKadWakilOksUtamaFB(w) {
+      if (!w) return;
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && v !== undefined) el.value = v;
+      };
+      setVal("pegawaiMemeriksaWakilOksFB", w.pegawaiMemeriksa);
+      setVal("tempatPeriksaWakilOksFB", w.tempat);
+      setVal("tarikhPeriksaWakilOksFB", w.tarikh);
+      setVal("masaPeriksaWakilOksFB", w.masa);
+      setVal("bahasaWakilOksFB_1", w.bahasa);
+      setVal("jenisDaftarWakilOksFB", w.jenisDaftar);
+      if (w.jenisDaftar) kawalJenisDaftarWakilOksFB(1);
+      setVal("noIdWakilOksFB", w.noId);
+      setVal("telWakilOksFB", w.tel);
+      setVal("telKerjaWakilOksFB", w.telKerja);
+      setVal("namaWakilOksFB", w.nama);
+      setVal("jawatanWakilOksFB", w.jawatan);
+      setVal("alamatWakilOksFB1", w.alamat1);
+      setVal("alamatWakilOksFB2", w.alamat2);
+      setVal("alamatWakilOksFB3", w.alamat3);
+      setVal("poskodWakilOksFB", w.poskod);
+      setVal("negeriWakilOksFB", w.negeri);
+      setVal("bandarWakilOksFB", w.bandar);
+      setVal("warganegaraWakilOksFB", w.warganegara);
+      setVal("bangsaWakilOksFB", w.bangsa);
+      setVal("bangsaWakilOksManualFB", w.bangsaManual);
+      setVal("jantinaWakilOksFB", w.jantina);
+      setVal("umurWakilOksFB", w.umur);
+    }
+
+    function segerakLabelButangModalDariRekod(totalSaksi, totalWakil) {
+      const resetBtnModal = (id, label, aktif, count = 0) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (id.startsWith("btnQa")) {
+          btn.textContent = count > 0 ? `${label} (${count})` : label;
+          return;
+        }
+        btn.textContent = aktif ? `${label} ✔` : label;
+        btn.classList.toggle("btn-primary", aktif);
+        btn.classList.toggle("btn-outline", !aktif);
+      };
+
+      resetBtnModal("btnQaPengaduFA", "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi["pengadu"] || []).length);
+
+      for (let i = 1; i <= totalSaksi; i++) {
+        resetBtnModal(`btnQaSaksiFA_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
+        resetBtnModal(`btnWarisSaksiFA_${i}`, "Maklumat Waris", !!rekodWarisSaksi[i]);
+        resetBtnModal(`btnPekerjaanSaksiFA_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[i]);
+
+        const jb = rekodJurubahasaSaksi[i];
+        resetBtnModal(`btnJurubahasaSaksiFA_${i}`, "Jurubahasa", !!jb);
+        const inpBahasa = document.getElementById(`bahasaSaksiFA_${i}`);
+        if (inpBahasa) {
+          if (jb) {
+            inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
+            inpBahasa.disabled = true;
+          } else {
+            inpBahasa.disabled = false;
+          }
+        }
+      }
+
+      for (let i = 1; i <= totalWakil; i++) {
+        const kunci = `wakil_${i}`;
+        resetBtnModal(`btnQaWakilOksFB_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
+        resetBtnModal(`btnWarisWakilOksFB_${i}`, "Maklumat Waris", !!rekodWarisSaksi[kunci]);
+        resetBtnModal(`btnPekerjaanWakilOksFB_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[kunci]);
+
+        const jb = rekodJurubahasaSaksi[kunci];
+        resetBtnModal(`btnJurubahasaWakilOksFB_${i}`, "Jurubahasa", !!jb);
+        const inpBahasa = document.getElementById(`bahasaWakilOksFB_${i}`);
+        if (inpBahasa) {
+          if (jb) {
+            inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
+            inpBahasa.disabled = true;
+          } else {
+            inpBahasa.disabled = false;
+          }
+        }
+      }
+    }
+
     function kumpulDataKSUntukSimpan() {
       const noKS = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
       const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "-";
@@ -7446,7 +7587,9 @@ Itu sahaja aduan saya.</textarea>
         ulasanPegawai: document.getElementById("ulasanPegawaiKS")?.value || "",
         pengadu: dataPengadu,
         penerimaAduan: dataPenerimaAduan,
+        saksiUtama: bacaKadSaksiUtamaFA(),
         saksiTambahan,
+        wakilOksUtama: bacaKadWakilOksUtamaFB(),
         wakilOksTambahan,
         folioC: JSON.parse(JSON.stringify(senaraiButiranFolioC)),
         dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
