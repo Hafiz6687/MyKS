@@ -768,9 +768,6 @@ Portal rasmi : jtksm.mohr.gov.my
       </div>
 
       <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <button type="button" class="btn btn-outline" onclick="ksBaruKosongkanDraf()">
-          + KS Baharu
-        </button>
         <button type="button" class="btn btn-primary" id="btnDaftarKS" onclick="daftarKertasSiasatan()">
           ✔ Daftar Kertas Siasatan
         </button>
@@ -2158,11 +2155,10 @@ Itu sahaja aduan saya.</textarea>
     document.addEventListener("DOMContentLoaded", () => {
       muatkanNamaPegawaiSidebar();
       muatkanInfoPejabatSidebar();
-      muatkanDataOksAutoSave();
-      muatkanDataKesalahanKS();
-      muatkanRekodFolioC();
-      muatkanDataFolioD();
       muatkanSenaraiKertasSiasatan();
+      renderJadualKesalahanKS();
+      paparJadualFolioC();
+      renderJadualDokumenFD();
       const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
       const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
@@ -2212,7 +2208,14 @@ Itu sahaja aduan saya.</textarea>
       } else {
         viewSenarai.style.display = "none";
         viewPendaftaran.style.display = "block";
-        if (btnDaftar) btnDaftar.style.display = "inline-flex";
+        if (!sedangBukaDariSenaraiKS) {
+          kosongkanBorangPendaftaranKS();
+        }
+        sedangBukaDariSenaraiKS = false;
+        if (btnDaftar) {
+          btnDaftar.style.display = "inline-flex";
+          btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+        }
       }
     }
 
@@ -7445,6 +7448,7 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
+      sedangBukaDariSenaraiKS = true;
       const menuBtnDaftar = document.querySelector('.menu-btn[onclick*="pendaftaran-ks"]');
       if (menuBtnDaftar) tukarPaparanMenu(menuBtnDaftar, "pendaftaran-ks");
 
@@ -7465,8 +7469,9 @@ Itu sahaja aduan saya.</textarea>
       renderSenaraiKertasSiasatan();
     }
 
-    function ksBaruKosongkanDraf() {
-      if (!confirm("Mulakan Kertas Siasatan baharu dan kosongkan draf semasa?")) return;
+    let sedangBukaDariSenaraiKS = false;
+
+    function kosongkanBorangPendaftaranKS() {
       indeksEditKS = null;
 
       const elNoKs = document.getElementById("noKsHeader");
@@ -7476,7 +7481,6 @@ Itu sahaja aduan saya.</textarea>
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
-      localStorage.removeItem("myKS_dataOksAutoSave");
       segerakSemuaMedanOks("KS");
 
       document.querySelectorAll('#aktaDropdown input[type="checkbox"]').forEach((cb) => {
@@ -7485,18 +7489,14 @@ Itu sahaja aduan saya.</textarea>
       updateSelectedAkta();
 
       senaraiKesalahanKS = [];
-      localStorage.removeItem("myKS_senaraiKesalahan");
-      localStorage.removeItem("myKS_ulasanPegawai");
       const elUlasan = document.getElementById("ulasanPegawaiKS");
       if (elUlasan) elUlasan.value = "";
       renderJadualKesalahanKS();
 
       senaraiButiranFolioC = [];
-      localStorage.removeItem("myKS_rekodFolioC");
       paparJadualFolioC();
 
       senaraiDokumenFolioD = [];
-      localStorage.removeItem("myKS_senaraiDokumenFolioD");
       renderJadualDokumenFD();
 
       const pIds = [
@@ -7575,9 +7575,6 @@ Itu sahaja aduan saya.</textarea>
         delete elButir.dataset.manualEdit;
         kemaskiniButirPengaduanFA(true);
       }
-
-      const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
 
       tukarTabKS("butiran-ks");
     }
