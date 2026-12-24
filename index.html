@@ -1615,6 +1615,7 @@ Itu sahaja aduan saya.</textarea>
                 <input
                   type="text"
                   id="tempatPeriksaWakilOksFB"
+                  oninput="this.dataset.autoPejabat='false'"
                   placeholder="Cth: Pejabat Tenaga Kerja Kluang"
                 />
               </div>
@@ -2174,6 +2175,11 @@ Itu sahaja aduan saya.</textarea>
       if (namaPegawai && inpPegawaiWakil1 && !inpPegawaiWakil1.value) {
         inpPegawaiWakil1.value = namaPegawai;
       }
+      const inpTempatWakil1 = document.getElementById("tempatPeriksaWakilOksFB");
+      if (namaPejabat && inpTempatWakil1 && !inpTempatWakil1.value) {
+        inpTempatWakil1.value = namaPejabat;
+        inpTempatWakil1.dataset.autoPejabat = "true";
+      }
     });
 
     function ambilNamaPejabatSidebar() {
@@ -2200,7 +2206,9 @@ Itu sahaja aduan saya.</textarea>
     function simpanInfoPejabatSidebar(el) {
       localStorage.setItem("myKS_infoPejabatSidebar", el.innerHTML);
       const namaPejabat = ambilNamaPejabatSidebar();
-      document.querySelectorAll('#tempatPeriksaSaksiFA, input[id^="tempatPeriksaSaksiFA_"]').forEach((inp) => {
+      document.querySelectorAll(
+        '#tempatPeriksaSaksiFA, input[id^="tempatPeriksaSaksiFA_"], #tempatPeriksaWakilOksFB, input[id^="tempatPeriksaWakilOksFB_"]'
+      ).forEach((inp) => {
         if (!inp.value || inp.dataset.autoPejabat === "true") {
           inp.value = namaPejabat;
           inp.dataset.autoPejabat = "true";
@@ -6389,26 +6397,21 @@ Itu sahaja aduan saya.</textarea>
 
       const kad = document.createElement("section");
       kad.className = "card kad-wakil-oks-tambahan";
-      kad.innerHTML = `
-        <div class="card-header">
-          <h2 class="card-title tajuk-wakil-oks-item">Maklumat OKS/Wakil OKS ${jumlahSemasa}</h2>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <button type="button" class="btn btn-outline" onclick="tambahKadWakilOksFB()">+ Tambah Wakil OKS</button>
-            <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamKadWakilOksFB(this)">
-              🗑️ Padam Wakil OKS
-            </button>
-          </div>
-        </div>
+      const namaPegawaiSemasa = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
+      const namaPejabatSemasa = ambilNamaPejabatSidebar();
 
-        <div class="form-grid" style="align-items: start;">
-          <div class="nested-2col">
-            <div class="form-group">
-              <label>Pegawai Yang Memeriksa</label>
-              <input type="text" id="pegawaiMemeriksaWakilOksFB_${idx}" value="${namaPegawaiSemasa}" placeholder="Nama Pegawai Yang Memeriksa" />
-            </div>
+      kad.innerHTML = `
+        ...
             <div class="form-group">
               <label>Tempat</label>
-              <input type="text" id="tempatPeriksaWakilOksFB_${idx}" placeholder="Cth: Pejabat Tenaga Kerja Kluang" />
+              <input
+                type="text"
+                id="tempatPeriksaWakilOksFB_${idx}"
+                value="${namaPejabatSemasa}"
+                data-auto-pejabat="true"
+                oninput="this.dataset.autoPejabat='false'"
+                placeholder="Cth: Pejabat Tenaga Kerja Kluang"
+              />
             </div>
           </div>
 
