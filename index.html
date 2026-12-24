@@ -2164,11 +2164,27 @@ Itu sahaja aduan saya.</textarea>
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
         inpPegawaiSaksi1.value = namaPegawai;
       }
+      const namaPejabat = ambilNamaPejabatSidebar();
+      const inpTempatSaksi1 = document.getElementById("tempatPeriksaSaksiFA");
+      if (namaPejabat && inpTempatSaksi1 && !inpTempatSaksi1.value) {
+        inpTempatSaksi1.value = namaPejabat;
+        inpTempatSaksi1.dataset.autoPejabat = "true";
+      }
       const inpPegawaiWakil1 = document.getElementById("pegawaiMemeriksaWakilOksFB");
       if (namaPegawai && inpPegawaiWakil1 && !inpPegawaiWakil1.value) {
         inpPegawaiWakil1.value = namaPegawai;
       }
     });
+
+    function ambilNamaPejabatSidebar() {
+      const el = document.getElementById("infoPejabatSidebar");
+      if (!el) return "";
+      const barisPertama = (el.innerText || "")
+        .split(/\r?\n/)
+        .map((b) => b.trim())
+        .find(Boolean);
+      return barisPertama || "";
+    }
 
     function simpanNamaPegawaiSidebar(el) {
       localStorage.setItem("myKS_namaPegawaiSidebar", el.textContent.trim());
@@ -2183,6 +2199,13 @@ Itu sahaja aduan saya.</textarea>
 
     function simpanInfoPejabatSidebar(el) {
       localStorage.setItem("myKS_infoPejabatSidebar", el.innerHTML);
+      const namaPejabat = ambilNamaPejabatSidebar();
+      document.querySelectorAll('#tempatPeriksaSaksiFA, input[id^="tempatPeriksaSaksiFA_"]').forEach((inp) => {
+        if (!inp.value || inp.dataset.autoPejabat === "true") {
+          inp.value = namaPejabat;
+          inp.dataset.autoPejabat = "true";
+        }
+      });
     }
 
     function muatkanInfoPejabatSidebar() {
@@ -5146,6 +5169,7 @@ Itu sahaja aduan saya.</textarea>
       const kad = document.createElement("section");
       kad.className = "card kad-saksi-tambahan";
       const namaPegawaiSemasa = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
+      const namaPejabatSemasa = ambilNamaPejabatSidebar();
 
       kad.innerHTML = `
         <div class="card-header">
@@ -5175,6 +5199,9 @@ Itu sahaja aduan saya.</textarea>
               <input
                 type="text"
                 id="tempatPeriksaSaksiFA_${idx}"
+                value="${namaPejabatSemasa}"
+                data-auto-pejabat="true"
+                oninput="this.dataset.autoPejabat='false'"
                 placeholder="Cth: Pejabat Tenaga Kerja Kluang"
               />
             </div>
