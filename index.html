@@ -7119,7 +7119,14 @@ Itu sahaja aduan saya.</textarea>
         wakilOksTambahan,
         folioC: JSON.parse(JSON.stringify(senaraiButiranFolioC)),
         dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
-        dataBongkar
+        dataBongkar,
+        rekodModal: {
+          qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
+          masaRpSelesai: JSON.parse(JSON.stringify(rekodMasaRpSelesaiSaksi)),
+          jurubahasa: JSON.parse(JSON.stringify(rekodJurubahasaSaksi)),
+          waris: JSON.parse(JSON.stringify(rekodWarisSaksi)),
+          pekerjaan: JSON.parse(JSON.stringify(rekodPekerjaanSaksi))
+        }
       };
     }
 
@@ -7371,6 +7378,73 @@ Itu sahaja aduan saya.</textarea>
         setVal("masaTerimaBongkarFD", b.masaTerima);
       }
 
+      Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
+      Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
+      Object.keys(rekodJurubahasaSaksi).forEach((k) => delete rekodJurubahasaSaksi[k]);
+      Object.keys(rekodWarisSaksi).forEach((k) => delete rekodWarisSaksi[k]);
+      Object.keys(rekodPekerjaanSaksi).forEach((k) => delete rekodPekerjaanSaksi[k]);
+
+      const rm = ks.rekodModal || {};
+      Object.assign(rekodQaSaksi, JSON.parse(JSON.stringify(rm.qa || {})));
+      Object.assign(rekodMasaRpSelesaiSaksi, JSON.parse(JSON.stringify(rm.masaRpSelesai || {})));
+      Object.assign(rekodJurubahasaSaksi, JSON.parse(JSON.stringify(rm.jurubahasa || {})));
+      Object.assign(rekodWarisSaksi, JSON.parse(JSON.stringify(rm.waris || {})));
+      Object.assign(rekodPekerjaanSaksi, JSON.parse(JSON.stringify(rm.pekerjaan || {})));
+
+      const resetBtnModal = (id, label, aktif, count = 0) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (id.startsWith("btnQa")) {
+          btn.textContent = count > 0 ? `${label} (${count})` : label;
+          return;
+        }
+        btn.textContent = aktif ? `${label} ✔` : label;
+        btn.classList.toggle("btn-primary", aktif);
+        btn.classList.toggle("btn-outline", !aktif);
+      };
+
+      const totalSaksi = 1 + (Array.isArray(ks.saksiTambahan) ? ks.saksiTambahan.length : 0);
+      const totalWakil = 1 + (Array.isArray(ks.wakilOksTambahan) ? ks.wakilOksTambahan.length : 0);
+
+      resetBtnModal("btnQaPengaduFA", "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi["pengadu"] || []).length);
+
+      for (let i = 1; i <= totalSaksi; i++) {
+        resetBtnModal(`btnQaSaksiFA_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
+        resetBtnModal(`btnWarisSaksiFA_${i}`, "Maklumat Waris", !!rekodWarisSaksi[i]);
+        resetBtnModal(`btnPekerjaanSaksiFA_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[i]);
+
+        const jb = rekodJurubahasaSaksi[i];
+        resetBtnModal(`btnJurubahasaSaksiFA_${i}`, "Jurubahasa", !!jb);
+        const inpBahasa = document.getElementById(`bahasaSaksiFA_${i}`);
+        if (inpBahasa) {
+          if (jb) {
+            inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
+            inpBahasa.disabled = true;
+          } else {
+            inpBahasa.disabled = false;
+          }
+        }
+      }
+
+      for (let i = 1; i <= totalWakil; i++) {
+        const kunci = `wakil_${i}`;
+        resetBtnModal(`btnQaWakilOksFB_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
+        resetBtnModal(`btnWarisWakilOksFB_${i}`, "Maklumat Waris", !!rekodWarisSaksi[kunci]);
+        resetBtnModal(`btnPekerjaanWakilOksFB_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[kunci]);
+
+        const jb = rekodJurubahasaSaksi[kunci];
+        resetBtnModal(`btnJurubahasaWakilOksFB_${i}`, "Jurubahasa", !!jb);
+        const inpBahasa = document.getElementById(`bahasaWakilOksFB_${i}`);
+        if (inpBahasa) {
+          if (jb) {
+            inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
+            inpBahasa.disabled = true;
+          } else {
+            inpBahasa.disabled = false;
+          }
+        }
+      }
+
       const menuBtnDaftar = document.querySelector('.menu-btn[onclick*="pendaftaran-ks"]');
       if (menuBtnDaftar) tukarPaparanMenu(menuBtnDaftar, "pendaftaran-ks");
 
@@ -7456,6 +7530,45 @@ Itu sahaja aduan saya.</textarea>
       const bekasWakilTambahan = document.getElementById("senaraiWakilOksTambahanFB");
       if (bekasWakilTambahan) bekasWakilTambahan.innerHTML = "";
       kaunterWakilOksFB = 1;
+
+      Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
+      Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
+      Object.keys(rekodJurubahasaSaksi).forEach((k) => delete rekodJurubahasaSaksi[k]);
+      Object.keys(rekodWarisSaksi).forEach((k) => delete rekodWarisSaksi[k]);
+      Object.keys(rekodPekerjaanSaksi).forEach((k) => delete rekodPekerjaanSaksi[k]);
+
+      [
+        ["btnQaPengaduFA", "📋 Rakaman Percakapan (RP)"],
+        ["btnQaSaksiFA_1", "📋 Rakaman Percakapan (RP)"],
+        ["btnQaWakilOksFB_1", "📋 Rakaman Percakapan (RP)"]
+      ].forEach(([id, label]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.textContent = label;
+      });
+
+      [
+        ["btnWarisSaksiFA_1", "Maklumat Waris"],
+        ["btnPekerjaanSaksiFA_1", "Maklumat Pekerjaan"],
+        ["btnJurubahasaSaksiFA_1", "Jurubahasa"],
+        ["btnWarisWakilOksFB_1", "Maklumat Waris"],
+        ["btnPekerjaanWakilOksFB_1", "Maklumat Pekerjaan"],
+        ["btnJurubahasaWakilOksFB_1", "Jurubahasa"]
+      ].forEach(([id, label]) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.textContent = label;
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-outline");
+        }
+      });
+
+      ["bahasaSaksiFA_1", "bahasaWakilOksFB_1"].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (inp) {
+          inp.disabled = false;
+          inp.value = "Bahasa Malaysia";
+        }
+      });
 
       const elButir = document.getElementById("butirPengaduanFA");
       if (elButir) {
