@@ -7134,16 +7134,34 @@ Itu sahaja aduan saya.</textarea>
     }
 
     function daftarKertasSiasatan() {
-      const rekod = kumpulDataKSUntukSimpan();
-
       if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
-        rekod.tarikhDaftar = senaraiKertasSiasatan[indeksEditKS].tarikhDaftar || rekod.tarikhDaftar;
-        rekod.masaDaftar = senaraiKertasSiasatan[indeksEditKS].masaDaftar || rekod.masaDaftar || "";
-        senaraiKertasSiasatan[indeksEditKS] = rekod;
-        indeksEditKS = null;
-      } else {
-        senaraiKertasSiasatan.unshift(rekod);
+        const noKsSemasa =
+          document.getElementById("noKsHeader")?.textContent.trim() ||
+          senaraiKertasSiasatan[indeksEditKS].noKS ||
+          "KKS/10103/2027/0001";
+
+        const labelEl = document.getElementById("labelNoKsPilihanModal");
+        if (labelEl) labelEl.textContent = noKsSemasa;
+
+        const blokInput = document.getElementById("blokInputNoKsBaharu");
+        const inpBaru = document.getElementById("inputNoKsBaharuModal");
+        const btnKemasKini = document.getElementById("btnPilihKemasKiniModal");
+        const btnDaftarBaru = document.getElementById("btnPilihDaftarBaruModal");
+
+        if (blokInput) blokInput.style.display = "none";
+        if (inpBaru) inpBaru.value = "";
+        if (btnKemasKini) {
+          btnKemasKini.textContent = "✔ Kemas Kini KS Ini";
+          btnKemasKini.onclick = simpanKemasKiniKSSediaAda;
+        }
+        if (btnDaftarBaru) btnDaftarBaru.style.display = "inline-flex";
+
+        document.getElementById("modalPilihanKemasKiniKS").style.display = "flex";
+        return;
       }
+
+      const rekod = kumpulDataKSUntukSimpan();
+      senaraiKertasSiasatan.unshift(rekod);
 
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
@@ -7152,6 +7170,78 @@ Itu sahaja aduan saya.</textarea>
       if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
 
       alert(`Kertas Siasatan (${rekod.noKS}) berjaya didaftarkan ke Senarai Kertas Siasatan.`);
+    }
+
+    function tutupModalPilihanKemasKiniKS() {
+      document.getElementById("modalPilihanKemasKiniKS").style.display = "none";
+    }
+
+    function paparInputNoKsBaharuModal() {
+      const blokInput = document.getElementById("blokInputNoKsBaharu");
+      const inpBaru = document.getElementById("inputNoKsBaharuModal");
+      const btnKemasKini = document.getElementById("btnPilihKemasKiniModal");
+      const btnDaftarBaru = document.getElementById("btnPilihDaftarBaruModal");
+
+      if (blokInput) blokInput.style.display = "block";
+      if (btnDaftarBaru) btnDaftarBaru.style.display = "none";
+      if (btnKemasKini) {
+        btnKemasKini.textContent = "✔ Simpan KS Baharu";
+        btnKemasKini.onclick = sahkanDaftarKKSBaharuDariModal;
+      }
+      if (inpBaru) {
+        inpBaru.value = "";
+        setTimeout(() => inpBaru.focus(), 40);
+      }
+    }
+
+    function simpanKemasKiniKSSediaAda() {
+      if (indeksEditKS === null || !senaraiKertasSiasatan[indeksEditKS]) return;
+
+      const rekodLama = senaraiKertasSiasatan[indeksEditKS];
+      const rekod = kumpulDataKSUntukSimpan();
+      rekod.tarikhDaftar = rekodLama.tarikhDaftar || rekod.tarikhDaftar;
+      rekod.masaDaftar = rekodLama.masaDaftar || rekod.masaDaftar || "";
+
+      senaraiKertasSiasatan[indeksEditKS] = rekod;
+      indeksEditKS = null;
+
+      localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+      renderSenaraiKertasSiasatan();
+      tutupModalPilihanKemasKiniKS();
+
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+
+      alert(`Kertas Siasatan (${rekod.noKS}) berjaya dikemas kini.`);
+    }
+
+    function sahkanDaftarKKSBaharuDariModal() {
+      const inpBaru = document.getElementById("inputNoKsBaharuModal");
+      const noKsBaharu = inpBaru ? inpBaru.value.trim().toUpperCase() : "";
+
+      if (!noKsBaharu) {
+        alert("Sila masukkan No. Kertas Siasatan yang baharu.");
+        if (inpBaru) inpBaru.focus();
+        return;
+      }
+
+      const elNoKs = document.getElementById("noKsHeader");
+      if (elNoKs) elNoKs.textContent = noKsBaharu;
+
+      const rekodBaharu = kumpulDataKSUntukSimpan();
+      rekodBaharu.noKS = noKsBaharu;
+
+      senaraiKertasSiasatan.unshift(rekodBaharu);
+      indeksEditKS = null;
+
+      localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+      renderSenaraiKertasSiasatan();
+      tutupModalPilihanKemasKiniKS();
+
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+
+      alert(`Kertas Siasatan baharu (${rekodBaharu.noKS}) berjaya didaftarkan tanpa menghapus draf sedia ada.`);
     }
 
     function muatkanSenaraiKertasSiasatan() {
@@ -8014,6 +8104,43 @@ Itu sahaja aduan saya.</textarea>
         </div>
 
         <div style="text-align: right; font-weight: 700; font-size: 12px; margin-top: 28px;">SULIT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PILIHAN KEMAS KINI KS ATAU DAFTAR BARU -->
+  <div id="modalPilihanKemasKiniKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 1140; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 520px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
+      <div style="font-size: 16px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;">
+        Pilihan Simpanan Kertas Siasatan
+      </div>
+
+      <p style="font-size: 13.5px; color: #334155; line-height: 1.5; margin-bottom: 12px;">
+        Anda sedang menyunting rekod sedia ada: <strong id="labelNoKsPilihanModal">-</strong>. Pilih tindakan yang dikehendaki:
+      </p>
+
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: #1e3a8a; line-height: 1.45; margin-bottom: 16px;">
+        <strong>Makluman:</strong> Jika anda memilih <strong>Daftar KS Baharu</strong>, semua maklumat draf/OKS/saksi/dokumen sedia ada <strong>tidak akan dihapus</strong> dan akan disimpan sebagai rekod baharu.
+      </div>
+
+      <div id="blokInputNoKsBaharu" style="display: none; margin-bottom: 16px;">
+        <label for="inputNoKsBaharuModal" style="display: block; margin-bottom: 6px;">No. Kertas Siasatan Baharu</label>
+        <input
+          type="text"
+          id="inputNoKsBaharuModal"
+          placeholder="Contoh: KKS/10103/2027/0002"
+          onkeydown="if(event.key === 'Enter'){ event.preventDefault(); sahkanDaftarKKSBaharuDariModal(); }"
+        />
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-outline" onclick="tutupModalPilihanKemasKiniKS()">Batal</button>
+        <button type="button" class="btn btn-outline" id="btnPilihDaftarBaruModal" onclick="paparInputNoKsBaharuModal()">
+          + Daftar KS Baharu
+        </button>
+        <button type="button" class="btn btn-primary" id="btnPilihKemasKiniModal" onclick="simpanKemasKiniKSSediaAda()">
+          ✔ Kemas Kini KS Ini
+        </button>
       </div>
     </div>
   </div>
