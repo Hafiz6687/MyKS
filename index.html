@@ -4846,6 +4846,12 @@ Itu sahaja aduan saya.</textarea>
           setVal("poskodPengaduFA", p.poskod);
           setVal("negeriPengaduFA", p.negeri);
           setVal("bandarPengaduFA", p.bandar);
+          setVal("alamatKerjaPengaduFA1", p.alamatKerja1);
+          setVal("alamatKerjaPengaduFA2", p.alamatKerja2);
+          setVal("alamatKerjaPengaduFA3", p.alamatKerja3);
+          setVal("poskodKerjaPengaduFA", p.poskodKerja);
+          setVal("negeriKerjaPengaduFA", p.negeriKerja);
+          setVal("bandarKerjaPengaduFA", p.bandarKerja);
           const elButir = document.getElementById("butirPengaduanFA");
           if (elButir && p.butirPengaduan) {
             elButir.value = p.butirPengaduan;
@@ -7576,6 +7582,12 @@ Itu sahaja aduan saya.</textarea>
         poskod: document.getElementById("poskodPengaduFA")?.value || "",
         negeri: document.getElementById("negeriPengaduFA")?.value || "",
         bandar: document.getElementById("bandarPengaduFA")?.value || "",
+        alamatKerja1: document.getElementById("alamatKerjaPengaduFA1")?.value || "",
+        alamatKerja2: document.getElementById("alamatKerjaPengaduFA2")?.value || "",
+        alamatKerja3: document.getElementById("alamatKerjaPengaduFA3")?.value || "",
+        poskodKerja: document.getElementById("poskodKerjaPengaduFA")?.value || "",
+        negeriKerja: document.getElementById("negeriKerjaPengaduFA")?.value || "",
+        bandarKerja: document.getElementById("bandarKerjaPengaduFA")?.value || "",
         butirPengaduan: document.getElementById("butirPengaduanFA")?.value || "",
         manualEdit: document.getElementById("butirPengaduanFA")?.dataset.manualEdit === "true"
       };
@@ -7850,6 +7862,12 @@ Itu sahaja aduan saya.</textarea>
         setVal("poskodPengaduFA", p.poskod);
         setVal("negeriPengaduFA", p.negeri);
         setVal("bandarPengaduFA", p.bandar);
+        setVal("alamatKerjaPengaduFA1", p.alamatKerja1);
+        setVal("alamatKerjaPengaduFA2", p.alamatKerja2);
+        setVal("alamatKerjaPengaduFA3", p.alamatKerja3);
+        setVal("poskodKerjaPengaduFA", p.poskodKerja);
+        setVal("negeriKerjaPengaduFA", p.negeriKerja);
+        setVal("bandarKerjaPengaduFA", p.bandarKerja);
         const elButir = document.getElementById("butirPengaduanFA");
         if (elButir) {
           elButir.value = p.butirPengaduan || "";
