@@ -757,12 +757,23 @@ Portal rasmi : jtksm.mohr.gov.my
   <main class="main-content">
 
     <!-- Header Kertas Siasatan & OKS -->
-    <header class="page-header">
-      <h1 class="page-title">
-        KERTAS SIASATAN: (<span class="ks-number header-editable" contenteditable="true" title="Klik untuk sunting No. Kertas Siasatan">KKS/10103/2027/0001</span>)
-      </h1>
-      <div class="page-subtitle">
-        OKS: <strong id="oksDisplay">-</strong>
+    <header class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+      <div>
+        <h1 class="page-title">
+          KERTAS SIASATAN: (<span class="ks-number header-editable" contenteditable="true" id="noKsHeader" title="Klik untuk sunting No. Kertas Siasatan">KKS/10103/2027/0001</span>)
+        </h1>
+        <div class="page-subtitle">
+          OKS: <strong id="oksDisplay">-</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-outline" onclick="ksBaruKosongkanDraf()">
+          + KS Baharu
+        </button>
+        <button type="button" class="btn btn-primary" id="btnDaftarKS" onclick="daftarKertasSiasatan()">
+          ✔ Daftar Kertas Siasatan
+        </button>
       </div>
     </header>
 
@@ -2119,7 +2130,7 @@ Itu sahaja aduan saya.</textarea>
               <th style="width: 14%; text-align: center;">Tindakan</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="tbodySenaraiKS">
             <tr>
               <td colspan="5" style="text-align: center; color: #64748b;">
                 Tiada kertas siasatan didaftarkan setakat ini.
@@ -2151,6 +2162,7 @@ Itu sahaja aduan saya.</textarea>
       muatkanDataKesalahanKS();
       muatkanRekodFolioC();
       muatkanDataFolioD();
+      muatkanSenaraiKertasSiasatan();
       const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim();
       const inpPegawaiSaksi1 = document.getElementById("pegawaiMemeriksaSaksiFA");
       if (namaPegawai && inpPegawaiSaksi1 && !inpPegawaiSaksi1.value) {
@@ -6969,6 +6981,271 @@ Itu sahaja aduan saya.</textarea>
         if (meta.masaTerima !== undefined) document.getElementById("masaTerimaBongkarFD").value = meta.masaTerima;
       } catch (e) {}
       renderJadualDokumenFD();
+    }
+
+    // 18. Pendaftaran & Pengurusan Senarai Kertas Siasatan
+    let senaraiKertasSiasatan = [];
+    let indeksEditKS = null;
+
+    function kumpulDataKSUntukSimpan() {
+      const noKS = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "-";
+
+      const senaraiSaksi = [];
+      const saksi1 = document.getElementById("namaSaksiFA")?.value.trim();
+      if (saksi1) senaraiSaksi.push(saksi1.toUpperCase());
+      document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad) => {
+        const n = kad.querySelector('input[id^="namaSaksiFA_"]')?.value.trim();
+        if (n) senaraiSaksi.push(n.toUpperCase());
+      });
+
+      const aktaDipilih = Array.from(
+        document.querySelectorAll('#aktaDropdown input[type="checkbox"]:checked')
+      ).map((cb) => cb.value);
+
+      const dataOks = {};
+      senaraiIdMedanOksKS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) dataOks[id] = el.value;
+      });
+
+      const dataBongkar = {
+        namaPenyerah: document.getElementById("namaPenyerahBongkarFD")?.value || "",
+        jawatanPenyerah: document.getElementById("jawatanPenyerahBongkarFD")?.value || "",
+        idPenyerah: document.getElementById("idPenyerahBongkarFD")?.value || "",
+        namaPenerima: document.getElementById("namaPenerimaBongkarFD")?.value || "",
+        jawatanPenerima: document.getElementById("jawatanPenerimaBongkarFD")?.value || "",
+        idPenerima: document.getElementById("idPenerimaBongkarFD")?.value || "",
+        tarikhTerima: document.getElementById("tarikhTerimaBongkarFD")?.value || "",
+        masaTerima: document.getElementById("masaTerimaBongkarFD")?.value || ""
+      };
+
+      const dataPengadu = {
+        jenisDaftar: document.getElementById("jenisDaftarPengaduFA")?.value || "",
+        noId: document.getElementById("noIdPengaduFA")?.value || "",
+        tel: document.getElementById("telPengaduFA")?.value || "",
+        telKerja: document.getElementById("telKerjaPengaduFA")?.value || "",
+        nama: document.getElementById("namaPengaduFA")?.value || "",
+        jawatan: document.getElementById("jawatanPengaduFA")?.value || "",
+        warganegara: document.getElementById("warganegaraPengaduFA")?.value || "",
+        bangsa: document.getElementById("bangsaPengaduFA")?.value || "",
+        jantina: document.getElementById("jantinaPengaduFA")?.value || "",
+        emel: document.getElementById("emelPengaduFA")?.value || "",
+        alamat1: document.getElementById("alamatPengaduFA1")?.value || "",
+        alamat2: document.getElementById("alamatPengaduFA2")?.value || "",
+        alamat3: document.getElementById("alamatPengaduFA3")?.value || "",
+        poskod: document.getElementById("poskodPengaduFA")?.value || "",
+        negeri: document.getElementById("negeriPengaduFA")?.value || "",
+        bandar: document.getElementById("bandarPengaduFA")?.value || "",
+        butirPengaduan: document.getElementById("butirPengaduanFA")?.value || ""
+      };
+
+      return {
+        noKS,
+        namaOks,
+        saksiRingkas: senaraiSaksi.length > 0 ? senaraiSaksi.join(", ") : "-",
+        tarikhDaftar: new Date().toISOString().slice(0, 10),
+        aktaDipilih,
+        dataOks,
+        kesalahan: JSON.parse(JSON.stringify(senaraiKesalahanKS)),
+        ulasanPegawai: document.getElementById("ulasanPegawaiKS")?.value || "",
+        pengadu: dataPengadu,
+        folioC: JSON.parse(JSON.stringify(senaraiButiranFolioC)),
+        dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
+        dataBongkar
+      };
+    }
+
+    function daftarKertasSiasatan() {
+      const rekod = kumpulDataKSUntukSimpan();
+
+      if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
+        rekod.tarikhDaftar = senaraiKertasSiasatan[indeksEditKS].tarikhDaftar || rekod.tarikhDaftar;
+        senaraiKertasSiasatan[indeksEditKS] = rekod;
+        indeksEditKS = null;
+      } else {
+        senaraiKertasSiasatan.unshift(rekod);
+      }
+
+      localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+      renderSenaraiKertasSiasatan();
+
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+
+      alert(`Kertas Siasatan (${rekod.noKS}) berjaya didaftarkan ke Senarai Kertas Siasatan.`);
+    }
+
+    function muatkanSenaraiKertasSiasatan() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("myKS_senaraiKertasSiasatan") || "[]");
+        if (Array.isArray(raw)) senaraiKertasSiasatan = raw;
+      } catch (e) {}
+      renderSenaraiKertasSiasatan();
+    }
+
+    function renderSenaraiKertasSiasatan() {
+      const tbody = document.getElementById("tbodySenaraiKS");
+      if (!tbody) return;
+
+      if (senaraiKertasSiasatan.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: #64748b;">
+              Tiada kertas siasatan didaftarkan setakat ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = senaraiKertasSiasatan
+        .map(
+          (ks, i) => `
+          <tr>
+            <td style="font-weight: 700; color: #2563eb;">${ks.noKS}</td>
+            <td style="font-weight: 600;">${ks.namaOks}</td>
+            <td>${ks.saksiRingkas || "-"}</td>
+            <td>${formatTarikhPaparanFC(ks.tarikhDaftar)}</td>
+            <td style="text-align: center;">
+              <div style="display: inline-flex; gap: 6px;">
+                <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;" onclick="bukaKertasSiasatan(${i})">Buka</button>
+                <button type="button" class="btn-sm-del" onclick="padamKertasSiasatan(${i})">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function bukaKertasSiasatan(idx) {
+      const ks = senaraiKertasSiasatan[idx];
+      if (!ks) return;
+
+      indeksEditKS = idx;
+      const elNoKs = document.getElementById("noKsHeader");
+      if (elNoKs) elNoKs.textContent = ks.noKS;
+
+      if (ks.dataOks) {
+        senaraiIdMedanOksKS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && ks.dataOks[id] !== undefined) el.value = ks.dataOks[id];
+        });
+        segerakSemuaMedanOks("KS");
+      }
+
+      const cbs = document.querySelectorAll('#aktaDropdown input[type="checkbox"]');
+      cbs.forEach((cb) => {
+        cb.checked = Array.isArray(ks.aktaDipilih) && ks.aktaDipilih.includes(cb.value);
+      });
+      updateSelectedAkta();
+
+      senaraiKesalahanKS = Array.isArray(ks.kesalahan) ? JSON.parse(JSON.stringify(ks.kesalahan)) : [];
+      renderJadualKesalahanKS();
+      const elUlasan = document.getElementById("ulasanPegawaiKS");
+      if (elUlasan) elUlasan.value = ks.ulasanPegawai || "";
+
+      if (ks.pengadu) {
+        const p = ks.pengadu;
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v !== undefined) el.value = v;
+        };
+        setVal("jenisDaftarPengaduFA", p.jenisDaftar);
+        setVal("noIdPengaduFA", p.noId);
+        setVal("telPengaduFA", p.tel);
+        setVal("telKerjaPengaduFA", p.telKerja);
+        setVal("namaPengaduFA", p.nama);
+        setVal("jawatanPengaduFA", p.jawatan);
+        setVal("warganegaraPengaduFA", p.warganegara);
+        setVal("jantinaPengaduFA", p.jantina);
+        setVal("emelPengaduFA", p.emel);
+        setVal("alamatPengaduFA1", p.alamat1);
+        setVal("alamatPengaduFA2", p.alamat2);
+        setVal("alamatPengaduFA3", p.alamat3);
+        setVal("poskodPengaduFA", p.poskod);
+        setVal("negeriPengaduFA", p.negeri);
+        setVal("bandarPengaduFA", p.bandar);
+        setVal("butirPengaduanFA", p.butirPengaduan);
+      }
+
+      senaraiButiranFolioC = Array.isArray(ks.folioC) ? JSON.parse(JSON.stringify(ks.folioC)) : [];
+      paparJadualFolioC();
+
+      senaraiDokumenFolioD = Array.isArray(ks.dokumenFolioD) ? JSON.parse(JSON.stringify(ks.dokumenFolioD)) : [];
+      renderJadualDokumenFD();
+
+      if (ks.dataBongkar) {
+        const b = ks.dataBongkar;
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v !== undefined) el.value = v;
+        };
+        setVal("namaPenyerahBongkarFD", b.namaPenyerah);
+        setVal("jawatanPenyerahBongkarFD", b.jawatanPenyerah);
+        setVal("idPenyerahBongkarFD", b.idPenyerah);
+        setVal("namaPenerimaBongkarFD", b.namaPenerima);
+        setVal("jawatanPenerimaBongkarFD", b.jawatanPenerima);
+        setVal("idPenerimaBongkarFD", b.idPenerima);
+        setVal("tarikhTerimaBongkarFD", b.tarikhTerima);
+        setVal("masaTerimaBongkarFD", b.masaTerima);
+      }
+
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
+
+      const menuBtnDaftar = document.querySelector('.menu-btn[onclick*="pendaftaran-ks"]');
+      if (menuBtnDaftar) tukarPaparanMenu(menuBtnDaftar, "pendaftaran-ks");
+      tukarTabKS("butiran-ks");
+    }
+
+    function padamKertasSiasatan(idx) {
+      if (!confirm("Padam rekod Kertas Siasatan ini daripada senarai?")) return;
+      senaraiKertasSiasatan.splice(idx, 1);
+      if (indeksEditKS === idx) indeksEditKS = null;
+      localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+      renderSenaraiKertasSiasatan();
+    }
+
+    function ksBaruKosongkanDraf() {
+      if (!confirm("Mulakan Kertas Siasatan baharu dan kosongkan draf semasa?")) return;
+      indeksEditKS = null;
+
+      const elNoKs = document.getElementById("noKsHeader");
+      if (elNoKs) elNoKs.textContent = "KKS/10103/2027/0001";
+
+      senaraiIdMedanOksKS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      localStorage.removeItem("myKS_dataOksAutoSave");
+      segerakSemuaMedanOks("KS");
+
+      document.querySelectorAll('#aktaDropdown input[type="checkbox"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      updateSelectedAkta();
+
+      senaraiKesalahanKS = [];
+      localStorage.removeItem("myKS_senaraiKesalahan");
+      localStorage.removeItem("myKS_ulasanPegawai");
+      const elUlasan = document.getElementById("ulasanPegawaiKS");
+      if (elUlasan) elUlasan.value = "";
+      renderJadualKesalahanKS();
+
+      senaraiButiranFolioC = [];
+      localStorage.removeItem("myKS_rekodFolioC");
+      paparJadualFolioC();
+
+      senaraiDokumenFolioD = [];
+      localStorage.removeItem("myKS_senaraiDokumenFolioD");
+      renderJadualDokumenFD();
+
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+
+      tukarTabKS("butiran-ks");
     }
   </script>
 
