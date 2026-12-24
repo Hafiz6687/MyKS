@@ -7082,6 +7082,21 @@ Itu sahaja aduan saya.</textarea>
         masaTerima: document.getElementById("masaTerimaBongkarFD")?.value || ""
       };
 
+      const dataPenerimaAduan = {
+        nama: document.getElementById("namaPenerimaAduanFA")?.value || "",
+        noMyKad: document.getElementById("noMyKadPenerimaAduanFA")?.value || "",
+        jawatan: document.getElementById("jawatanPenerimaAduanFA")?.value || "",
+        tel: document.getElementById("telPenerimaAduanFA")?.value || "",
+        alamat1: document.getElementById("alamatPenerimaAduanFA1")?.value || "",
+        alamat2: document.getElementById("alamatPenerimaAduanFA2")?.value || "",
+        alamat3: document.getElementById("alamatPenerimaAduanFA3")?.value || "",
+        poskod: document.getElementById("poskodPenerimaAduanFA")?.value || "",
+        negeri: document.getElementById("negeriPenerimaAduanFA")?.value || "",
+        bandar: document.getElementById("bandarPenerimaAduanFA")?.value || "",
+        tarikhAduan: document.getElementById("tarikhAduanPenerimaFA")?.value || "",
+        masaAduan: document.getElementById("masaAduanPenerimaFA")?.value || ""
+      };
+
       const dataPengadu = {
         jenisDaftar: document.getElementById("jenisDaftarPengaduFA")?.value || "",
         noId: document.getElementById("noIdPengaduFA")?.value || "",
@@ -7455,6 +7470,26 @@ Itu sahaja aduan saya.</textarea>
       senaraiDokumenFolioD = Array.isArray(ks.dokumenFolioD) ? JSON.parse(JSON.stringify(ks.dokumenFolioD)) : [];
       renderJadualDokumenFD();
 
+      if (ks.penerimaAduan) {
+        const pa = ks.penerimaAduan;
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v !== undefined) el.value = v;
+        };
+        setVal("namaPenerimaAduanFA", pa.nama);
+        setVal("noMyKadPenerimaAduanFA", pa.noMyKad);
+        setVal("jawatanPenerimaAduanFA", pa.jawatan);
+        setVal("telPenerimaAduanFA", pa.tel);
+        setVal("alamatPenerimaAduanFA1", pa.alamat1);
+        setVal("alamatPenerimaAduanFA2", pa.alamat2);
+        setVal("alamatPenerimaAduanFA3", pa.alamat3);
+        setVal("poskodPenerimaAduanFA", pa.poskod);
+        setVal("negeriPenerimaAduanFA", pa.negeri);
+        setVal("bandarPenerimaAduanFA", pa.bandar);
+        setVal("tarikhAduanPenerimaFA", pa.tarikhAduan);
+        setVal("masaAduanPenerimaFA", pa.masaAduan);
+      }
+
       if (ks.dataBongkar) {
         const b = ks.dataBongkar;
         const setVal = (id, v) => {
@@ -7593,7 +7628,11 @@ Itu sahaja aduan saya.</textarea>
         "jenisDaftarPengaduFA", "noIdPengaduFA", "telPengaduFA", "telKerjaPengaduFA",
         "namaPengaduFA", "jawatanPengaduFA", "jantinaPengaduFA", "umurPengaduFA",
         "emelPengaduFA", "alamatPengaduFA1", "alamatPengaduFA2", "alamatPengaduFA3",
-        "poskodPengaduFA", "negeriPengaduFA", "bandarPengaduFA", "bangsaPengaduManualFA"
+        "poskodPengaduFA", "negeriPengaduFA", "bandarPengaduFA", "bangsaPengaduManualFA",
+        "namaPenerimaAduanFA", "noMyKadPenerimaAduanFA", "jawatanPenerimaAduanFA",
+        "telPenerimaAduanFA", "alamatPenerimaAduanFA1", "alamatPenerimaAduanFA2",
+        "alamatPenerimaAduanFA3", "poskodPenerimaAduanFA", "negeriPenerimaAduanFA",
+        "bandarPenerimaAduanFA", "tarikhAduanPenerimaFA", "masaAduanPenerimaFA"
       ];
       pIds.forEach((id) => {
         const el = document.getElementById(id);
