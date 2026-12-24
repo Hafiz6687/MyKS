@@ -2203,13 +2203,16 @@ Itu sahaja aduan saya.</textarea>
 
       const viewPendaftaran = document.getElementById("view-pendaftaran-ks");
       const viewSenarai = document.getElementById("view-senarai-ks");
+      const btnDaftar = document.getElementById("btnDaftarKS");
 
       if (mod === "senarai-ks") {
         viewPendaftaran.style.display = "none";
         viewSenarai.style.display = "block";
+        if (btnDaftar) btnDaftar.style.display = "none";
       } else {
         viewSenarai.style.display = "none";
         viewPendaftaran.style.display = "block";
+        if (btnDaftar) btnDaftar.style.display = "inline-flex";
       }
     }
 
@@ -7351,11 +7354,15 @@ Itu sahaja aduan saya.</textarea>
         setVal("masaTerimaBongkarFD", b.masaTerima);
       }
 
-      const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
-
       const menuBtnDaftar = document.querySelector('.menu-btn[onclick*="pendaftaran-ks"]');
       if (menuBtnDaftar) tukarPaparanMenu(menuBtnDaftar, "pendaftaran-ks");
+
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (btnDaftar) {
+        btnDaftar.style.display = "inline-flex";
+        btnDaftar.textContent = "✔ Kemas Kini KS";
+      }
+
       tukarTabKS("butiran-ks");
     }
 
