@@ -1246,15 +1246,24 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <div>
+            <div style="display: grid; grid-template-columns: calc(105px + 1fr + 12px) 1fr; gap: 12px;">
               <button
                 type="button"
                 id="btnQaPengaduFA"
                 class="btn btn-primary"
-                style="width: 100%; height: 38px;"
+                style="width: 100%; height: 38px; padding: 0 10px;"
                 onclick="bukaModalQaPengadu()"
               >
                 📋 Rakaman Percakapan (RP)
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline"
+                style="width: 100%; height: 38px; padding: 0 10px;"
+                onclick="kemaskiniPantasDariKad()"
+              >
+                ✔ Kemas Kini
               </button>
             </div>
           </div>
@@ -1480,15 +1489,24 @@ Itu sahaja aduan saya.</textarea>
                 </button>
               </div>
 
-              <div>
+              <div class="nested-2col">
                 <button
                   type="button"
                   id="btnQaSaksiFA_1"
                   class="btn btn-primary"
-                  style="width: 100%; height: 38px;"
+                  style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
                   onclick="bukaModalQaSaksi(1)"
                 >
                   📋 Rakaman Percakapan (RP)
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px; padding: 0 8px;"
+                  onclick="kemaskiniPantasDariKad()"
+                >
+                  ✔ Kemas Kini
                 </button>
               </div>
             </div>
@@ -1810,15 +1828,24 @@ Itu sahaja aduan saya.</textarea>
                 </button>
               </div>
 
-              <div>
+              <div class="nested-2col">
                 <button
                   type="button"
                   id="btnQaWakilOksFB_1"
                   class="btn btn-primary"
-                  style="width: 100%; height: 38px;"
+                  style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
                   onclick="bukaModalQaWakilOks(1)"
                 >
                   📋 Rakaman Percakapan (RP)
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  style="width: 100%; height: 38px; padding: 0 8px;"
+                  onclick="kemaskiniPantasDariKad()"
+                >
+                  ✔ Kemas Kini
                 </button>
               </div>
             </div>
@@ -5383,16 +5410,26 @@ Itu sahaja aduan saya.</textarea>
               </button>
             </div>
 
-            <div>
+            <div class="nested-2col">
               <button
                 type="button"
                 id="btnQaSaksiFA_${idx}"
                 class="btn btn-primary"
-                style="width: 100%; height: 38px;"
+                style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;"
                 onclick="bukaModalQaSaksi(${idx})"
               >
                 📋 Rakaman Percakapan (RP)
               </button>
+
+              <button
+                type="button"
+                class="btn btn-outline"
+                style="width: 100%; height: 38px; padding: 0 8px;"
+                onclick="kemaskiniPantasDariKad()"
+              >
+                ✔ Kemas Kini
+              </button>
+            </div>
             </div>
           </div>
         </div>
@@ -6527,9 +6564,13 @@ Itu sahaja aduan saya.</textarea>
               </button>
             </div>
 
-            <div>
-              <button type="button" id="btnQaWakilOksFB_${idx}" class="btn btn-primary" style="width: 100%; height: 38px;" onclick="bukaModalQaWakilOks(${idx})">
+            <div class="nested-2col">
+              <button type="button" id="btnQaWakilOksFB_${idx}" class="btn btn-primary" style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;" onclick="bukaModalQaWakilOks(${idx})">
                 📋 Rakaman Percakapan (RP)
+              </button>
+
+              <button type="button" class="btn btn-outline" style="width: 100%; height: 38px; padding: 0 8px;" onclick="kemaskiniPantasDariKad()">
+                ✔ Kemas Kini
               </button>
             </div>
           </div>
@@ -7623,6 +7664,22 @@ Itu sahaja aduan saya.</textarea>
           pekerjaan: JSON.parse(JSON.stringify(rekodPekerjaanSaksi))
         }
       };
+    }
+
+    function kemaskiniPantasDariKad() {
+      simpanDrafMenyeluruhKS();
+      if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
+        const rekodLama = senaraiKertasSiasatan[indeksEditKS];
+        const rekod = kumpulDataKSUntukSimpan();
+        rekod.tarikhDaftar = rekodLama.tarikhDaftar || rekod.tarikhDaftar;
+        rekod.masaDaftar = rekodLama.masaDaftar || rekod.masaDaftar || "";
+        senaraiKertasSiasatan[indeksEditKS] = rekod;
+        localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+        renderSenaraiKertasSiasatan();
+        alert(`Maklumat Kertas Siasatan (${rekod.noKS}) berjaya dikemas kini.`);
+      } else {
+        daftarKertasSiasatan();
+      }
     }
 
     function daftarKertasSiasatan() {
