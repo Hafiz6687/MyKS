@@ -4743,102 +4743,6 @@ Itu sahaja aduan saya.</textarea>
     }
 
     const KEY_DRAF_MENYELURUH_KS = "myKS_drafMenyeluruhAutoSave";
-
-    function simpanDrafMenyeluruhKS() {
-      try {
-        const draf = kumpulDataKSUntukSimpan();
-        localStorage.setItem(KEY_DRAF_MENYELURUH_KS, JSON.stringify(draf));
-      } catch (e) {}
-    }
-
-    function muatkanDrafMenyeluruhKS() {
-      try {
-        const raw = localStorage.getItem(KEY_DRAF_MENYELURUH_KS);
-        if (!raw) return false;
-        const ks = JSON.parse(raw);
-        if (!ks || typeof ks !== "object") return false;
-
-        const elNoKs = document.getElementById("noKsHeader");
-        if (elNoKs && ks.noKS) elNoKs.textContent = ks.noKS;
-
-        if (ks.dataOks) {
-          senaraiIdMedanOksKS.forEach((id) => {
-            const el = document.getElementById(id);
-            if (el && ks.dataOks[id] !== undefined) el.value = ks.dataOks[id];
-          });
-          segerakSemuaMedanOks("KS");
-        }
-
-        if (ks.pengadu) {
-          const p = ks.pengadu;
-          const setVal = (id, v) => {
-            const el = document.getElementById(id);
-            if (el && v !== undefined) el.value = v;
-          };
-          setVal("jenisDaftarPengaduFA", p.jenisDaftar);
-          setVal("noIdPengaduFA", p.noId);
-          setVal("telPengaduFA", p.tel);
-          setVal("telKerjaPengaduFA", p.telKerja);
-          setVal("namaPengaduFA", p.nama);
-          setVal("jawatanPengaduFA", p.jawatan);
-          setVal("warganegaraPengaduFA", p.warganegara);
-          setVal("jantinaPengaduFA", p.jantina);
-          setVal("emelPengaduFA", p.emel);
-          setVal("alamatPengaduFA1", p.alamat1);
-          setVal("alamatPengaduFA2", p.alamat2);
-          setVal("alamatPengaduFA3", p.alamat3);
-          setVal("poskodPengaduFA", p.poskod);
-          setVal("negeriPengaduFA", p.negeri);
-          setVal("bandarPengaduFA", p.bandar);
-          const elButir = document.getElementById("butirPengaduanFA");
-          if (elButir && p.butirPengaduan) {
-            elButir.value = p.butirPengaduan;
-            elButir.dataset.manualEdit = p.manualEdit ? "true" : "false";
-          }
-        }
-
-        if (ks.penerimaAduan) {
-          const pa = ks.penerimaAduan;
-          const setVal = (id, v) => {
-            const el = document.getElementById(id);
-            if (el && v !== undefined) el.value = v;
-          };
-          setVal("namaPenerimaAduanFA", pa.nama);
-          setVal("noMyKadPenerimaAduanFA", pa.noMyKad);
-          setVal("jawatanPenerimaAduanFA", pa.jawatan);
-          setVal("telPenerimaAduanFA", pa.tel);
-          setVal("alamatPenerimaAduanFA1", pa.alamat1);
-          setVal("alamatPenerimaAduanFA2", pa.alamat2);
-          setVal("alamatPenerimaAduanFA3", pa.alamat3);
-          setVal("poskodPenerimaAduanFA", pa.poskod);
-          setVal("negeriPenerimaAduanFA", pa.negeri);
-          setVal("bandarPenerimaAduanFA", pa.bandar);
-          setVal("tarikhAduanPenerimaFA", pa.tarikhAduan);
-          setVal("masaAduanPenerimaFA", pa.masaAduan);
-        }
-
-        if (Array.isArray(ks.kesalahan)) {
-          senaraiKesalahanKS = JSON.parse(JSON.stringify(ks.kesalahan));
-          renderJadualKesalahanKS();
-        }
-        const elUlasan = document.getElementById("ulasanPegawaiKS");
-        if (elUlasan && ks.ulasanPegawai !== undefined) elUlasan.value = ks.ulasanPegawai;
-
-        if (Array.isArray(ks.folioC)) {
-          senaraiButiranFolioC = JSON.parse(JSON.stringify(ks.folioC));
-          paparJadualFolioC();
-        }
-        if (Array.isArray(ks.dokumenFolioD)) {
-          senaraiDokumenFolioD = JSON.parse(JSON.stringify(ks.dokumenFolioD));
-          renderJadualDokumenFD();
-        }
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    const KEY_DRAF_MENYELURUH_KS = "myKS_drafMenyeluruhAutoSave";
     const KEY_INDEKS_EDIT_AKTIF = "myKS_indeksEditAktif";
 
     function simpanDrafMenyeluruhKS() {
@@ -7437,6 +7341,7 @@ Itu sahaja aduan saya.</textarea>
 
       senaraiKertasSiasatan[indeksEditKS] = rekod;
       indeksEditKS = null;
+      localStorage.removeItem(KEY_INDEKS_EDIT_AKTIF);
 
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
@@ -7466,6 +7371,7 @@ Itu sahaja aduan saya.</textarea>
 
       senaraiKertasSiasatan.unshift(rekodBaharu);
       indeksEditKS = null;
+      localStorage.removeItem(KEY_INDEKS_EDIT_AKTIF);
 
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
@@ -7801,6 +7707,7 @@ Itu sahaja aduan saya.</textarea>
         btnDaftar.textContent = "✔ Kemas Kini KS";
       }
 
+      simpanDrafMenyeluruhKS();
       tukarTabKS("butiran-ks");
     }
 
