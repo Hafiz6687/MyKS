@@ -6401,7 +6401,22 @@ Itu sahaja aduan saya.</textarea>
       const namaPejabatSemasa = ambilNamaPejabatSidebar();
 
       kad.innerHTML = `
-        ...
+        <div class="card-header">
+          <h2 class="card-title tajuk-wakil-oks-item">Maklumat OKS/Wakil OKS ${jumlahSemasa}</h2>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn btn-outline" onclick="tambahKadWakilOksFB()">+ Tambah Wakil OKS</button>
+            <button type="button" class="btn btn-outline" style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamKadWakilOksFB(this)">
+              🗑️ Padam Wakil OKS
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="align-items: start;">
+          <div class="nested-2col">
+            <div class="form-group">
+              <label>Pegawai Yang Memeriksa</label>
+              <input type="text" id="pegawaiMemeriksaWakilOksFB_${idx}" value="${namaPegawaiSemasa}" placeholder="Nama Pegawai Yang Memeriksa" />
+            </div>
             <div class="form-group">
               <label>Tempat</label>
               <input
