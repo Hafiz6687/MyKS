@@ -2271,6 +2271,7 @@ Itu sahaja aduan saya.</textarea>
       if (namaTab === "folio-d") {
         segarkanDropdownPihakFolioD();
       }
+      simpanDrafMenyeluruhKS();
     }
 
     // 4. Auto-extract Nama Majikan / OKS ke Header
@@ -4993,6 +4994,9 @@ Itu sahaja aduan saya.</textarea>
         const totalWakil = 1 + (Array.isArray(ks.wakilOksTambahan) ? ks.wakilOksTambahan.length : 0);
         if (ks.wakilOksUtama) tulisKadWakilOksUtamaFB(ks.wakilOksUtama);
         segerakLabelButangModalDariRekod(totalSaksi, totalWakil);
+        if (ks.tabAktif && document.getElementById("tabPanel-" + ks.tabAktif)) {
+          tukarTabKS(ks.tabAktif);
+        }
 
         return true;
       } catch (e) {
@@ -5813,7 +5817,8 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
-      document.getElementById("modalJurubahasaSaksi").style.display = "none";
+      simpanDrafMenyeluruhKS();
+    document.getElementById("modalJurubahasaSaksi").style.display = "none";
     }
 
     function padamJurubahasaSaksiFA() {
@@ -5829,7 +5834,8 @@ Itu sahaja aduan saya.</textarea>
         btnTrigger.classList.remove("btn-primary");
         btnTrigger.classList.add("btn-outline");
       }
-      document.getElementById("modalJurubahasaSaksi").style.display = "none";
+      simpanDrafMenyeluruhKS();
+    document.getElementById("modalJurubahasaSaksi").style.display = "none";
     }
 
     function tutupModalJurubahasaSaksi() {
@@ -5882,7 +5888,8 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
-      document.getElementById("modalWarisSaksi").style.display = "none";
+      simpanDrafMenyeluruhKS();
+    document.getElementById("modalWarisSaksi").style.display = "none";
     }
 
     function tutupModalWarisSaksi() {
@@ -6020,7 +6027,8 @@ Itu sahaja aduan saya.</textarea>
         btnTrigger.classList.add("btn-primary");
       }
 
-      document.getElementById("modalPekerjaanSaksi").style.display = "none";
+      simpanDrafMenyeluruhKS();
+    document.getElementById("modalPekerjaanSaksi").style.display = "none";
     }
 
     function tutupModalPekerjaanSaksi() {
@@ -7594,6 +7602,7 @@ Itu sahaja aduan saya.</textarea>
         folioC: JSON.parse(JSON.stringify(senaraiButiranFolioC)),
         dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
         dataBongkar,
+        tabAktif: tabSemasaKS,
         rekodModal: {
           qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
           masaRpSelesai: JSON.parse(JSON.stringify(rekodMasaRpSelesaiSaksi)),
