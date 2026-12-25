@@ -8302,6 +8302,57 @@ Itu sahaja aduan saya.</textarea>
       }
     }
 
+    function ekstrakTarikhMulaKerjaDariRpSaksi(idxSaksi) {
+      if (!idxSaksi || !Array.isArray(rekodQaSaksi[idxSaksi])) return "";
+      const senaraiQa = rekodQaSaksi[idxSaksi];
+
+      const regexSoalanMula = /(mula\s+(?:bekerja|berkhidmat|bertugas|kerja)|tarikh\s+mula|tarikh\s+dilantik|tarikh\s+masuk\s+kerja)/i;
+      const regexTarikhMelayu = /\b(\d{1,2})\s+(Januari|Februari|Mac|April|Mei|Jun|Julai|Ogos|September|Oktober|November|Disember)\s+(\d{4})\b/i;
+      const regexTarikhNumerik = /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/;
+      const regexTarikhIso = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+
+      const tukarKeTarikhMelayu = (teks) => {
+        const mMelayu = teks.match(regexTarikhMelayu);
+        if (mMelayu) {
+          const hari = parseInt(mMelayu[1], 10);
+          const bulanPadan = BULAN_MELAYU_FE.find((b) => b.toLowerCase() === mMelayu[2].toLowerCase()) || mMelayu[2];
+          return `${hari} ${bulanPadan} ${mMelayu[3]}`;
+        }
+        const mNum = teks.match(regexTarikhNumerik);
+        if (mNum) {
+          const hari = parseInt(mNum[1], 10);
+          const bulan = BULAN_MELAYU_FE[parseInt(mNum[2], 10) - 1] || mNum[2];
+          return `${hari} ${bulan} ${mNum[3]}`;
+        }
+        const mIso = teks.match(regexTarikhIso);
+        if (mIso) {
+          return formatTarikhMelayuFE(mIso[0]);
+        }
+        return "";
+      };
+
+      // 1. Cari dahulu dalam pasangan Q&A yang soalannya bertanya tentang tarikh mula bekerja
+      for (const item of senaraiQa) {
+        if (regexSoalanMula.test(item.soalan || "")) {
+          const tarikhDitemui = tukarKeTarikhMelayu(item.jawapan || "");
+          if (tarikhDitemui) return tarikhDitemui;
+          const jBersih = (item.jawapan || "").trim().replace(/\.$/, "");
+          if (jBersih && jBersih.length <= 45) return jBersih;
+        }
+      }
+
+      // 2. Sandaran: imbas ayat dalam mana-mana jawapan yang menyebut "mula bekerja/berkhidmat/bertugas pada [tarikh]"
+      for (const item of senaraiQa) {
+        const mAyat = (item.jawapan || "").match(/(?:mula\s+(?:bekerja|berkhidmat|bertugas|kerja)|bermula)\s+(?:pada\s+|sejak\s+)?([^.,;]+)/i);
+        if (mAyat) {
+          const tarikhDitemui = tukarKeTarikhMelayu(mAyat[1]);
+          if (tarikhDitemui) return tarikhDitemui;
+        }
+      }
+
+      return "";
+    }
+
     function janaDrafFaktaKesFE() {
       const ctx = kumpulKonteksFolioE();
       const tarikhAduanTeks = formatTarikhMelayuFE(ctx.pengadu.tarikh);
@@ -8313,6 +8364,7 @@ Itu sahaja aduan saya.</textarea>
       const namaPekerja = s ? s.nama : "[NAMA PEKERJA / SAKSI]";
       const idPekerja = s && s.noId ? ` (No. K/P: ${s.noId})` : "";
       const jawatanPekerja = s && s.jawatan ? s.jawatan : "[Jawatan Pekerja]";
+      const tarikhMulaKerjaTeks = (s ? ekstrakTarikhMulaKerjaDariRpSaksi(s.idx) : "") || "[Tarikh Mula Kerja]";
 
       const hukumanTeks = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama";
 
@@ -8327,7 +8379,7 @@ Itu sahaja aduan saya.</textarea>
         </p>
 
         <p style="text-align: justify; margin-bottom: 16px;">
-          Siasatan mendapati OKS ada menggajikan pekerja bernama ${namaPekerja}${idPekerja} yang digajikan sebagai ${jawatanPekerja} yang ditempatkan di ${ctx.tempatKerjaSaksi} bermula pada [Tarikh Mula Kerja].
+          Siasatan mendapati OKS ada menggajikan pekerja bernama ${namaPekerja}${idPekerja} yang digajikan sebagai ${jawatanPekerja} yang ditempatkan di ${ctx.tempatKerjaSaksi} bermula pada ${tarikhMulaKerjaTeks}.
         </p>
 
         <p style="text-align: justify; margin-bottom: 16px;">
