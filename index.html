@@ -2277,9 +2277,14 @@ Itu sahaja aduan saya.</textarea>
                 <input type="text" id="amaunDendaPertuduhanFE" value="lima puluh ribu ringgit (RM50,000.00)" style="max-width: 300px;" oninput="simpanDataFolioE()" />
               </div>
 
-              <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('pertuduhan')">
-                Cetak Pertuduhan
-              </button>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px; color: #dc2626; border-color: #fecaca; background: #fef2f2;" onclick="kosongkanPertuduhanFE()">
+                  🗑️ Kosongkan
+                </button>
+                <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('pertuduhan')">
+                  Cetak Pertuduhan
+                </button>
+              </div>
             </div>
           </div>
 
@@ -2358,9 +2363,14 @@ Itu sahaja aduan saya.</textarea>
 
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <span class="helper-text">Nama TPR baharu yang ditaip akan disimpan secara automatik ke dalam senarai pilihan pantas.</span>
-              <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('izin')">
-                Cetak Surat Keizinan
-              </button>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px; color: #dc2626; border-color: #fecaca; background: #fef2f2;" onclick="kosongkanIzinFE()">
+                  🗑️ Kosongkan
+                </button>
+                <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('izin')">
+                  Cetak Surat Keizinan
+                </button>
+              </div>
             </div>
           </div>
 
@@ -8401,6 +8411,25 @@ Itu sahaja aduan saya.</textarea>
       if (!box) return;
       box.innerHTML = `
         <div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div>
+        <p style="text-align: justify; margin-bottom: 0;"><br></p>
+      `;
+      simpanDataFolioE();
+    }
+
+    function kosongkanPertuduhanFE() {
+      const box = document.getElementById("dokumenPertuduhanFE");
+      if (!box) return;
+      box.innerHTML = `
+        <div style="text-align: center; font-weight: 700; margin-bottom: 14px;">PP<br><br>LAWAN<br><br><span id="pertuduhanNamaOksPlaceholder">-</span></div>
+        <p style="text-align: justify; margin-bottom: 0;"><br></p>
+      `;
+      simpanDataFolioE();
+    }
+
+    function kosongkanIzinFE() {
+      const box = document.getElementById("dokumenIzinFE");
+      if (!box) return;
+      box.innerHTML = `
         <p style="text-align: justify; margin-bottom: 0;"><br></p>
       `;
       simpanDataFolioE();
