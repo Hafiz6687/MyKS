@@ -7822,14 +7822,23 @@ Itu sahaja aduan saya.</textarea>
 
     function kemaskiniPantasDariKad() {
       simpanDrafMenyeluruhKS();
-      if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
-        const rekodLama = senaraiKertasSiasatan[indeksEditKS];
-        const rekod = kumpulDataKSUntukSimpan();
+      const rekod = kumpulDataKSUntukSimpan();
+      const idxPadan =
+        indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]
+          ? indeksEditKS
+          : senaraiKertasSiasatan.findIndex((ks) => (ks.noKS || "").trim().toUpperCase() === rekod.noKS.toUpperCase());
+
+      if (idxPadan !== -1) {
+        const rekodLama = senaraiKertasSiasatan[idxPadan];
         rekod.tarikhDaftar = rekodLama.tarikhDaftar || rekod.tarikhDaftar;
         rekod.masaDaftar = rekodLama.masaDaftar || rekod.masaDaftar || "";
-        senaraiKertasSiasatan[indeksEditKS] = rekod;
+        senaraiKertasSiasatan[idxPadan] = rekod;
+        indeksEditKS = idxPadan;
+        localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, String(idxPadan));
         localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
         renderSenaraiKertasSiasatan();
+        const btnDaftar = document.getElementById("btnDaftarKS");
+        if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
         alert(`Maklumat Kertas Siasatan (${rekod.noKS}) berjaya dikemas kini.`);
       } else {
         daftarKertasSiasatan();
@@ -7837,12 +7846,18 @@ Itu sahaja aduan saya.</textarea>
     }
 
     function daftarKertasSiasatan() {
-      if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
-        const noKsSemasa =
-          document.getElementById("noKsHeader")?.textContent.trim() ||
-          senaraiKertasSiasatan[indeksEditKS].noKS ||
-          "KKS/10103/2027/0001";
+      const noKsSemasa =
+        document.getElementById("noKsHeader")?.textContent.trim() ||
+        "KKS/10103/2027/0001";
 
+      if (indeksEditKS === null) {
+        const idxSediaAda = senaraiKertasSiasatan.findIndex(
+          (ks) => (ks.noKS || "").trim().toUpperCase() === noKsSemasa.toUpperCase()
+        );
+        if (idxSediaAda !== -1) indeksEditKS = idxSediaAda;
+      }
+
+      if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
         const labelEl = document.getElementById("labelNoKsPilihanModal");
         if (labelEl) labelEl.textContent = noKsSemasa;
 
@@ -7865,16 +7880,17 @@ Itu sahaja aduan saya.</textarea>
 
       const rekod = kumpulDataKSUntukSimpan();
       senaraiKertasSiasatan.unshift(rekod);
+      indeksEditKS = 0;
+      localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, "0");
 
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
 
       const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+      if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
 
       alert(`Kertas Siasatan (${rekod.noKS}) berjaya didaftarkan ke Senarai Kertas Siasatan.`);
     }
-
     function tutupModalPilihanKemasKiniKS() {
       document.getElementById("modalPilihanKemasKiniKS").style.display = "none";
     }
@@ -7906,15 +7922,14 @@ Itu sahaja aduan saya.</textarea>
       rekod.masaDaftar = rekodLama.masaDaftar || rekod.masaDaftar || "";
 
       senaraiKertasSiasatan[indeksEditKS] = rekod;
-      indeksEditKS = null;
-      localStorage.removeItem(KEY_INDEKS_EDIT_AKTIF);
+      localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, String(indeksEditKS));
 
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
       tutupModalPilihanKemasKiniKS();
 
       const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+      if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
 
       alert(`Kertas Siasatan (${rekod.noKS}) berjaya dikemas kini.`);
     }
