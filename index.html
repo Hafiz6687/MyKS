@@ -1962,17 +1962,17 @@ Itu sahaja aduan saya.</textarea>
                   type="button"
                   id="btnPadamFormFC"
                   class="btn btn-outline"
-                  style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;"
+                  style="min-width: 112px; height: 38px; color: #dc2626; border-color: #fecaca; background-color: #fef2f2;"
                   onclick="resetBorangFolioC()"
                   title="Kosongkan semua maklumat dalam borang ini"
                 >
                   🗑️ Padam
                 </button>
-                <button type="button" id="btnBatalEditFC" class="btn btn-outline" style="display: none;" onclick="batalSuntingButiranFC()">
+                <button type="button" id="btnBatalEditFC" class="btn btn-outline" style="height: 38px; display: none;" onclick="batalSuntingButiranFC()">
                   Batal Sunting
                 </button>
-                <button type="button" id="btnSimpanButiranFC" class="btn btn-primary" onclick="simpanButiranSiasatanFC()">
-                  + Penerangan
+                <button type="button" id="btnSimpanButiranFC" class="btn btn-primary" style="min-width: 112px; height: 38px;" onclick="simpanButiranSiasatanFC()">
+                  + Diari
                 </button>
               </div>
             </div>
@@ -6759,7 +6759,7 @@ Itu sahaja aduan saya.</textarea>
       `;
 
       indeksEditFolioC = null;
-      document.getElementById("btnSimpanButiranFC").textContent = "+ Penerangan";
+      document.getElementById("btnSimpanButiranFC").textContent = "+ Diari";
       document.getElementById("btnBatalEditFC").style.display = "none";
     }
 
@@ -6848,7 +6848,7 @@ Itu sahaja aduan saya.</textarea>
         }
       });
 
-      document.getElementById("btnSimpanButiranFC").textContent = "✔ Kemas Kini Penerangan";
+      document.getElementById("btnSimpanButiranFC").textContent = "✔ Kemas Kini Diari";
       document.getElementById("btnBatalEditFC").style.display = "inline-flex";
       document.getElementById("tabPanel-folio-c").scrollIntoView({ behavior: "smooth", block: "start" });
     }
