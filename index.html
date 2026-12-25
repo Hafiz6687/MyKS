@@ -6850,6 +6850,17 @@ Itu sahaja aduan saya.</textarea>
       paparJadualFolioC();
     }
 
+    function padamSubPeneranganFolioC(idx, pIdx) {
+      const item = senaraiButiranFolioC[idx];
+      if (!item || !Array.isArray(item.peneranganList)) return;
+      item.peneranganList.splice(pIdx, 1);
+      if (Array.isArray(item.masaTambahanList)) {
+        item.masaTambahanList.splice(pIdx, 1);
+      }
+      simpanRekodFolioC();
+      paparJadualFolioC();
+    }
+
     function paparJadualFolioC() {
       const tbody = document.getElementById("tbodyButiranSiasatanFC");
       if (!tbody) return;
@@ -6867,7 +6878,12 @@ Itu sahaja aduan saya.</textarea>
 
       tbody.innerHTML = "";
       senaraiButiranFolioC.forEach((item, idx) => {
-        const tr = document.createElement("tr");
+        const senaraiP = Array.isArray(item.peneranganList) && item.peneranganList.length > 0
+          ? item.peneranganList
+          : [""];
+
+        // 1. BARIS UTAMA (Tarikh, Masa Mula, Tajuk & Penerangan Utama)
+        const trUtama = document.createElement("tr");
 
         const tdTarikh = document.createElement("td");
         tdTarikh.style.textAlign = "center";
@@ -6875,11 +6891,7 @@ Itu sahaja aduan saya.</textarea>
 
         const tdMasa = document.createElement("td");
         tdMasa.style.textAlign = "center";
-        const senaraiMasaPaparan = [
-          formatMasaPaparanFC(item.masa),
-          ...(item.masaTambahanList || []).slice(1).filter(Boolean).map((m) => formatMasaPaparanFC(m))
-        ].filter((m, i, arr) => !(i > 0 && m === "-"));
-        tdMasa.innerHTML = senaraiMasaPaparan.join("<br>");
+        tdMasa.textContent = formatMasaPaparanFC(item.masa);
 
         const tdButiran = document.createElement("td");
 
@@ -6894,25 +6906,26 @@ Itu sahaja aduan saya.</textarea>
           tdButiran.appendChild(divTajuk);
         }
 
-        (item.peneranganList || []).forEach((teks, pIdx) => {
-          const divP = document.createElement("div");
-          divP.className = "diari-penerangan header-editable";
-          divP.contentEditable = "true";
-          divP.spellcheck = false;
-          const masaSub = pIdx > 0 && item.masaTambahanList?.[pIdx] ? `[${formatMasaPaparanFC(item.masaTambahanList[pIdx])}] ` : "";
-          divP.textContent = masaSub + teks;
-          divP.title = "Klik untuk sunting penerangan secara terus";
-          divP.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divP.innerText.replace(/^\[.*?\]\s*/, ""), pIdx);
-          tdButiran.appendChild(divP);
-        });
+        if (senaraiP[0] !== "") {
+          const divP0 = document.createElement("div");
+          divP0.className = "diari-penerangan header-editable";
+          divP0.contentEditable = "true";
+          divP0.spellcheck = false;
+          divP0.textContent = senaraiP[0];
+          divP0.title = "Klik untuk sunting penerangan secara terus";
+          divP0.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divP0.innerText, 0);
+          tdButiran.appendChild(divP0);
+        }
 
-        const btnTambahSub = document.createElement("button");
-        btnTambahSub.type = "button";
-        btnTambahSub.className = "btn btn-outline";
-        btnTambahSub.style.cssText = "padding: 4px 10px; font-size: 11.5px; margin-top: 8px;";
-        btnTambahSub.textContent = "+ Penerangan";
-        btnTambahSub.onclick = () => tambahPeneranganTerusKeBarisFC(idx);
-        tdButiran.appendChild(btnTambahSub);
+        if (senaraiP.length === 1) {
+          const btnTambahSub = document.createElement("button");
+          btnTambahSub.type = "button";
+          btnTambahSub.className = "btn btn-outline";
+          btnTambahSub.style.cssText = "padding: 4px 10px; font-size: 11.5px; margin-top: 8px;";
+          btnTambahSub.textContent = "+ Penerangan";
+          btnTambahSub.onclick = () => tambahPeneranganTerusKeBarisFC(idx);
+          tdButiran.appendChild(btnTambahSub);
+        }
 
         const tdTindakan = document.createElement("td");
         tdTindakan.style.textAlign = "center";
@@ -6931,11 +6944,59 @@ Itu sahaja aduan saya.</textarea>
           </div>
         `;
 
-        tr.appendChild(tdTarikh);
-        tr.appendChild(tdMasa);
-        tr.appendChild(tdButiran);
-        tr.appendChild(tdTindakan);
-        tbody.appendChild(tr);
+        trUtama.appendChild(tdTarikh);
+        trUtama.appendChild(tdMasa);
+        trUtama.appendChild(tdButiran);
+        trUtama.appendChild(tdTindakan);
+        tbody.appendChild(trUtama);
+
+        // 2. BARIS BERASINGAN UNTUK SETIAP PENERANGAN TAMBAHAN (pIdx >= 1)
+        for (let pIdx = 1; pIdx < senaraiP.length; pIdx++) {
+          const trSub = document.createElement("tr");
+
+          const tdSubTarikh = document.createElement("td");
+          tdSubTarikh.style.textAlign = "center";
+          tdSubTarikh.textContent = "";
+
+          const tdSubMasa = document.createElement("td");
+          tdSubMasa.style.textAlign = "center";
+          const masaSubVal = item.masaTambahanList?.[pIdx] || "";
+          tdSubMasa.textContent = masaSubVal ? formatMasaPaparanFC(masaSubVal) : "-";
+
+          const tdSubButiran = document.createElement("td");
+          const divPSub = document.createElement("div");
+          divPSub.className = "diari-penerangan header-editable";
+          divPSub.contentEditable = "true";
+          divPSub.spellcheck = false;
+          divPSub.textContent = senaraiP[pIdx];
+          divPSub.title = "Klik untuk sunting penerangan tambahan secara terus";
+          divPSub.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divPSub.innerText, pIdx);
+          tdSubButiran.appendChild(divPSub);
+
+          if (pIdx === senaraiP.length - 1) {
+            const btnTambahSub = document.createElement("button");
+            btnTambahSub.type = "button";
+            btnTambahSub.className = "btn btn-outline";
+            btnTambahSub.style.cssText = "padding: 4px 10px; font-size: 11.5px; margin-top: 8px;";
+            btnTambahSub.textContent = "+ Penerangan";
+            btnTambahSub.onclick = () => tambahPeneranganTerusKeBarisFC(idx);
+            tdSubButiran.appendChild(btnTambahSub);
+          }
+
+          const tdSubTindakan = document.createElement("td");
+          tdSubTindakan.style.textAlign = "center";
+          tdSubTindakan.innerHTML = `
+            <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11.5px; width: 100%; color: #dc2626; border-color: #fecaca; background-color: #fef2f2;" onclick="padamSubPeneranganFolioC(${idx}, ${pIdx})" title="Padam penerangan tambahan ini">
+              🗑️ Padam
+            </button>
+          `;
+
+          trSub.appendChild(tdSubTarikh);
+          trSub.appendChild(tdSubMasa);
+          trSub.appendChild(tdSubButiran);
+          trSub.appendChild(tdSubTindakan);
+          tbody.appendChild(trSub);
+        }
       });
     }
 
