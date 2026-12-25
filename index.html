@@ -9809,46 +9809,48 @@ Itu sahaja aduan saya.</textarea>
 
       <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f1f5f9;"></div>
 
-      <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 7px;">
-            <label for="inputTarikhRpModal" style="margin: 0; font-size: 13px; color: #1e293b;">Tarikh</label>
+      <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="inputTarikhRpModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 105px;">Tarikh</label>
             <input
               type="text"
               id="inputTarikhRpModal"
               placeholder="Tarikh RP"
-              style="width: 145px;"
+              style="width: 150px;"
               onfocus="this.type='date'"
               onblur="if(!this.value) this.type='text'"
             />
           </div>
 
-          <div style="display: flex; align-items: center; gap: 7px;">
-            <label for="inputMasaRpMulaModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Mula)</label>
-            <input
-              type="text"
-              id="inputMasaRpMulaModal"
-              placeholder="Masa Mula"
-              style="width: 140px;"
-              onfocus="this.type='time'"
-              onblur="if(!this.value) this.type='text'"
-            />
-          </div>
+          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="inputMasaRpMulaModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 105px;">Masa (RP Mula)</label>
+              <input
+                type="text"
+                id="inputMasaRpMulaModal"
+                placeholder="Masa Mula"
+                style="width: 150px;"
+                onfocus="this.type='time'"
+                onblur="if(!this.value) this.type='text'"
+              />
+            </div>
 
-          <div style="display: flex; align-items: center; gap: 7px;">
-            <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Selesai)</label>
-            <input
-              type="text"
-              id="inputMasaRpSelesaiModal"
-              placeholder="Masa Selesai"
-              style="width: 140px;"
-              onfocus="this.type='time'"
-              onblur="if(!this.value) this.type='text'"
-            />
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Selesai)</label>
+              <input
+                type="text"
+                id="inputMasaRpSelesaiModal"
+                placeholder="Masa Selesai"
+                style="width: 150px;"
+                onfocus="this.type='time'"
+                onblur="if(!this.value) this.type='text'"
+              />
+            </div>
           </div>
         </div>
 
-        <div style="display: flex; gap: 10px;">
+        <div style="display: flex; gap: 10px; margin-left: auto;">
           <button type="button" class="btn btn-outline" onclick="tutupModalQaSaksi()">Tutup</button>
           <button type="button" class="btn btn-primary" onclick="simpanQaSaksiModal()">✔ Simpan Q&A</button>
         </div>
