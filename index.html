@@ -2080,9 +2080,9 @@ Itu sahaja aduan saya.</textarea>
               <div style="font-size: 13px; font-weight: 700; color: #1e293b;">DISERAHKAN OLEH / DIAMBIL DARIPADA:</div>
 
               <div class="form-group">
-                <label>Pilih Pihak dari Sistem (Auto-Isi)</label>
+                <label>Pilih Pihak dari Folio B (Auto-Isi)</label>
                 <select id="pilihPenyerahSistemFD" onchange="autoIsiPenyerahDariSistemFD(this.value)">
-                  <option value="">-- Pilih Pengadu / Saksi / OKS (atau isi manual di bawah) --</option>
+                  <option value="">-- Pilih OKS / Wakil OKS dari Folio B --</option>
                 </select>
               </div>
 
@@ -2144,7 +2144,7 @@ Itu sahaja aduan saya.</textarea>
                     style="width: 100%; height: 38px; padding: 0 10px; font-size: 13px;"
                     onclick="bukaModalPratontonBongkar()"
                   >
-                    🖨️ Pratonton / Cetak Borang Bongkar
+                    Borang Bongkar
                   </button>
                 </div>
               </div>
@@ -7527,24 +7527,71 @@ Itu sahaja aduan saya.</textarea>
       return senarai;
     }
 
+    function kumpulSenaraiPihakFolioB() {
+      const senaraiFB = [];
+
+      const namaWakil1 = document.getElementById("namaWakilOksFB")?.value.trim();
+      if (namaWakil1) {
+        senaraiFB.push({
+          label: `OKS / Wakil OKS 1: ${namaWakil1.toUpperCase()}`,
+          nama: namaWakil1.toUpperCase(),
+          jawatan: document.getElementById("jawatanWakilOksFB")?.value.trim().toUpperCase() || "",
+          noId: document.getElementById("noIdWakilOksFB")?.value.trim() || ""
+        });
+      }
+
+      document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
+        const inpNama = kad.querySelector('input[id^="namaWakilOksFB_"]');
+        const inpJawatan = kad.querySelector('input[id^="jawatanWakilOksFB_"]');
+        const inpId = kad.querySelector('input[id^="noIdWakilOksFB_"]');
+        const nama = inpNama?.value.trim();
+        if (nama) {
+          senaraiFB.push({
+            label: `OKS / Wakil OKS ${i + 2}: ${nama.toUpperCase()}`,
+            nama: nama.toUpperCase(),
+            jawatan: inpJawatan?.value.trim().toUpperCase() || "",
+            noId: inpId?.value.trim() || ""
+          });
+        }
+      });
+
+      return senaraiFB;
+    }
+
     function segarkanDropdownPihakFolioD() {
-      const senarai = kumpulSenaraiPihakDalamSistem();
+      const senaraiSemua = kumpulSenaraiPihakDalamSistem();
+      const senaraiFB = kumpulSenaraiPihakFolioB();
       const selPenyerah = document.getElementById("pilihPenyerahSistemFD");
       const selIndividu = document.getElementById("pilihIndividuDokumenFD");
 
       if (selPenyerah) {
-        selPenyerah.innerHTML = '<option value="">-- Pilih Pengadu / Saksi / OKS (atau isi manual di bawah) --</option>';
-        senarai.forEach((p, i) => {
+        selPenyerah.innerHTML = '<option value="">-- Pilih OKS / Wakil OKS dari Folio B --</option>';
+        senaraiFB.forEach((p, i) => {
           const opt = document.createElement("option");
           opt.value = i;
           opt.textContent = p.label;
           selPenyerah.appendChild(opt);
         });
+
+        // Jika Folio B hanya mempunyai 1 orang, auto-extract Nama Penyerah, Jawatan & No. MyKad/Pasport
+        if (senaraiFB.length === 1) {
+          selPenyerah.value = "0";
+          const inpNama = document.getElementById("namaPenyerahBongkarFD");
+          const inpJawatan = document.getElementById("jawatanPenyerahBongkarFD");
+          const inpId = document.getElementById("idPenyerahBongkarFD");
+          if (inpNama && (!inpNama.value.trim() || inpNama.dataset.autoFolioB === "true")) {
+            inpNama.value = senaraiFB[0].nama;
+            inpJawatan.value = senaraiFB[0].jawatan;
+            inpId.value = senaraiFB[0].noId;
+            inpNama.dataset.autoFolioB = "true";
+            simpanDataBongkarFD();
+          }
+        }
       }
 
       if (selIndividu) {
         selIndividu.innerHTML = '<option value="">-- Tiada / Umum (Syarikat OKS) --</option>';
-        senarai.forEach((p, i) => {
+        senaraiSemua.forEach((p, i) => {
           const opt = document.createElement("option");
           opt.value = i;
           opt.textContent = p.label;
@@ -7555,11 +7602,15 @@ Itu sahaja aduan saya.</textarea>
 
     function autoIsiPenyerahDariSistemFD(indeksStr) {
       if (indeksStr === "") return;
-      const senarai = kumpulSenaraiPihakDalamSistem();
-      const p = senarai[parseInt(indeksStr, 10)];
+      const senaraiFB = kumpulSenaraiPihakFolioB();
+      const p = senaraiFB[parseInt(indeksStr, 10)];
       if (!p) return;
 
-      document.getElementById("namaPenyerahBongkarFD").value = p.nama;
+      const inpNama = document.getElementById("namaPenyerahBongkarFD");
+      if (inpNama) {
+        inpNama.value = p.nama;
+        inpNama.dataset.autoFolioB = "true";
+      }
       document.getElementById("jawatanPenyerahBongkarFD").value = p.jawatan;
       document.getElementById("idPenyerahBongkarFD").value = p.noId;
       simpanDataBongkarFD();
@@ -7848,6 +7899,7 @@ Itu sahaja aduan saya.</textarea>
         if (meta.tarikhTerima !== undefined) document.getElementById("tarikhTerimaBongkarFD").value = meta.tarikhTerima;
         if (meta.masaTerima !== undefined) document.getElementById("masaTerimaBongkarFD").value = meta.masaTerima;
       } catch (e) {}
+      segarkanDropdownPihakFolioD();
       renderJadualDokumenFD();
     }
 
