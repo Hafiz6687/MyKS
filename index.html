@@ -6817,7 +6817,27 @@ Itu sahaja aduan saya.</textarea>
       const item = senaraiButiranFolioC[idx];
       if (!item) return;
       if (!Array.isArray(item.peneranganList)) item.peneranganList = [];
-      item.peneranganList.push("Taipkan penerangan tambahan di sini...");
+      if (!Array.isArray(item.masaTambahanList)) item.masaTambahanList = [];
+      while (item.masaTambahanList.length < item.peneranganList.length) {
+        item.masaTambahanList.push("");
+      }
+      const pIdxBaru = item.peneranganList.length;
+      item.peneranganList.push("");
+      item.masaTambahanList.push("");
+      simpanRekodFolioC();
+      paparJadualFolioC();
+
+      const elMasaBaru = document.getElementById(`masaSubFC_${idx}_${pIdxBaru}`);
+      if (elMasaBaru) {
+        elMasaBaru.focus();
+      }
+    }
+
+    function kemaskiniMasaSubFolioC(idx, pIdx, nilaiMasa) {
+      const item = senaraiButiranFolioC[idx];
+      if (!item) return;
+      if (!Array.isArray(item.masaTambahanList)) item.masaTambahanList = [];
+      item.masaTambahanList[pIdx] = nilaiMasa || "";
       simpanRekodFolioC();
       paparJadualFolioC();
     }
@@ -6961,16 +6981,56 @@ Itu sahaja aduan saya.</textarea>
           const tdSubMasa = document.createElement("td");
           tdSubMasa.style.textAlign = "center";
           const masaSubVal = item.masaTambahanList?.[pIdx] || "";
-          tdSubMasa.textContent = masaSubVal ? formatMasaPaparanFC(masaSubVal) : "-";
+
+          const inpSubMasa = document.createElement("input");
+          inpSubMasa.id = `masaSubFC_${idx}_${pIdx}`;
+          inpSubMasa.type = masaSubVal ? "text" : "time";
+          inpSubMasa.value = masaSubVal ? formatMasaPaparanFC(masaSubVal) : "";
+          inpSubMasa.style.cssText =
+            "width: 100%; text-align: center; padding: 5px 6px; font-size: 13px; border: 1px dashed #93c5fd; border-radius: 6px; background: #f8fafc; color: #0f172a; cursor: pointer;";
+          inpSubMasa.title = "Klik untuk pilih atau sunting masa penerangan tambahan";
+          inpSubMasa.onfocus = function () {
+            this.type = "time";
+            this.value = masaSubVal || "";
+          };
+          inpSubMasa.onchange = function () {
+            kemaskiniMasaSubFolioC(idx, pIdx, this.value);
+          };
+          inpSubMasa.onblur = function () {
+            if (!this.value) {
+              kemaskiniMasaSubFolioC(idx, pIdx, "");
+            } else {
+              this.type = "text";
+              this.value = formatMasaPaparanFC(this.value);
+            }
+          };
+          tdSubMasa.appendChild(inpSubMasa);
 
           const tdSubButiran = document.createElement("td");
           const divPSub = document.createElement("div");
           divPSub.className = "diari-penerangan header-editable";
           divPSub.contentEditable = "true";
           divPSub.spellcheck = false;
-          divPSub.textContent = senaraiP[pIdx];
+          divPSub.textContent = senaraiP[pIdx] || "Taipkan penerangan tambahan di sini...";
+          if (!senaraiP[pIdx]) divPSub.style.color = "#94a3b8";
           divPSub.title = "Klik untuk sunting penerangan tambahan secara terus";
-          divPSub.oninput = () => kemaskiniTeksInlineFolioC(idx, "penerangan", divPSub.innerText, pIdx);
+          divPSub.onfocus = function () {
+            if (this.textContent.trim() === "Taipkan penerangan tambahan di sini...") {
+              this.textContent = "";
+              this.style.color = "#0f172a";
+            }
+          };
+          divPSub.oninput = function () {
+            this.style.color = "#0f172a";
+            kemaskiniTeksInlineFolioC(idx, "penerangan", this.innerText, pIdx);
+          };
+          divPSub.onblur = function () {
+            if (!this.textContent.trim()) {
+              this.textContent = "Taipkan penerangan tambahan di sini...";
+              this.style.color = "#94a3b8";
+              kemaskiniTeksInlineFolioC(idx, "penerangan", "", pIdx);
+            }
+          };
           tdSubButiran.appendChild(divPSub);
 
           if (pIdx === senaraiP.length - 1) {
