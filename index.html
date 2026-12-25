@@ -7531,7 +7531,7 @@ Itu sahaja aduan saya.</textarea>
         return {
           tarikh: ctx.pengadu.tarikh || "",
           masa: ctx.pengadu.masaMula || "",
-          tajuk: "MERREKOD PERCAKAPAN",
+          tajuk: "MEREKOD PERCAKAPAN",
           peneranganList: [
             `Merekod percakapan Pengadu, ${ctx.pengadu.nama || "[NAMA PENGADU]"}${idTeks}, ${ctx.pengadu.jawatan}, ${ctx.pengadu.alamatKerja}.`,
             "Selesai merekod percakapan."
@@ -7549,7 +7549,7 @@ Itu sahaja aduan saya.</textarea>
         return {
           tarikh: s.tarikh || "",
           masa: s.masaMula || "",
-          tajuk: "MERREKOD PERCAKAPAN",
+          tajuk: "MEREKOD PERCAKAPAN",
           peneranganList: [
             `Merekod percakapan pekerja kepada ${ctx.namaOks}, ${s.nama}${idTeks}${jawatanTeks}.`,
             "Selesai merekod percakapan."
@@ -7567,7 +7567,7 @@ Itu sahaja aduan saya.</textarea>
         return {
           tarikh: w.tarikh || "",
           masa: w.masaMula || "",
-          tajuk: "MERREKOD PERCAKAPAN",
+          tajuk: "MEREKOD PERCAKAPAN",
           peneranganList: [
             `Merekod percakapan wakil majikan ${ctx.namaOks}, ${w.nama}${idTeks}${jawatanTeks}.`,
             "Selesai merekod percakapan."
@@ -7593,20 +7593,20 @@ Itu sahaja aduan saya.</textarea>
 
       const optPengadu = document.createElement("option");
       optPengadu.value = "rp_pengadu";
-      optPengadu.textContent = `2. MERREKOD PERCAKAPAN PENGADU — ${ctx.pengadu.nama || "(Belum diisi di Folio A)"}`;
+      optPengadu.textContent = `2. MEREKOD PERCAKAPAN PENGADU — ${ctx.pengadu.nama || "(Belum diisi di Folio A)"}`;
       sel.appendChild(optPengadu);
 
       ctx.senaraiSaksi.forEach((s) => {
         const opt = document.createElement("option");
         opt.value = `rp_saksi_${s.idx}`;
-        opt.textContent = `3. MERREKOD PERCAKAPAN SAKSI ${s.idx} — ${s.nama}`;
+        opt.textContent = `3. MEREKOD PERCAKAPAN SAKSI ${s.idx} — ${s.nama}`;
         sel.appendChild(opt);
       });
 
       ctx.senaraiWakil.forEach((w) => {
         const opt = document.createElement("option");
         opt.value = `rp_wakil_${w.idx}`;
-        opt.textContent = `4. MERREKOD PERCAKAPAN WAKIL OKS ${w.idx} — ${w.nama}`;
+        opt.textContent = `4. MEREKOD PERCAKAPAN WAKIL OKS ${w.idx} — ${w.nama}`;
         sel.appendChild(opt);
       });
     }
