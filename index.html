@@ -1577,18 +1577,33 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <div>
-              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Alamat Majikan / OKS</div>
-              <div
-                id="paparAlamatOksFB"
-                class="header-editable"
-                contenteditable="true"
-                spellcheck="false"
-                style="font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.55; white-space: pre-line; min-height: 85px;"
-                oninput="kemaskiniDariPaparanOksFB('alamat', this.innerText)"
-                onblur="kemaskiniDariPaparanOksFB('alamat', this.innerText, true)"
-                title="Klik untuk sunting Alamat Majikan / OKS"
-              >-</div>
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: -4px;">Alamat Majikan / OKS</div>
+              <div class="address-stack" style="gap: 10px;">
+                <input type="text" id="alamatOksFB1" placeholder="Alamat Majikan / OKS (Baris 1)" oninput="segerakSemuaMedanOks('FB')" />
+                <input type="text" id="alamatOksFB2" placeholder="Baris 2" oninput="segerakSemuaMedanOks('FB')" />
+                <input type="text" id="alamatOksFB3" placeholder="Baris 3" oninput="segerakSemuaMedanOks('FB')" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="poskodOksFB"
+                    placeholder="Poskod"
+                    maxlength="5"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); autoPoskodKS(this.value, 'negeriOksFB', 'bandarOksFB'); segerakSemuaMedanOks('FB');"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="negeriOksFB" placeholder="Negeri" oninput="segerakSemuaMedanOks('FB')" />
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="bandarOksFB" placeholder="Bandar" oninput="segerakSemuaMedanOks('FB')" />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -6092,6 +6107,23 @@ Itu sahaja aduan saya.</textarea>
     ];
 
     function segerakSemuaMedanOks(sumber) {
+      const padananAlamatFB = [
+        ["alamatOksKS1", "alamatOksFB1"],
+        ["alamatOksKS2", "alamatOksFB2"],
+        ["alamatOksKS3", "alamatOksFB3"],
+        ["poskodOks1", "poskodOksFB"],
+        ["negeriOks1", "negeriOksFB"],
+        ["bandarOks1", "bandarOksFB"]
+      ];
+
+      if (sumber === "FB") {
+        padananAlamatFB.forEach(([idKS, idFB]) => {
+          const elKS = document.getElementById(idKS);
+          const elFB = document.getElementById(idFB);
+          if (elKS && elFB) elKS.value = elFB.value;
+        });
+      }
+
       const dataSimpan = {};
       senaraiIdMedanOksKS.forEach((idKS) => {
         const elKS = document.getElementById(idKS);
@@ -6102,6 +6134,7 @@ Itu sahaja aduan saya.</textarea>
       syncOksName(namaOks);
       kemaskiniPaparanKadOksFB(dataSimpan);
       localStorage.setItem("myKS_dataOksAutoSave", JSON.stringify(dataSimpan));
+      if (typeof simpanDrafMenyeluruhKS === "function") simpanDrafMenyeluruhKS();
     }
 
     function kemaskiniPaparanKadOksFB(data) {
@@ -6123,17 +6156,20 @@ Itu sahaja aduan saya.</textarea>
       if (elTel && document.activeElement !== elTel) {
         elTel.textContent = data["telOksKS"]?.trim() || "-";
       }
-      if (elAlamat && document.activeElement !== elAlamat) {
-        const barisPoskodBandar = [data["poskodOks1"]?.trim(), data["bandarOks1"]?.trim()].filter(Boolean).join(" ");
-        const barisAlamat = [
-          data["alamatOksKS1"]?.trim(),
-          data["alamatOksKS2"]?.trim(),
-          data["alamatOksKS3"]?.trim(),
-          barisPoskodBandar,
-          data["negeriOks1"]?.trim()
-        ].filter(Boolean);
-        elAlamat.innerText = barisAlamat.length > 0 ? barisAlamat.join("\n") : "-";
-      }
+      const padananAlamatFB = [
+        ["alamatOksKS1", "alamatOksFB1"],
+        ["alamatOksKS2", "alamatOksFB2"],
+        ["alamatOksKS3", "alamatOksFB3"],
+        ["poskodOks1", "poskodOksFB"],
+        ["negeriOks1", "negeriOksFB"],
+        ["bandarOks1", "bandarOksFB"]
+      ];
+      padananAlamatFB.forEach(([idKS, idFB]) => {
+        const elFB = document.getElementById(idFB);
+        if (elFB && document.activeElement !== elFB) {
+          elFB.value = data[idKS] || "";
+        }
+      });
     }
 
     function kemaskiniDariPaparanOksFB(jenisMedan, nilaiTeks, formatSemula = false) {
