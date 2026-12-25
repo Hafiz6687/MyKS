@@ -1958,6 +1958,16 @@ Itu sahaja aduan saya.</textarea>
               </button>
 
               <div style="display: flex; gap: 8px;">
+                <button
+                  type="button"
+                  id="btnPadamFormFC"
+                  class="btn btn-outline"
+                  style="color: #dc2626; border-color: #fecaca; background-color: #fef2f2;"
+                  onclick="resetBorangFolioC()"
+                  title="Kosongkan semua maklumat dalam borang ini"
+                >
+                  🗑️ Padam
+                </button>
                 <button type="button" id="btnBatalEditFC" class="btn btn-outline" style="display: none;" onclick="batalSuntingButiranFC()">
                   Batal Sunting
                 </button>
@@ -6726,6 +6736,9 @@ Itu sahaja aduan saya.</textarea>
     }
 
     function resetBorangFolioC() {
+      const selTemplat = document.getElementById("pilihTemplatAutoFC");
+      if (selTemplat) selTemplat.value = "";
+
       document.getElementById("tarikhSiasatanFC").value = "";
       document.getElementById("masaSiasatanFC").value = "";
       document.getElementById("tajukButiranFC").value = "";
@@ -6735,6 +6748,7 @@ Itu sahaja aduan saya.</textarea>
         <div class="form-group">
           <label>Penerangan kepada Tajuk Butiran</label>
           <textarea
+            id="textareaPeneranganUtamaFC"
             class="input-penerangan-fc"
             rows="3"
             placeholder="Taipkan penerangan terperinci tindakan siasatan di sini..."
