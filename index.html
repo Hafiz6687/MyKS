@@ -1879,12 +1879,25 @@ Itu sahaja aduan saya.</textarea>
       <div id="tabPanel-folio-c" class="cards-stack" style="display: none;">
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Butir-butir Siasatan (Folio C)</h2>
-            <span class="helper-text">Rekod kronologi tindakan siasatan mengikut tarikh & masa (auto-simpan)</span>
+            <div>
+              <h2 class="card-title">Butir-butir Siasatan (Folio C)</h2>
+              <span class="helper-text">Rekod kronologi tindakan siasatan mengikut tarikh & masa (auto-simpan)</span>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="janaSemuaKronologiAutoFC()" title="Jana terus kronologi Arahan Ketua Pejabat & Merekod Percakapan dari Butiran KS, Folio A & Folio B">
+              ⚡ Jana Draf Auto dari Sistem
+            </button>
           </div>
 
           <!-- BORANG INPUT BUTIR-BUTIR SIASATAN -->
           <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin-bottom: 20px;">
+            <!-- PILIHAN TEMPLAT AUTO-ISI DARI BUTIRAN KS / FOLIO A / FOLIO B -->
+            <div class="form-group" style="margin-bottom: 14px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px;">
+              <label style="color: #1e40af;">⚡ Auto-Isi dari Rekod Sistem (Butiran KS, Folio A & Folio B)</label>
+              <select id="pilihTemplatAutoFC" onchange="gunaTemplatAutoFC(this.value)">
+                <option value="">-- Pilih Tindakan untuk Auto-Isi (Arahan Ketua Pejabat / Merekod Percakapan...) --</option>
+              </select>
+            </div>
+
             <div class="form-grid" style="align-items: start; margin-bottom: 14px;">
               <!-- LAJUR KIRI: TARIKH & MASA -->
               <div class="nested-2col">
@@ -1910,11 +1923,25 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
+            <!-- CIP SISIPAN PANTAS DI ATAS KOTAK PENERANGAN -->
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 11.5px; font-weight: 700; color: #475569;">Sisip Pantas:</span>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('namaOks')">+ Nama OKS</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('noDaftarOks')">+ No. Daftar OKS</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('alamatOks')">+ Alamat OKS</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('kesalahan')">+ Kesalahan Diadukan</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('pengadu')">+ Butiran Pengadu</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('saksi1')">+ Saksi 1</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('wakil1')">+ Wakil OKS 1</button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 9px; font-size: 11.5px;" onclick="sisipTeksKePeneranganFC('pejabat')">+ Nama Pejabat</button>
+            </div>
+
             <!-- BEKAS PENERANGAN KEPADA TAJUK BUTIRAN -->
             <div id="bekasPeneranganFormFC" style="display: flex; flex-direction: column; gap: 12px;">
               <div class="form-group">
                 <label>Penerangan kepada Tajuk Butiran</label>
                 <textarea
+                  id="textareaPeneranganUtamaFC"
                   class="input-penerangan-fc"
                   rows="3"
                   placeholder="Taipkan penerangan terperinci tindakan siasatan di sini..."
@@ -2308,6 +2335,9 @@ Itu sahaja aduan saya.</textarea>
         if (panel) panel.style.display = idTab === namaTab ? "flex" : "none";
       });
 
+      if (namaTab === "folio-c") {
+        segarkanDropdownTemplatFolioC();
+      }
       if (namaTab === "folio-d") {
         segarkanDropdownPihakFolioD();
       }
@@ -7074,6 +7104,333 @@ Itu sahaja aduan saya.</textarea>
           paparJadualFolioC();
         }
       } catch (e) {}
+    }
+
+    function kumpulKonteksSistemUntukFolioC() {
+      const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "[NAMA MAJIKAN / OKS]";
+      const noDaftarOks = document.getElementById("noDaftarOksKS")?.value.trim().toUpperCase() || "";
+      const alamatOks = [
+        document.getElementById("alamatOksKS1")?.value.trim(),
+        document.getElementById("alamatOksKS2")?.value.trim(),
+        document.getElementById("alamatOksKS3")?.value.trim(),
+        [document.getElementById("poskodOks1")?.value.trim(), document.getElementById("bandarOks1")?.value.trim()].filter(Boolean).join(" "),
+        document.getElementById("negeriOks1")?.value.trim()
+      ].filter(Boolean).join(", ").toUpperCase() || "[ALAMAT OKS]";
+
+      const teksKesalahanList = senaraiKesalahanKS
+        .map((k) => (k.perihal || "").trim().replace(/\.$/, ""))
+        .filter(Boolean)
+        .map((p) => p.charAt(0).toLowerCase() + p.slice(1));
+      const teksKesalahan = teksKesalahanList.length > 0
+        ? teksKesalahanList.join(" dan ")
+        : "[nyatakan kesalahan yang diadukan]";
+
+      const pejabatRaw = ambilNamaPejabatSidebar() || "Pejabat Tenaga Kerja Kluang";
+      const pejabatTitle = pejabatRaw
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+      const namaPengadu = document.getElementById("namaPengaduFA")?.value.trim() || "";
+      const idPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "";
+      const jawatanPengadu = document.getElementById("jawatanPengaduFA")?.value.trim() || "Ketua Pejabat Tenaga Kerja";
+      const alamatKerjaPengadu = [
+        document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
+        document.getElementById("bandarKerjaPengaduFA")?.value.trim(),
+        document.getElementById("negeriKerjaPengaduFA")?.value.trim()
+      ].filter(Boolean).join(", ") || `${pejabatTitle}, Johor`;
+      const tarikhAduan = document.getElementById("tarikhAduanPenerimaFA")?.value || "";
+      const masaAduan = document.getElementById("masaAduanPenerimaFA")?.value || "";
+      const masaSelesaiPengadu = rekodMasaRpSelesaiSaksi["pengadu"] || "";
+
+      const senaraiSaksi = [];
+      const namaS1 = document.getElementById("namaSaksiFA")?.value.trim();
+      if (namaS1 || document.getElementById("tarikhPeriksaSaksiFA")?.value) {
+        senaraiSaksi.push({
+          idx: 1,
+          nama: (namaS1 || "[NAMA SAKSI 1]").toUpperCase(),
+          noId: document.getElementById("noIdSaksiFA")?.value.trim() || "",
+          jawatan: document.getElementById("jawatanSaksiFA")?.value.trim() || "",
+          tarikh: document.getElementById("tarikhPeriksaSaksiFA")?.value || "",
+          masaMula: document.getElementById("masaPeriksaSaksiFA")?.value || "",
+          masaSelesai: rekodMasaRpSelesaiSaksi[1] || ""
+        });
+      }
+      document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
+        const idx = i + 2;
+        const n = kad.querySelector('input[id^="namaSaksiFA_"]')?.value.trim();
+        const t = kad.querySelector('input[id^="tarikhPeriksaSaksiFA_"]')?.value || "";
+        if (n || t) {
+          senaraiSaksi.push({
+            idx,
+            nama: (n || `[NAMA SAKSI ${idx}]`).toUpperCase(),
+            noId: kad.querySelector('input[id^="noIdSaksiFA_"]')?.value.trim() || "",
+            jawatan: kad.querySelector('input[id^="jawatanSaksiFA_"]')?.value.trim() || "",
+            tarikh: t,
+            masaMula: kad.querySelector('input[id^="masaPeriksaSaksiFA_"]')?.value || "",
+            masaSelesai: rekodMasaRpSelesaiSaksi[idx] || ""
+          });
+        }
+      });
+
+      const senaraiWakil = [];
+      const namaW1 = document.getElementById("namaWakilOksFB")?.value.trim();
+      if (namaW1 || document.getElementById("tarikhPeriksaWakilOksFB")?.value) {
+        senaraiWakil.push({
+          idx: 1,
+          nama: (namaW1 || "[NAMA WAKIL OKS 1]").toUpperCase(),
+          noId: document.getElementById("noIdWakilOksFB")?.value.trim() || "",
+          jawatan: document.getElementById("jawatanWakilOksFB")?.value.trim() || "",
+          tarikh: document.getElementById("tarikhPeriksaWakilOksFB")?.value || "",
+          masaMula: document.getElementById("masaPeriksaWakilOksFB")?.value || "",
+          masaSelesai: rekodMasaRpSelesaiSaksi["wakil_1"] || ""
+        });
+      }
+      document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
+        const idx = i + 2;
+        const n = kad.querySelector('input[id^="namaWakilOksFB_"]')?.value.trim();
+        const t = kad.querySelector('input[id^="tarikhPeriksaWakilOksFB_"]')?.value || "";
+        if (n || t) {
+          senaraiWakil.push({
+            idx,
+            nama: (n || `[NAMA WAKIL OKS ${idx}]`).toUpperCase(),
+            noId: kad.querySelector('input[id^="noIdWakilOksFB_"]')?.value.trim() || "",
+            jawatan: kad.querySelector('input[id^="jawatanWakilOksFB_"]')?.value.trim() || "",
+            tarikh: t,
+            masaMula: kad.querySelector('input[id^="masaPeriksaWakilOksFB_"]')?.value || "",
+            masaSelesai: rekodMasaRpSelesaiSaksi[`wakil_${idx}`] || ""
+          });
+        }
+      });
+
+      return {
+        namaOks,
+        noDaftarOks,
+        alamatOks,
+        teksKesalahan,
+        pejabatTitle,
+        pengadu: {
+          nama: namaPengadu,
+          noId: idPengadu,
+          jawatan: jawatanPengadu,
+          alamatKerja: alamatKerjaPengadu,
+          tarikh: tarikhAduan,
+          masaMula: masaAduan,
+          masaSelesai: masaSelesaiPengadu
+        },
+        senaraiSaksi,
+        senaraiWakil
+      };
+    }
+
+    function binaEntriTemplatFolioC(jenis, ctx) {
+      if (jenis === "arahan_kptk") {
+        const noDaftarTeks = ctx.noDaftarOks ? ` (No. pendaftaran Syarikat: ${ctx.noDaftarOks})` : "";
+        const ketuaNamaTeks = ctx.pengadu.nama ? `, ${ctx.pengadu.nama}` : "";
+        return {
+          tarikh: ctx.pengadu.tarikh || "",
+          masa: "",
+          tajuk: "ARAHAN KETUA PEJABAT",
+          peneranganList: [
+            `Menerima arahan daripada Ketua Pejabat (KPTK)${ketuaNamaTeks} untuk menyiasat satu aduan terhadap majikan ${ctx.namaOks}${noDaftarTeks} (OKS) yang beralamat di ${ctx.alamatOks} yang dikatakan ${ctx.teksKesalahan}.`
+          ],
+          masaTambahanList: [""]
+        };
+      }
+
+      if (jenis === "rp_pengadu") {
+        const idTeks = ctx.pengadu.noId ? ` (${ctx.pengadu.noId})` : "";
+        return {
+          tarikh: ctx.pengadu.tarikh || "",
+          masa: ctx.pengadu.masaMula || "",
+          tajuk: "MERREKOD PERCAKAPAN",
+          peneranganList: [
+            `Merekod percakapan Pengadu, ${ctx.pengadu.nama || "[NAMA PENGADU]"}${idTeks}, ${ctx.pengadu.jawatan}, ${ctx.pengadu.alamatKerja}.`,
+            "Selesai merekod percakapan."
+          ],
+          masaTambahanList: ["", ctx.pengadu.masaSelesai || ""]
+        };
+      }
+
+      if (jenis.startsWith("rp_saksi_")) {
+        const idx = parseInt(jenis.replace("rp_saksi_", ""), 10);
+        const s = ctx.senaraiSaksi.find((item) => item.idx === idx);
+        if (!s) return null;
+        const idTeks = s.noId ? ` (${s.noId})` : "";
+        const jawatanTeks = s.jawatan ? `, berjawatan ${s.jawatan}` : "";
+        return {
+          tarikh: s.tarikh || "",
+          masa: s.masaMula || "",
+          tajuk: "MERREKOD PERCAKAPAN",
+          peneranganList: [
+            `Merekod percakapan pekerja kepada ${ctx.namaOks}, ${s.nama}${idTeks}${jawatanTeks}.`,
+            "Selesai merekod percakapan."
+          ],
+          masaTambahanList: ["", s.masaSelesai || ""]
+        };
+      }
+
+      if (jenis.startsWith("rp_wakil_")) {
+        const idx = parseInt(jenis.replace("rp_wakil_", ""), 10);
+        const w = ctx.senaraiWakil.find((item) => item.idx === idx);
+        if (!w) return null;
+        const idTeks = w.noId ? ` (${w.noId})` : "";
+        const jawatanTeks = w.jawatan ? `, ${w.jawatan}` : "";
+        return {
+          tarikh: w.tarikh || "",
+          masa: w.masaMula || "",
+          tajuk: "MERREKOD PERCAKAPAN",
+          peneranganList: [
+            `Merekod percakapan wakil majikan ${ctx.namaOks}, ${w.nama}${idTeks}${jawatanTeks}.`,
+            "Selesai merekod percakapan."
+          ],
+          masaTambahanList: ["", w.masaSelesai || ""]
+        };
+      }
+
+      return null;
+    }
+
+    function segarkanDropdownTemplatFolioC() {
+      const sel = document.getElementById("pilihTemplatAutoFC");
+      if (!sel) return;
+      const ctx = kumpulKonteksSistemUntukFolioC();
+
+      sel.innerHTML = '<option value="">-- Pilih Tindakan untuk Auto-Isi (Arahan Ketua Pejabat / Merekod Percakapan...) --</option>';
+
+      const optArahan = document.createElement("option");
+      optArahan.value = "arahan_kptk";
+      optArahan.textContent = `1. ARAHAN KETUA PEJABAT — Siasatan terhadap ${ctx.namaOks}`;
+      sel.appendChild(optArahan);
+
+      const optPengadu = document.createElement("option");
+      optPengadu.value = "rp_pengadu";
+      optPengadu.textContent = `2. MERREKOD PERCAKAPAN PENGADU — ${ctx.pengadu.nama || "(Belum diisi di Folio A)"}`;
+      sel.appendChild(optPengadu);
+
+      ctx.senaraiSaksi.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = `rp_saksi_${s.idx}`;
+        opt.textContent = `3. MERREKOD PERCAKAPAN SAKSI ${s.idx} — ${s.nama}`;
+        sel.appendChild(opt);
+      });
+
+      ctx.senaraiWakil.forEach((w) => {
+        const opt = document.createElement("option");
+        opt.value = `rp_wakil_${w.idx}`;
+        opt.textContent = `4. MERREKOD PERCAKAPAN WAKIL OKS ${w.idx} — ${w.nama}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function gunaTemplatAutoFC(nilaiTemplat) {
+      if (!nilaiTemplat) return;
+      const ctx = kumpulKonteksSistemUntukFolioC();
+      const entri = binaEntriTemplatFolioC(nilaiTemplat, ctx);
+      if (!entri) return;
+
+      document.getElementById("tarikhSiasatanFC").value = entri.tarikh || "";
+      document.getElementById("masaSiasatanFC").value = entri.masa || "";
+      document.getElementById("tajukButiranFC").value = entri.tajuk || "";
+
+      const bekas = document.getElementById("bekasPeneranganFormFC");
+      bekas.innerHTML = `
+        <div class="form-group">
+          <label>Penerangan kepada Tajuk Butiran</label>
+          <textarea
+            id="textareaPeneranganUtamaFC"
+            class="input-penerangan-fc"
+            rows="3"
+            placeholder="Taipkan penerangan terperinci tindakan siasatan di sini..."
+            style="resize: none; overflow: hidden; line-height: 1.55;"
+            oninput="autoMeluasTextarea(this)"
+          ></textarea>
+        </div>
+      `;
+
+      const taUtama = document.getElementById("textareaPeneranganUtamaFC");
+      taUtama.value = entri.peneranganList[0] || "";
+      autoMeluasTextarea(taUtama);
+
+      for (let i = 1; i < entri.peneranganList.length; i++) {
+        tambahKotakPeneranganFormFC(entri.peneranganList[i], entri.masaTambahanList[i] || "");
+      }
+    }
+
+    function sisipTeksKePeneranganFC(jenisCip) {
+      const ctx = kumpulKonteksSistemUntukFolioC();
+      let teksSisip = "";
+
+      if (jenisCip === "namaOks") teksSisip = ctx.namaOks;
+      else if (jenisCip === "noDaftarOks") teksSisip = ctx.noDaftarOks || "[NO. PENDAFTARAN OKS]";
+      else if (jenisCip === "alamatOks") teksSisip = ctx.alamatOks;
+      else if (jenisCip === "kesalahan") teksSisip = ctx.teksKesalahan;
+      else if (jenisCip === "pejabat") teksSisip = ctx.pejabatTitle;
+      else if (jenisCip === "pengadu") {
+        teksSisip = `${ctx.pengadu.nama || "[NAMA PENGADU]"}${ctx.pengadu.noId ? ` (${ctx.pengadu.noId})` : ""}, ${ctx.pengadu.jawatan}`;
+      } else if (jenisCip === "saksi1") {
+        const s1 = ctx.senaraiSaksi[0];
+        teksSisip = s1
+          ? `${s1.nama}${s1.noId ? ` (${s1.noId})` : ""}${s1.jawatan ? `, berjawatan ${s1.jawatan}` : ""}`
+          : "[NAMA SAKSI 1]";
+      } else if (jenisCip === "wakil1") {
+        const w1 = ctx.senaraiWakil[0];
+        teksSisip = w1
+          ? `${w1.nama}${w1.noId ? ` (${w1.noId})` : ""}${w1.jawatan ? `, ${w1.jawatan}` : ""}`
+          : "[NAMA WAKIL OKS 1]";
+      }
+
+      const ta =
+        (document.activeElement && document.activeElement.classList?.contains("input-penerangan-fc")
+          ? document.activeElement
+          : null) || document.querySelector("#bekasPeneranganFormFC .input-penerangan-fc");
+
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + teksSisip + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + teksSisip.length;
+      autoMeluasTextarea(ta);
+    }
+
+    function janaSemuaKronologiAutoFC() {
+      const ctx = kumpulKonteksSistemUntukFolioC();
+      const drafList = [];
+
+      const arahan = binaEntriTemplatFolioC("arahan_kptk", ctx);
+      if (arahan) drafList.push(arahan);
+
+      if (ctx.pengadu.nama || ctx.pengadu.tarikh) {
+        const rpP = binaEntriTemplatFolioC("rp_pengadu", ctx);
+        if (rpP) drafList.push(rpP);
+      }
+
+      ctx.senaraiSaksi.forEach((s) => {
+        const rpS = binaEntriTemplatFolioC(`rp_saksi_${s.idx}`, ctx);
+        if (rpS) drafList.push(rpS);
+      });
+
+      ctx.senaraiWakil.forEach((w) => {
+        const rpW = binaEntriTemplatFolioC(`rp_wakil_${w.idx}`, ctx);
+        if (rpW) drafList.push(rpW);
+      });
+
+      if (drafList.length === 0) {
+        alert("Tiada rekod mencukupi di Butiran KS, Folio A atau Folio B untuk dijana.");
+        return;
+      }
+
+      if (
+        senaraiButiranFolioC.length > 0 &&
+        !confirm(`Terdapat ${senaraiButiranFolioC.length} rekod sedia ada di Folio C.\n\nKlik OK untuk TAMBAH ${drafList.length} draf kronologi baharu di bawah rekod sedia ada (atau Cancel untuk batal).`)
+      ) {
+        return;
+      }
+
+      senaraiButiranFolioC.push(...drafList);
+      simpanRekodFolioC();
+      paparJadualFolioC();
+      alert(`Berjaya menjana ${drafList.length} entri kronologi siasatan ke dalam jadual Folio C!`);
     }
 
     // 17. Kawalan Folio D (Rekod Dokumen Merentas Tab, Pilihan Sokongan KS & Borang Bongkar)
