@@ -5893,6 +5893,34 @@ Itu sahaja aduan saya.</textarea>
         tambahBarisQaModal(item.soalan, item.jawapan, false);
       });
 
+      let idTarikhKad = "";
+      let idMasaMulaKad = "";
+      if (idxSaksi === "pengadu") {
+        idTarikhKad = "tarikhAduanPenerimaFA";
+        idMasaMulaKad = "masaAduanPenerimaFA";
+      } else if (typeof idxSaksi === "string" && idxSaksi.startsWith("wakil_")) {
+        const wIdx = idxSaksi.replace("wakil_", "");
+        idTarikhKad = wIdx === "1" ? "tarikhPeriksaWakilOksFB" : `tarikhPeriksaWakilOksFB_${wIdx}`;
+        idMasaMulaKad = wIdx === "1" ? "masaPeriksaWakilOksFB" : `masaPeriksaWakilOksFB_${wIdx}`;
+      } else {
+        idTarikhKad = idxSaksi === 1 ? "tarikhPeriksaSaksiFA" : `tarikhPeriksaSaksiFA_${idxSaksi}`;
+        idMasaMulaKad = idxSaksi === 1 ? "masaPeriksaSaksiFA" : `masaPeriksaSaksiFA_${idxSaksi}`;
+      }
+
+      const inpTarikhModal = document.getElementById("inputTarikhRpModal");
+      if (inpTarikhModal) {
+        const tarikhKadVal = document.getElementById(idTarikhKad)?.value || "";
+        inpTarikhModal.type = tarikhKadVal ? "date" : "text";
+        inpTarikhModal.value = tarikhKadVal;
+      }
+
+      const inpMasaMulaModal = document.getElementById("inputMasaRpMulaModal");
+      if (inpMasaMulaModal) {
+        const masaMulaKadVal = document.getElementById(idMasaMulaKad)?.value || "";
+        inpMasaMulaModal.type = masaMulaKadVal ? "time" : "text";
+        inpMasaMulaModal.value = masaMulaKadVal;
+      }
+
       const inpMasaSelesai = document.getElementById("inputMasaRpSelesaiModal");
       if (inpMasaSelesai) {
         const masaTersimpan = rekodMasaRpSelesaiSaksi[idxSaksi] || "";
@@ -6022,6 +6050,37 @@ Itu sahaja aduan saya.</textarea>
       });
 
       rekodQaSaksi[saksiQaAktif] = dataDisimpan;
+
+      let idTarikhKad = "";
+      let idMasaMulaKad = "";
+      if (saksiQaAktif === "pengadu") {
+        idTarikhKad = "tarikhAduanPenerimaFA";
+        idMasaMulaKad = "masaAduanPenerimaFA";
+      } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
+        const wIdx = saksiQaAktif.replace("wakil_", "");
+        idTarikhKad = wIdx === "1" ? "tarikhPeriksaWakilOksFB" : `tarikhPeriksaWakilOksFB_${wIdx}`;
+        idMasaMulaKad = wIdx === "1" ? "masaPeriksaWakilOksFB" : `masaPeriksaWakilOksFB_${wIdx}`;
+      } else {
+        idTarikhKad = saksiQaAktif === 1 ? "tarikhPeriksaSaksiFA" : `tarikhPeriksaSaksiFA_${saksiQaAktif}`;
+        idMasaMulaKad = saksiQaAktif === 1 ? "masaPeriksaSaksiFA" : `masaPeriksaSaksiFA_${saksiQaAktif}`;
+      }
+
+      const inpTarikhModal = document.getElementById("inputTarikhRpModal");
+      const elTarikhKad = document.getElementById(idTarikhKad);
+      if (inpTarikhModal && elTarikhKad) {
+        const valT = inpTarikhModal.value.trim();
+        elTarikhKad.type = valT ? "date" : "text";
+        elTarikhKad.value = valT;
+      }
+
+      const inpMasaMulaModal = document.getElementById("inputMasaRpMulaModal");
+      const elMasaMulaKad = document.getElementById(idMasaMulaKad);
+      if (inpMasaMulaModal && elMasaMulaKad) {
+        const valM = inpMasaMulaModal.value.trim();
+        elMasaMulaKad.type = valM ? "time" : "text";
+        elMasaMulaKad.value = valM;
+      }
+
       const inpMasaSelesai = document.getElementById("inputMasaRpSelesaiModal");
       if (inpMasaSelesai) {
         rekodMasaRpSelesaiSaksi[saksiQaAktif] = inpMasaSelesai.value.trim();
@@ -9751,16 +9810,42 @@ Itu sahaja aduan saya.</textarea>
       <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f1f5f9;"></div>
 
       <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Selesai)</label>
-          <input
-            type="text"
-            id="inputMasaRpSelesaiModal"
-            placeholder="Masa Selesai"
-            style="width: 150px;"
-            onfocus="this.type='time'"
-            onblur="if(!this.value) this.type='text'"
-          />
+        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 7px;">
+            <label for="inputTarikhRpModal" style="margin: 0; font-size: 13px; color: #1e293b;">Tarikh</label>
+            <input
+              type="text"
+              id="inputTarikhRpModal"
+              placeholder="Tarikh RP"
+              style="width: 145px;"
+              onfocus="this.type='date'"
+              onblur="if(!this.value) this.type='text'"
+            />
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 7px;">
+            <label for="inputMasaRpMulaModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Mula)</label>
+            <input
+              type="text"
+              id="inputMasaRpMulaModal"
+              placeholder="Masa Mula"
+              style="width: 140px;"
+              onfocus="this.type='time'"
+              onblur="if(!this.value) this.type='text'"
+            />
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 7px;">
+            <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Selesai)</label>
+            <input
+              type="text"
+              id="inputMasaRpSelesaiModal"
+              placeholder="Masa Selesai"
+              style="width: 140px;"
+              onfocus="this.type='time'"
+              onblur="if(!this.value) this.type='text'"
+            />
+          </div>
         </div>
 
         <div style="display: flex; gap: 10px;">
