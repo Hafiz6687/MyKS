@@ -2158,13 +2158,225 @@ Itu sahaja aduan saya.</textarea>
         </div>
       </div>
 
-      <!-- ================= TAB 6: FOLIO E ================= -->
+      <!-- ================= TAB 6: FOLIO E (FAKTA KES, PERTUDUHAN & IZIN DAKWA/KOMPAUN) ================= -->
       <div id="tabPanel-folio-e" class="cards-stack" style="display: none;">
+
+        <!-- ==================== BAHAGIAN 1: FAKTA KES ==================== -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Folio E</h2>
+            <div>
+              <h2 class="card-title">1. Fakta Kes (Folio E)</h2>
+              <span class="helper-text">Klik terus pada mana-mana perenggan di bawah untuk suntingan manual (auto-simpan)</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="janaDrafFaktaKesFE()">
+                ⚡ Jana Draf Fakta Kes
+              </button>
+            </div>
           </div>
-          <p style="font-size: 13.5px; color: #64748b;">Kandungan bagi Folio E sedia untuk dibina mengikut keperluan anda.</p>
+
+          <!-- BAR ALAT SISIP PANTAS (UI PROFESIONAL - INSERT TOKEN TOOLBAR) -->
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 280px;">
+              <span style="font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap;">Sisip Medan Sistem:</span>
+              <select id="pilihSisipTokenFE" style="max-width: 340px; padding: 6px 10px; font-size: 13px;">
+                <option value="">-- Pilih Maklumat dari Butiran KS / Folio A / B --</option>
+                <option value="tarikhAduan">Tarikh & Masa Aduan (Folio A)</option>
+                <option value="pengadu">Nama & No. K/P Pengadu (Folio A)</option>
+                <option value="namaOks">Nama Majikan / OKS (Butiran KS)</option>
+                <option value="noDaftarOks">No. Pendaftaran Syarikat OKS (Butiran KS)</option>
+                <option value="alamatOks">Alamat Majikan / OKS (Butiran KS)</option>
+                <option value="kesalahan">Keterangan Kesalahan Diadukan (Butiran KS)</option>
+                <option value="seksyenPatuh">Seksyen Tidak Dipatuhi (Butiran KS)</option>
+                <option value="saksi1">Nama, No. K/P & Jawatan Pekerja / Saksi 1 (Folio A)</option>
+                <option value="alamatKerjaSaksi1">Tempat Pekerjaan Saksi 1 (Folio A)</option>
+                <option value="wakil1">Nama & Jawatan Wakil OKS 1 (Folio B)</option>
+                <option value="pejabat">Nama Pejabat Tenaga Kerja</option>
+              </select>
+              <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="sisipTokenKeFaktaKesFE()">
+                + Sisip ke Teks
+              </button>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px; color: #dc2626; border-color: #fecaca; background: #fef2f2;" onclick="kosongkanFaktaKesFE()">
+                🗑️ Kosongkan
+              </button>
+              <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('fakta-kes')">
+                Jana Fakta Kes
+              </button>
+            </div>
+          </div>
+
+          <!-- PAPARAN DOKUMEN FAKTA KES (BOLEH DISUNTING SECARA TERUS) -->
+          <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px;">
+            <div
+              id="dokumenFaktaKesFE"
+              contenteditable="true"
+              spellcheck="false"
+              oninput="simpanDataFolioE()"
+              style="max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 36px 44px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.75; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+              title="Klik pada mana-mana baris untuk sunting Fakta Kes secara terus"
+            >
+              <div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div>
+              <p style="text-align: justify; margin-bottom: 16px;">Klik butang <strong>"⚡ Jana Draf Fakta Kes"</strong> di atas untuk menjana draf fakta kes secara automatik daripada rekod sistem, atau taip terus di ruangan ini.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== BAHAGIAN 2: PERTUDUHAN ==================== -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Pertuduhan</h2>
+              <span class="helper-text">Auto-jana draf pertuduhan mengikut format pendakwaan JTKSM (boleh sunting terus)</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-outline" onclick="janaDrafPertuduhanFE(true)">
+                + Tambah Pertuduhan
+              </button>
+              <button type="button" class="btn btn-primary" onclick="janaDrafPertuduhanFE(false)">
+                ⚡ Jana Draf Pertuduhan
+              </button>
+            </div>
+          </div>
+
+          <!-- PANEL KAWALAN PARAMETER PERTUDUHAN -->
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <div class="form-grid" style="align-items: start; margin-bottom: 12px;">
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Tarikh Kesalahan</label>
+                  <input type="date" id="tarikhPertuduhanFE" oninput="simpanDataFolioE()" />
+                </div>
+
+                <div class="form-group">
+                  <label>Tempat Kesalahan</label>
+                  <input type="text" id="tempatPertuduhanFE" placeholder="Cth: PEJABAT TENAGA KERJA KLUANG" oninput="simpanDataFolioE()" />
+                </div>
+              </div>
+
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Pekerja / Mangsa Terlibat (Dari Folio A)</label>
+                  <select id="pilihPekerjaPertuduhanFE" onchange="simpanDataFolioE()">
+                    <option value="">-- Pilih Pekerja / Saksi --</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Peruntukan Hukuman & Had Denda</label>
+                  <input type="text" id="hukumanPertuduhanFE" value="seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama" placeholder="Cth: seksyen 99A..." oninput="simpanDataFolioE()" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;">
+                <label style="margin: 0; white-space: nowrap;">Amaun Denda Maksimum:</label>
+                <input type="text" id="amaunDendaPertuduhanFE" value="lima puluh ribu ringgit (RM50,000.00)" style="max-width: 300px;" oninput="simpanDataFolioE()" />
+              </div>
+
+              <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('pertuduhan')">
+                Cetak Pertuduhan
+              </button>
+            </div>
+          </div>
+
+          <!-- PAPARAN DOKUMEN PERTUDUHAN (BOLEH DISUNTING SECARA TERUS) -->
+          <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px;">
+            <div
+              id="dokumenPertuduhanFE"
+              contenteditable="true"
+              spellcheck="false"
+              oninput="simpanDataFolioE()"
+              style="max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 36px 44px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.75; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+              title="Klik pada teks pertuduhan untuk sunting secara terus"
+            >
+              <div style="text-align: center; font-weight: 700; margin-bottom: 14px;">PP<br><br>LAWAN<br><br><span id="pertuduhanNamaOksPlaceholder">-</span></div>
+              <p style="text-align: justify; color: #64748b;">Klik butang <strong>"⚡ Jana Draf Pertuduhan"</strong> di atas untuk menjana pertuduhan rasmi daripada rekod sistem.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== BAHAGIAN 3: IZIN DAKWA / KOMPAUN ==================== -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3. Keizinan Mendakwa / Mengkompaun Kesalahan</h2>
+              <span class="helper-text">Pilih jenis keizinan (Dakwa atau Kompaun) dan masukkan nama Timbalan Pendakwa Raya (TPR)</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="janaDrafIzinFE()">
+                ⚡ Jana Draf Keizinan
+              </button>
+            </div>
+          </div>
+
+          <!-- PANEL KAWALAN PARAMETER IZIN DAKWA / KOMPAUN -->
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <div class="form-grid" style="align-items: start; margin-bottom: 12px;">
+              <!-- LAJUR KIRI: JENIS KEIZINAN & NAMA TPR -->
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Jenis Keizinan</label>
+                  <select id="jenisIzinFE" onchange="simpanDataFolioE(); janaDrafIzinFE();">
+                    <option value="dakwa">Keizinan Untuk Mendakwa (Sek. 85)</option>
+                    <option value="kompaun">Keizinan Untuk Mengkompaun (Sek. 101A)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Nama Timbalan Pendakwa Raya (TPR)</label>
+                  <input
+                    type="text"
+                    id="namaTprFE"
+                    list="senaraiTprTersimpanFE"
+                    placeholder="Cth: DZUL ISWARI BIN MOHD JAAFAR"
+                    oninput="simpanDataFolioE()"
+                    onblur="simpanNamaTprKeSejarah(this.value)"
+                  />
+                  <datalist id="senaraiTprTersimpanFE">
+                    <option value="DZUL ISWARI BIN MOHD JAAFAR"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <!-- LAJUR KANAN: TARIKH KEIZINAN & DAERAH / NEGERI -->
+              <div class="nested-2col">
+                <div class="form-group">
+                  <label>Tarikh Keizinan</label>
+                  <input type="date" id="tarikhIzinFE" oninput="simpanDataFolioE()" />
+                </div>
+
+                <div class="form-group">
+                  <label>Daerah & Negeri</label>
+                  <input type="text" id="daerahNegeriIzinFE" value="daerah Kluang di dalam negeri Johor" placeholder="Cth: daerah Kluang di dalam negeri Johor" oninput="simpanDataFolioE()" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <span class="helper-text">Nama TPR baharu yang ditaip akan disimpan secara automatik ke dalam senarai pilihan pantas.</span>
+              <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('izin')">
+                Cetak Surat Keizinan
+              </button>
+            </div>
+          </div>
+
+          <!-- PAPARAN SURAT KEIZINAN (BOLEH DISUNTING SECARA TERUS) -->
+          <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px;">
+            <div
+              id="dokumenIzinFE"
+              contenteditable="true"
+              spellcheck="false"
+              oninput="simpanDataFolioE()"
+              style="max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 36px 44px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.75; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+              title="Klik pada teks surat keizinan untuk sunting secara terus"
+            >
+              <p style="text-align: center; color: #64748b;">Masukkan <strong>Nama Timbalan Pendakwa Raya (TPR)</strong> dan klik <strong>"⚡ Jana Draf Keizinan"</strong> untuk menjana surat keizinan mendakwa atau mengkompaun.</p>
+            </div>
+          </div>
         </section>
 
         <div class="form-actions" style="margin-top: 4px;">
@@ -2261,6 +2473,7 @@ Itu sahaja aduan saya.</textarea>
       muatkanDataKesalahanKS();
       muatkanRekodFolioC();
       muatkanDataFolioD();
+      muatkanDataFolioE();
     });
 
     function ambilNamaPejabatSidebar() {
@@ -2350,6 +2563,9 @@ Itu sahaja aduan saya.</textarea>
       }
       if (namaTab === "folio-d") {
         segarkanDropdownPihakFolioD();
+      }
+      if (namaTab === "folio-e") {
+        segarkanPilihanPekerjaFolioE();
       }
       simpanDrafMenyeluruhKS();
     }
@@ -7903,6 +8119,454 @@ Itu sahaja aduan saya.</textarea>
       renderJadualDokumenFD();
     }
 
+    // 17B. Kawalan Folio E (Fakta Kes, Pertuduhan & Izin Dakwa/Kompaun)
+    const BULAN_MELAYU_FE = [
+      "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+      "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+    ];
+
+    function formatTarikhMelayuFE(isoDate) {
+      if (!isoDate) return "[TARIKH]";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const hari = parseInt(parts[2], 10);
+      const bulan = BULAN_MELAYU_FE[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${hari} ${bulan} ${parts[0]}`;
+    }
+
+    function formatTarikhHaribulanFE(isoDate) {
+      if (!isoDate) return "[TARIKH]";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const hari = parseInt(parts[2], 10);
+      const bulan = BULAN_MELAYU_FE[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${hari} haribulan ${bulan} ${parts[0]}`;
+    }
+
+    function formatMasaRingkasFE(time24) {
+      if (!time24) return "[MASA]";
+      const parts = time24.split(":");
+      if (parts.length < 2) return time24;
+      const jam = parseInt(parts[0], 10);
+      const minit = parts[1];
+      if (isNaN(jam)) return time24;
+      if (jam === 0) return `12.${minit} tengah malam`;
+      if (jam < 12) return `${jam}.${minit} pagi`;
+      if (jam === 12) return `12.${minit} tengah hari`;
+      if (jam < 19) return `${jam - 12}.${minit} petang`;
+      return `${jam - 12}.${minit} malam`;
+    }
+
+    function kumpulKonteksFolioE() {
+      const ctxC = kumpulKonteksSistemUntukFolioC();
+      const kesUtama = senaraiKesalahanKS[0] || {};
+      const seksyenPenuh = kesUtama.seksyen || "subseksyen 60A(3)(a), Akta Kerja 1955 [Akta 265]";
+      const aktaNama = seksyenPenuh.match(/(Akta\s+[^(\[]+(?:\d{4})?(?:\s*\[Akta\s*\d+\])?)/i)?.[1] || "AKTA KERJA 1955";
+      const aktaHeader = aktaNama.replace(/\s*\[Akta\s*\d+\]/i, "").trim().toUpperCase();
+
+      const pejabatRaw = ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG";
+      const alamatPejabat = [
+        document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || "Pejabat Tenaga Kerja Kluang",
+        document.getElementById("alamatKerjaPengaduFA3")?.value.trim() || "Jalan Pejabat Kerajaan",
+        [
+          document.getElementById("poskodKerjaPengaduFA")?.value.trim() || "86000",
+          document.getElementById("bandarKerjaPengaduFA")?.value.trim() || "Kluang"
+        ].filter(Boolean).join(" "),
+        "Johor"
+      ].filter(Boolean).join(", ");
+
+      const pekerjaDipilihIdx = document.getElementById("pilihPekerjaPertuduhanFE")?.value || "0";
+      const sDipilih = ctxC.senaraiSaksi[parseInt(pekerjaDipilihIdx, 10)] || ctxC.senaraiSaksi[0] || null;
+
+      let tempatKerjaSaksi = "";
+      if (sDipilih) {
+        const rekP = rekodPekerjaanSaksi[sDipilih.idx];
+        if (rekP && rekP.alamatSamaOks === "Tidak") {
+          tempatKerjaSaksi = [
+            rekP.alamat1,
+            rekP.alamat2,
+            rekP.alamat3,
+            [rekP.poskod, rekP.bandar].filter(Boolean).join(" "),
+            rekP.negeri
+          ].filter(Boolean).join(", ");
+        }
+      }
+      if (!tempatKerjaSaksi) {
+        tempatKerjaSaksi = ctxC.alamatOks;
+      }
+
+      return {
+        ...ctxC,
+        seksyenPenuh,
+        aktaHeader,
+        pejabatUpper: pejabatRaw.toUpperCase(),
+        alamatPejabat,
+        saksiTerpilih: sDipilih,
+        tempatKerjaSaksi
+      };
+    }
+
+    function segarkanPilihanPekerjaFolioE() {
+      const sel = document.getElementById("pilihPekerjaPertuduhanFE");
+      if (!sel) return;
+      const valLama = sel.value;
+      const ctx = kumpulKonteksSistemUntukFolioC();
+
+      sel.innerHTML = "";
+      if (ctx.senaraiSaksi.length === 0) {
+        sel.innerHTML = '<option value="">-- Tiada Saksi Direkodkan di Folio A --</option>';
+      } else {
+        ctx.senaraiSaksi.forEach((s, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = `Saksi ${s.idx}: ${s.nama}${s.noId ? ` (${s.noId})` : ""}`;
+          sel.appendChild(opt);
+        });
+        if (valLama && sel.querySelector(`option[value="${valLama}"]`)) {
+          sel.value = valLama;
+        }
+      }
+
+      const inpTempat = document.getElementById("tempatPertuduhanFE");
+      if (inpTempat && !inpTempat.value.trim()) {
+        inpTempat.value = (ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+      }
+    }
+
+    function janaDrafFaktaKesFE() {
+      const ctx = kumpulKonteksFolioE();
+      const tarikhAduanTeks = formatTarikhMelayuFE(ctx.pengadu.tarikh);
+      const masaAduanTeks = formatMasaRingkasFE(ctx.pengadu.masaMula);
+      const namaPengaduTeks = (ctx.pengadu.nama || "[NAMA PENGADU]").toUpperCase();
+      const idPengaduTeks = ctx.pengadu.noId ? ` (No. K/P: ${ctx.pengadu.noId})` : "";
+
+      const s = ctx.saksiTerpilih;
+      const namaPekerja = s ? s.nama : "[NAMA PEKERJA / SAKSI]";
+      const idPekerja = s && s.noId ? ` (No. K/P: ${s.noId})` : "";
+      const jawatanPekerja = s && s.jawatan ? s.jawatan : "[Jawatan Pekerja]";
+
+      const hukumanTeks = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama";
+
+      const box = document.getElementById("dokumenFaktaKesFE");
+      if (!box) return;
+
+      box.innerHTML = `
+        <div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div>
+
+        <p style="text-align: justify; margin-bottom: 16px;">
+          Pada ${tarikhAduanTeks} jam ${masaAduanTeks}, ${namaPengaduTeks}${idPengaduTeks} telah membuat suatu pengaduan langsung terhadap ${ctx.namaOks} (OKS) yang beralamat di ${ctx.alamatOks}, berkenaan OKS ${ctx.teksKesalahan} sebagaimana ${ctx.seksyenPenuh}.
+        </p>
+
+        <p style="text-align: justify; margin-bottom: 16px;">
+          Siasatan mendapati OKS ada menggajikan pekerja bernama ${namaPekerja}${idPekerja} yang digajikan sebagai ${jawatanPekerja} yang ditempatkan di ${ctx.tempatKerjaSaksi} bermula pada [Tarikh Mula Kerja].
+        </p>
+
+        <p style="text-align: justify; margin-bottom: 16px;">
+          Siasatan lanjut mendapati, OKS ${ctx.teksKesalahan} untuk tempoh upah [Tempoh Upah Kesalahan].
+        </p>
+
+        <p style="text-align: justify; margin-bottom: 16px;">
+          Dengan ini, OKS telah tidak patuh kepada ${ctx.seksyenPenuh}.
+        </p>
+
+        <p style="text-align: justify; margin-bottom: 0;">
+          Oleh yang demikian, OKS telah melakukan kesalahan yang boleh dihukum di bawah ${hukumanTeks}.
+        </p>
+      `;
+
+      simpanDataFolioE();
+    }
+
+    function sisipTokenKeFaktaKesFE() {
+      const jenis = document.getElementById("pilihSisipTokenFE")?.value;
+      if (!jenis) {
+        alert("Sila pilih maklumat sistem daripada senarai terlebih dahulu.");
+        return;
+      }
+
+      const ctx = kumpulKonteksFolioE();
+      let teks = "";
+
+      if (jenis === "tarikhAduan") {
+        teks = `${formatTarikhMelayuFE(ctx.pengadu.tarikh)} jam ${formatMasaRingkasFE(ctx.pengadu.masaMula)}`;
+      } else if (jenis === "pengadu") {
+        teks = `${(ctx.pengadu.nama || "[NAMA PENGADU]").toUpperCase()}${ctx.pengadu.noId ? ` (No. K/P: ${ctx.pengadu.noId})` : ""}`;
+      } else if (jenis === "namaOks") {
+        teks = ctx.namaOks;
+      } else if (jenis === "noDaftarOks") {
+        teks = ctx.noDaftarOks ? `(No. Pendaftaran Syarikat: ${ctx.noDaftarOks})` : "[NO. PENDAFTARAN OKS]";
+      } else if (jenis === "alamatOks") {
+        teks = ctx.alamatOks;
+      } else if (jenis === "kesalahan") {
+        teks = ctx.teksKesalahan;
+      } else if (jenis === "seksyenPatuh") {
+        teks = ctx.seksyenPenuh;
+      } else if (jenis === "saksi1") {
+        const s = ctx.saksiTerpilih;
+        teks = s ? `${s.nama}${s.noId ? ` (No. K/P: ${s.noId})` : ""}${s.jawatan ? `, ${s.jawatan}` : ""}` : "[NAMA SAKSI 1]";
+      } else if (jenis === "alamatKerjaSaksi1") {
+        teks = ctx.tempatKerjaSaksi;
+      } else if (jenis === "wakil1") {
+        const w = ctx.senaraiWakil[0];
+        teks = w ? `${w.nama}${w.noId ? ` (No. K/P: ${w.noId})` : ""}${w.jawatan ? `, ${w.jawatan}` : ""}` : "[NAMA WAKIL OKS 1]";
+      } else if (jenis === "pejabat") {
+        teks = ctx.pejabatUpper;
+      }
+
+      const box = document.getElementById("dokumenFaktaKesFE");
+      if (!box) return;
+      box.focus();
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && box.contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+        const node = document.createTextNode(teks);
+        range.insertNode(node);
+        range.setStartAfter(node);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } else {
+        const p = document.createElement("p");
+        p.style.cssText = "text-align: justify; margin-top: 12px;";
+        p.textContent = teks;
+        box.appendChild(p);
+      }
+
+      simpanDataFolioE();
+    }
+
+    function kosongkanFaktaKesFE() {
+      const box = document.getElementById("dokumenFaktaKesFE");
+      if (!box) return;
+      box.innerHTML = `
+        <div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div>
+        <p style="text-align: justify; margin-bottom: 0;"><br></p>
+      `;
+      simpanDataFolioE();
+    }
+
+    function janaDrafPertuduhanFE(tambahBaharu = false) {
+      const ctx = kumpulKonteksFolioE();
+      const tarikhKesIso = document.getElementById("tarikhPertuduhanFE")?.value || "";
+      const tarikhKesTeks = formatTarikhMelayuFE(tarikhKesIso);
+      const tempatKes = document.getElementById("tempatPertuduhanFE")?.value.trim().toUpperCase() || ctx.pejabatUpper;
+      const hukumanTeks = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama";
+      const amaunDenda = document.getElementById("amaunDendaPertuduhanFE")?.value.trim() || "lima puluh ribu ringgit (RM50,000.00)";
+
+      const s = ctx.saksiTerpilih;
+      const namaPekerja = s ? s.nama : "[NAMA PEKERJA]";
+      const idPekerja = s && s.noId ? ` (No. K/P: ${s.noId})` : "";
+      const noDaftarBaris = ctx.noDaftarOks ? `<br>(No. Pendaftaran Syarikat: ${ctx.noDaftarOks})` : "";
+
+      const htmlPertuduhan = `
+        <div class="blok-pertuduhan-item" style="${tambahBaharu ? "border-top: 1px dashed #94a3b8; padding-top: 24px; margin-top: 24px;" : ""}">
+          <div style="text-align: center; font-weight: 700; margin-bottom: 22px; line-height: 1.55;">
+            PP<br><br>
+            LAWAN<br><br>
+            ${ctx.namaOks}${noDaftarBaris}
+          </div>
+
+          <p style="text-align: justify; margin-bottom: 22px;">
+            Bahawa kamu pada ${tarikhKesTeks}, di ${tempatKes} sebagai majikan kepada ${namaPekerja}${idPekerja}, pekerja kamu, ${ctx.teksKesalahan} sebagaimana dikehendaki di bawah ${ctx.seksyenPenuh} dan demikian kamu telah melakukan satu kesalahan yang boleh dihukum bawah ${hukumanTeks}, apabila disabitkan, boleh didenda tidak melebihi ${amaunDenda}.
+          </p>
+
+          <div style="margin-top: 18px;">
+            <div style="font-weight: 700; text-decoration: underline;">Hukuman</div>
+            <div>Denda tidak melebihi ${amaunDenda.match(/RM[\d,.]+/i)?.[0] || "RM50,000.00"}</div>
+          </div>
+        </div>
+      `;
+
+      const box = document.getElementById("dokumenPertuduhanFE");
+      if (!box) return;
+      if (tambahBaharu && box.querySelector(".blok-pertuduhan-item")) {
+        box.insertAdjacentHTML("beforeend", htmlPertuduhan);
+      } else {
+        box.innerHTML = htmlPertuduhan;
+      }
+
+      simpanDataFolioE();
+    }
+
+    function simpanNamaTprKeSejarah(namaTpr) {
+      const bersih = (namaTpr || "").trim().toUpperCase();
+      if (!bersih) return;
+      try {
+        const list = JSON.parse(localStorage.getItem("myKS_senaraiTpr") || '["DZUL ISWARI BIN MOHD JAAFAR"]');
+        if (!list.includes(bersih)) {
+          list.push(bersih);
+          localStorage.setItem("myKS_senaraiTpr", JSON.stringify(list));
+          muatkanSenaraiTprDatalist();
+        }
+      } catch (e) {}
+    }
+
+    function muatkanSenaraiTprDatalist() {
+      const dl = document.getElementById("senaraiTprTersimpanFE");
+      if (!dl) return;
+      try {
+        const list = JSON.parse(localStorage.getItem("myKS_senaraiTpr") || '["DZUL ISWARI BIN MOHD JAAFAR"]');
+        dl.innerHTML = list.map((n) => `<option value="${n}"></option>`).join("");
+      } catch (e) {}
+    }
+
+    function janaDrafIzinFE() {
+      const ctx = kumpulKonteksFolioE();
+      const jenis = document.getElementById("jenisIzinFE")?.value || "dakwa";
+      const namaTpr = (document.getElementById("namaTprFE")?.value.trim() || "[NAMA TIMBALAN PENDAKWA RAYA]").toUpperCase();
+      const tarikhKesIso = document.getElementById("tarikhPertuduhanFE")?.value || "";
+      const tarikhIzinIso = document.getElementById("tarikhIzinFE")?.value || "";
+      const daerahNegeri = document.getElementById("daerahNegeriIzinFE")?.value.trim() || "daerah Kluang di dalam negeri Johor";
+      const hukumanTeks = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama";
+
+      const noDaftarTeks = ctx.noDaftarOks ? ` (No. Pendaftaran: ${ctx.noDaftarOks})` : "";
+      const tarikhKesPaparan = jenis === "kompaun"
+        ? (tarikhKesIso ? formatTarikhPaparanFC(tarikhKesIso) : "[TARIKH KESALAHAN]")
+        : formatTarikhMelayuFE(tarikhKesIso);
+      const tarikhIzinPaparan = formatTarikhHaribulanFE(tarikhIzinIso);
+
+      const tajukIzin = jenis === "kompaun"
+        ? "KEIZINAN UNTUK MENGKOMPAUN KESALAHAN"
+        : "KEIZINAN UNTUK MENDAKWA KESALAHAN";
+
+      const perengganIsi = jenis === "kompaun"
+        ? `Pada menjalankan kuasa-kuasa yang diberikan oleh seksyen 101A Akta Kerja 1955 [<em>Akta 265</em>] dan subseksyen 376(3) Kanun Tatacara Jenayah [<em>Akta 593</em>], saya <strong>${namaTpr}</strong>, Timbalan Pendakwa Raya, dengan ini memberikan keizinan untuk mengkompaun kesalahan terhadap <strong>${ctx.namaOks}${noDaftarTeks}</strong> bagi kesalahan yang dilakukan di bawah ${ctx.seksyenPenuh} yang boleh dihukum di bawah ${hukumanTeks} yang dikatakan telah dilakukan pada ${tarikhKesPaparan}, di ${ctx.alamatPejabat} dalam ${daerahNegeri}.`
+        : `Pada menjalankan kuasa-kuasa yang diberikan oleh seksyen 85 Akta Kerja 1955 [<em>Akta 265</em>] dan subseksyen 376(3) Kanun Tatacara Jenayah [<em>Akta 593</em>], saya <strong>${namaTpr}</strong>, Timbalan Pendakwa Raya, dengan ini memberikan keizinan untuk mendakwa <strong>${ctx.namaOks}${noDaftarTeks}</strong> bagi kesalahan yang dilakukan di bawah ${ctx.seksyenPenuh} yang boleh dihukum di bawah ${hukumanTeks} yang dikatakan telah dilakukan pada ${tarikhKesPaparan}, di ${ctx.alamatPejabat} dalam ${daerahNegeri}.`;
+
+      const box = document.getElementById("dokumenIzinFE");
+      if (!box) return;
+
+      box.innerHTML = `
+        <div style="text-align: center; font-weight: 700; font-size: 14.5px; margin-bottom: 18px;">${ctx.aktaHeader}</div>
+        <div style="text-align: center; font-weight: 700; font-size: 14.5px; margin-bottom: 26px;">${tajukIzin}</div>
+
+        <p style="text-align: justify; margin-bottom: 22px;">
+          ${perengganIsi}
+        </p>
+
+        <p style="text-align: center; margin-bottom: 48px;">
+          Bertarikh pada ${tarikhIzinPaparan}.
+        </p>
+
+        <div style="text-align: center; line-height: 1.55;">
+          <div style="font-weight: 700;">(${namaTpr})</div>
+          <div>Timbalan Pendakwa Raya</div>
+          <div>Jabatan Tenaga Kerja Semenanjung Malaysia</div>
+        </div>
+      `;
+
+      simpanDataFolioE();
+    }
+
+    function cetakDokumenFolioE(bahagian) {
+      const idMap = {
+        "fakta-kes": "dokumenFaktaKesFE",
+        "pertuduhan": "dokumenPertuduhanFE",
+        "izin": "dokumenIzinFE"
+      };
+      const elSumber = document.getElementById(idMap[bahagian]);
+      if (!elSumber) return;
+
+      const tetingkapCetak = window.open("", "_blank", "width=850,height=900");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak dokumen ini.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Cetak Dokumen Folio E</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              font-size: 12pt;
+              line-height: 1.75;
+              color: #000000;
+              margin: 22mm 20mm;
+            }
+            p { text-align: justify; }
+          </style>
+        </head>
+        <body>
+          ${elSumber.innerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
+    function bacaDataFolioESemasa() {
+      return {
+        faktaKesHtml: document.getElementById("dokumenFaktaKesFE")?.innerHTML || "",
+        pertuduhanHtml: document.getElementById("dokumenPertuduhanFE")?.innerHTML || "",
+        izinHtml: document.getElementById("dokumenIzinFE")?.innerHTML || "",
+        tarikhPertuduhan: document.getElementById("tarikhPertuduhanFE")?.value || "",
+        tempatPertuduhan: document.getElementById("tempatPertuduhanFE")?.value || "",
+        pekerjaPertuduhan: document.getElementById("pilihPekerjaPertuduhanFE")?.value || "0",
+        hukumanPertuduhan: document.getElementById("hukumanPertuduhanFE")?.value || "",
+        amaunDendaPertuduhan: document.getElementById("amaunDendaPertuduhanFE")?.value || "",
+        jenisIzin: document.getElementById("jenisIzinFE")?.value || "dakwa",
+        namaTpr: document.getElementById("namaTprFE")?.value || "",
+        tarikhIzin: document.getElementById("tarikhIzinFE")?.value || "",
+        daerahNegeriIzin: document.getElementById("daerahNegeriIzinFE")?.value || ""
+      };
+    }
+
+    function tulisDataFolioE(fe) {
+      if (!fe) return;
+      segarkanPilihanPekerjaFolioE();
+      if (fe.faktaKesHtml) document.getElementById("dokumenFaktaKesFE").innerHTML = fe.faktaKesHtml;
+      if (fe.pertuduhanHtml) document.getElementById("dokumenPertuduhanFE").innerHTML = fe.pertuduhanHtml;
+      if (fe.izinHtml) document.getElementById("dokumenIzinFE").innerHTML = fe.izinHtml;
+      if (fe.tarikhPertuduhan !== undefined) document.getElementById("tarikhPertuduhanFE").value = fe.tarikhPertuduhan;
+      if (fe.tempatPertuduhan !== undefined) document.getElementById("tempatPertuduhanFE").value = fe.tempatPertuduhan;
+      if (fe.pekerjaPertuduhan !== undefined) document.getElementById("pilihPekerjaPertuduhanFE").value = fe.pekerjaPertuduhan;
+      if (fe.hukumanPertuduhan !== undefined) document.getElementById("hukumanPertuduhanFE").value = fe.hukumanPertuduhan;
+      if (fe.amaunDendaPertuduhan !== undefined) document.getElementById("amaunDendaPertuduhanFE").value = fe.amaunDendaPertuduhan;
+      if (fe.jenisIzin !== undefined) document.getElementById("jenisIzinFE").value = fe.jenisIzin;
+      if (fe.namaTpr !== undefined) document.getElementById("namaTprFE").value = fe.namaTpr;
+      if (fe.tarikhIzin !== undefined) document.getElementById("tarikhIzinFE").value = fe.tarikhIzin;
+      if (fe.daerahNegeriIzin !== undefined) document.getElementById("daerahNegeriIzinFE").value = fe.daerahNegeriIzin;
+    }
+
+    function resetDataFolioE() {
+      localStorage.removeItem("myKS_dataFolioE");
+      const boxFk = document.getElementById("dokumenFaktaKesFE");
+      if (boxFk) {
+        boxFk.innerHTML = '<div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div><p style="text-align: justify; margin-bottom: 16px;">Klik butang <strong>"⚡ Jana Draf Fakta Kes"</strong> di atas untuk menjana draf fakta kes secara automatik daripada rekod sistem, atau taip terus di ruangan ini.</p>';
+      }
+      const boxPt = document.getElementById("dokumenPertuduhanFE");
+      if (boxPt) {
+        boxPt.innerHTML = '<div style="text-align: center; font-weight: 700; margin-bottom: 14px;">PP<br><br>LAWAN<br><br>-</div><p style="text-align: justify; color: #64748b;">Klik butang <strong>"⚡ Jana Draf Pertuduhan"</strong> di atas untuk menjana pertuduhan rasmi daripada rekod sistem.</p>';
+      }
+      const boxIz = document.getElementById("dokumenIzinFE");
+      if (boxIz) {
+        boxIz.innerHTML = '<p style="text-align: center; color: #64748b;">Masukkan <strong>Nama Timbalan Pendakwa Raya (TPR)</strong> dan klik <strong>"⚡ Jana Draf Keizinan"</strong> untuk menjana surat keizinan mendakwa atau mengkompaun.</p>';
+      }
+    }
+
+    function simpanDataFolioE() {
+      try {
+        localStorage.setItem("myKS_dataFolioE", JSON.stringify(bacaDataFolioESemasa()));
+      } catch (e) {}
+    }
+
+    function muatkanDataFolioE() {
+      muatkanSenaraiTprDatalist();
+      try {
+        const raw = localStorage.getItem("myKS_dataFolioE");
+        if (raw) tulisDataFolioE(JSON.parse(raw));
+      } catch (e) {}
+    }
+
     // 18. Pendaftaran & Pengurusan Senarai Kertas Siasatan
     let senaraiKertasSiasatan = [];
     let indeksEditKS = null;
@@ -8232,6 +8896,7 @@ Itu sahaja aduan saya.</textarea>
         folioC: JSON.parse(JSON.stringify(senaraiButiranFolioC)),
         dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
         dataBongkar,
+        folioE: bacaDataFolioESemasa(),
         tabAktif: tabSemasaKS,
         rekodModal: {
           qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
@@ -8604,6 +9269,10 @@ Itu sahaja aduan saya.</textarea>
       senaraiDokumenFolioD = Array.isArray(ks.dokumenFolioD) ? JSON.parse(JSON.stringify(ks.dokumenFolioD)) : [];
       renderJadualDokumenFD();
 
+      if (ks.folioE) {
+        tulisDataFolioE(ks.folioE);
+      }
+
       if (ks.penerimaAduan) {
         const pa = ks.penerimaAduan;
         const setVal = (id, v) => {
@@ -8758,6 +9427,8 @@ Itu sahaja aduan saya.</textarea>
 
       senaraiDokumenFolioD = [];
       renderJadualDokumenFD();
+
+      resetDataFolioE();
 
       const pIds = [
         "jenisDaftarPengaduFA", "noIdPengaduFA", "telPengaduFA", "telKerjaPengaduFA",
