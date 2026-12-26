@@ -6935,6 +6935,665 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalQaSiasatanSaksi").style.display = "none";
     }
 
+    function ekstrakTarikhDanNegeriDariMyKad(noId) {
+      const digits = (noId || "").replace(/\D/g, "");
+      if (digits.length < 8) return { tarikhLahir: "-", tempatLahir: "-" };
+
+      const yy = parseInt(digits.slice(0, 2), 10);
+      const mm = digits.slice(2, 4);
+      const dd = digits.slice(4, 6);
+      const kodNegeri = digits.slice(6, 8);
+      const currentYY = new Date().getFullYear() % 100;
+      const yyyy = yy <= currentYY ? 2000 + yy : 1900 + yy;
+
+      const petaNegeriKod = {
+        "01": "Johor", "21": "Johor", "22": "Johor", "23": "Johor", "24": "Johor",
+        "02": "Kedah", "25": "Kedah", "26": "Kedah", "27": "Kedah",
+        "03": "Kelantan", "28": "Kelantan", "29": "Kelantan",
+        "04": "Melaka", "30": "Melaka",
+        "05": "Negeri Sembilan", "31": "Negeri Sembilan", "59": "Negeri Sembilan",
+        "06": "Pahang", "32": "Pahang", "33": "Pahang",
+        "07": "Pulau Pinang", "34": "Pulau Pinang", "35": "Pulau Pinang",
+        "08": "Perak", "36": "Perak", "37": "Perak", "38": "Perak", "39": "Perak",
+        "09": "Perlis", "40": "Perlis",
+        "10": "Selangor", "41": "Selangor", "42": "Selangor", "43": "Selangor", "44": "Selangor",
+        "11": "Terengganu", "45": "Terengganu", "46": "Terengganu",
+        "12": "Sabah", "47": "Sabah", "48": "Sabah", "49": "Sabah",
+        "13": "Sarawak", "50": "Sarawak", "51": "Sarawak", "52": "Sarawak", "53": "Sarawak",
+        "14": "W.P. Kuala Lumpur", "54": "W.P. Kuala Lumpur", "55": "W.P. Kuala Lumpur", "56": "W.P. Kuala Lumpur", "57": "W.P. Kuala Lumpur",
+        "15": "W.P. Labuan", "58": "W.P. Labuan",
+        "16": "W.P. Putrajaya"
+      };
+
+      return {
+        tarikhLahir: `${dd}/${mm}/${yyyy}`,
+        tempatLahir: petaNegeriKod[kodNegeri] || "Malaysia"
+      };
+    }
+
+    function escapeHtmlRp(teks) {
+      return String(teks || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cetakDokumenRpSaksi() {
+      // Kumpul pasangan Soalan & Jawapan semasa dalam modal
+      const senaraiQaModal = [];
+      document.querySelectorAll("#senaraiItemQaModal .qa-item-box").forEach((box) => {
+        const s = box.querySelector(".qa-input-soalan")?.value.trim() || "";
+        const j = box.querySelector(".qa-input-jawapan")?.value.trim() || "";
+        if (s || j) senaraiQaModal.push({ soalan: s, jawapan: j });
+      });
+
+      const pejabatJtk = (ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+      const noAduan = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const namaPegawaiDefault = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "-";
+
+      const oksUtama = ambilMaklumatOksSemasa();
+      const alamatOksUtamaTeks = [
+        oksUtama.b1,
+        oksUtama.b2,
+        oksUtama.b3,
+        [oksUtama.poskod, oksUtama.bandar].filter(Boolean).join(" "),
+        oksUtama.negeri
+      ].filter(Boolean).join(", ");
+      const telOksUtama = document.getElementById("telOksKS")?.value.trim() || "-";
+
+      const tarikhModalIso = document.getElementById("inputTarikhRpModal")?.value.trim() || "";
+      const masaMulaModal = document.getElementById("inputMasaRpMulaModal")?.value.trim() || "";
+      const masaSelesaiModal = document.getElementById("inputMasaRpSelesaiModal")?.value.trim() || "";
+
+      const tarikhPaparan = tarikhModalIso ? formatTarikhPaparanFC(tarikhModalIso) : "-";
+      const masaMulaPaparan = masaMulaModal ? formatMasaPaparanFC(masaMulaModal) : "-";
+      const masaSelesaiPaparan = masaSelesaiModal ? formatMasaPaparanFC(masaSelesaiModal) : "-";
+
+      // Ekstrak butiran subjek berdasarkan kategori aktif (Pengadu, Saksi atau Wakil OKS)
+      let profil = {
+        nama: "-",
+        jantina: "-",
+        jenisDaftar: "",
+        noId: "-",
+        bangsa: "-",
+        warganegara: "Malaysia",
+        umur: "-",
+        pekerjaan: "-",
+        majikan: oksUtama.nama ? oksUtama.nama.toUpperCase() : "-",
+        alamatMajikan: alamatOksUtamaTeks || "-",
+        telMajikan: telOksUtama,
+        alamatKediaman: "-",
+        telKediaman: "-",
+        namaWaris: "-",
+        alamatWaris: "-",
+        telWaris: "-",
+        pegawaiMemeriksa: namaPegawaiDefault,
+        tempatPeriksa: pejabatJtk,
+        bahasa: "Bahasa Malaysia",
+        namaJurubahasa: "-",
+        dariBahasa: "-",
+        kepadaBahasa: "-"
+      };
+
+      if (saksiQaAktif === "pengadu") {
+        const jenisP = document.getElementById("jenisDaftarPengaduFA")?.value || "";
+        const noIdP = document.getElementById("noIdPengaduFA")?.value.trim() || "-";
+        const selBangsaP = document.getElementById("bangsaPengaduFA")?.value || "";
+        const manBangsaP = document.getElementById("bangsaPengaduManualFA")?.value.trim() || "";
+
+        profil.nama = (document.getElementById("namaPengaduFA")?.value.trim() || "PENGADU").toUpperCase();
+        profil.jantina = document.getElementById("jantinaPengaduFA")?.value.trim() || "-";
+        profil.jenisDaftar = jenisP;
+        profil.noId = noIdP;
+        profil.bangsa = jenisP === "Pasport" ? (manBangsaP || "-") : (selBangsaP || "-");
+        profil.warganegara = document.getElementById("warganegaraPengaduFA")?.value.trim() || "Malaysia";
+        profil.umur = document.getElementById("umurPengaduFA")?.value.trim() || "-";
+        profil.pekerjaan = document.getElementById("jawatanPengaduFA")?.value.trim() || "-";
+        profil.majikan = (document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || pejabatJtk).toUpperCase();
+        profil.alamatMajikan = [
+          document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
+          document.getElementById("alamatKerjaPengaduFA2")?.value.trim(),
+          document.getElementById("alamatKerjaPengaduFA3")?.value.trim(),
+          [document.getElementById("poskodKerjaPengaduFA")?.value.trim(), document.getElementById("bandarKerjaPengaduFA")?.value.trim()].filter(Boolean).join(" "),
+          document.getElementById("negeriKerjaPengaduFA")?.value.trim()
+        ].filter(Boolean).join(", ") || "-";
+        profil.telMajikan = document.getElementById("telKerjaPengaduFA")?.value.trim() || "-";
+        profil.alamatKediaman = [
+          document.getElementById("alamatPengaduFA1")?.value.trim(),
+          document.getElementById("alamatPengaduFA2")?.value.trim(),
+          document.getElementById("alamatPengaduFA3")?.value.trim(),
+          [document.getElementById("poskodPengaduFA")?.value.trim(), document.getElementById("bandarPengaduFA")?.value.trim()].filter(Boolean).join(" "),
+          document.getElementById("negeriPengaduFA")?.value.trim()
+        ].filter(Boolean).join(", ") || "-";
+        profil.telKediaman = document.getElementById("telPengaduFA")?.value.trim() || "-";
+        profil.pegawaiMemeriksa = document.getElementById("namaPenerimaAduanFA")?.value.trim() || namaPegawaiDefault;
+        profil.tempatPeriksa = (document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || pejabatJtk).toUpperCase();
+      } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
+        const wIdx = parseInt(saksiQaAktif.replace("wakil_", ""), 10);
+        const suf = wIdx === 1 ? "" : `_${wIdx}`;
+        const jenisW = document.getElementById(`jenisDaftarWakilOksFB${suf}`)?.value || "";
+        const selBangsaW = document.getElementById(`bangsaWakilOksFB${suf}`)?.value || "";
+        const manBangsaW = document.getElementById(`bangsaWakilOksManualFB${suf}`)?.value.trim() || "";
+
+        profil.nama = (document.getElementById(`namaWakilOksFB${suf}`)?.value.trim() || `OKS / WAKIL OKS ${wIdx}`).toUpperCase();
+        profil.jantina = document.getElementById(`jantinaWakilOksFB${suf}`)?.value.trim() || "-";
+        profil.jenisDaftar = jenisW;
+        profil.noId = document.getElementById(`noIdWakilOksFB${suf}`)?.value.trim() || "-";
+        profil.bangsa = jenisW === "Pasport" ? (manBangsaW || "-") : (selBangsaW || "-");
+        profil.warganegara = document.getElementById(`warganegaraWakilOksFB${suf}`)?.value.trim() || "Malaysia";
+        profil.umur = document.getElementById(`umurWakilOksFB${suf}`)?.value.trim() || "-";
+        profil.pekerjaan = document.getElementById(`jawatanWakilOksFB${suf}`)?.value.trim() || "-";
+        profil.alamatKediaman = [
+          document.getElementById(`alamatWakilOksFB1${suf}`)?.value.trim(),
+          document.getElementById(`alamatWakilOksFB2${suf}`)?.value.trim(),
+          document.getElementById(`alamatWakilOksFB3${suf}`)?.value.trim(),
+          [document.getElementById(`poskodWakilOksFB${suf}`)?.value.trim(), document.getElementById(`bandarWakilOksFB${suf}`)?.value.trim()].filter(Boolean).join(" "),
+          document.getElementById(`negeriWakilOksFB${suf}`)?.value.trim()
+        ].filter(Boolean).join(", ") || "-";
+        profil.telKediaman = document.getElementById(`telWakilOksFB${suf}`)?.value.trim() || "-";
+        profil.telMajikan = document.getElementById(`telKerjaWakilOksFB${suf}`)?.value.trim() || telOksUtama;
+        profil.pegawaiMemeriksa = document.getElementById(`pegawaiMemeriksaWakilOksFB${suf}`)?.value.trim() || namaPegawaiDefault;
+        profil.tempatPeriksa = (document.getElementById(`tempatPeriksaWakilOksFB${suf}`)?.value.trim() || pejabatJtk).toUpperCase();
+        profil.bahasa = document.getElementById(`bahasaWakilOksFB_${wIdx}`)?.value.trim() || "Bahasa Malaysia";
+
+        const rekP = rekodPekerjaanSaksi[saksiQaAktif];
+        if (rekP) {
+          if (rekP.oksMajikan === "Tidak" && rekP.namaMajikan) profil.majikan = rekP.namaMajikan.toUpperCase();
+          if (rekP.alamatSamaOks === "Tidak") {
+            profil.alamatMajikan = [
+              rekP.alamat1, rekP.alamat2, rekP.alamat3,
+              [rekP.poskod, rekP.bandar].filter(Boolean).join(" "),
+              rekP.negeri
+            ].filter(Boolean).join(", ") || profil.alamatMajikan;
+          }
+        }
+        const rekW = rekodWarisSaksi[saksiQaAktif];
+        if (rekW) {
+          profil.namaWaris = rekW.nama ? rekW.nama.toUpperCase() : "-";
+          profil.alamatWaris = rekW.alamat || "-";
+          profil.telWaris = rekW.telefon || "-";
+        }
+        const rekJb = rekodJurubahasaSaksi[saksiQaAktif];
+        if (rekJb) {
+          profil.namaJurubahasa = rekJb.nama ? rekJb.nama.toUpperCase() : "-";
+          profil.dariBahasa = rekJb.dariBahasa || "-";
+          profil.kepadaBahasa = rekJb.kepadaBahasa || "Bahasa Malaysia";
+        }
+      } else {
+        const sIdx = Number(saksiQaAktif) || 1;
+        const suf = sIdx === 1 ? "" : `_${sIdx}`;
+        const jenisS = document.getElementById(`jenisDaftarSaksiFA${suf}`)?.value || "";
+        const selBangsaS = document.getElementById(`bangsaSaksiFA${suf}`)?.value || "";
+        const manBangsaS = document.getElementById(`bangsaSaksiManualFA${suf}`)?.value.trim() || "";
+
+        profil.nama = (document.getElementById(`namaSaksiFA${suf}`)?.value.trim() || `SAKSI ${sIdx}`).toUpperCase();
+        profil.jantina = document.getElementById(`jantinaSaksiFA${suf}`)?.value.trim() || "-";
+        profil.jenisDaftar = jenisS;
+        profil.noId = document.getElementById(`noIdSaksiFA${suf}`)?.value.trim() || "-";
+        profil.bangsa = jenisS === "Pasport" ? (manBangsaS || "-") : (selBangsaS || "-");
+        profil.warganegara = document.getElementById(`warganegaraSaksiFA${suf}`)?.value.trim() || "Malaysia";
+        profil.umur = document.getElementById(`umurSaksiFA${suf}`)?.value.trim() || "-";
+        profil.pekerjaan = document.getElementById(`jawatanSaksiFA${suf}`)?.value.trim() || "-";
+        profil.alamatKediaman = [
+          document.getElementById(`alamatSaksiFA1${suf}`)?.value.trim(),
+          document.getElementById(`alamatSaksiFA2${suf}`)?.value.trim(),
+          document.getElementById(`alamatSaksiFA3${suf}`)?.value.trim(),
+          [document.getElementById(`poskodSaksiFA${suf}`)?.value.trim(), document.getElementById(`bandarSaksiFA${suf}`)?.value.trim()].filter(Boolean).join(" "),
+          document.getElementById(`negeriSaksiFA${suf}`)?.value.trim()
+        ].filter(Boolean).join(", ") || "-";
+        profil.telKediaman = document.getElementById(`telSaksiFA${suf}`)?.value.trim() || "-";
+        profil.telMajikan = document.getElementById(`telKerjaSaksiFA${suf}`)?.value.trim() || telOksUtama;
+        profil.pegawaiMemeriksa = document.getElementById(`pegawaiMemeriksaSaksiFA${suf}`)?.value.trim() || namaPegawaiDefault;
+        profil.tempatPeriksa = (document.getElementById(`tempatPeriksaSaksiFA${suf}`)?.value.trim() || pejabatJtk).toUpperCase();
+        profil.bahasa = document.getElementById(`bahasaSaksiFA_${sIdx}`)?.value.trim() || "Bahasa Malaysia";
+
+        const rekP = rekodPekerjaanSaksi[sIdx];
+        if (rekP) {
+          if (rekP.oksMajikan === "Tidak" && rekP.namaMajikan) profil.majikan = rekP.namaMajikan.toUpperCase();
+          if (rekP.alamatSamaOks === "Tidak") {
+            profil.alamatMajikan = [
+              rekP.alamat1, rekP.alamat2, rekP.alamat3,
+              [rekP.poskod, rekP.bandar].filter(Boolean).join(" "),
+              rekP.negeri
+            ].filter(Boolean).join(", ") || profil.alamatMajikan;
+          }
+        }
+        const rekW = rekodWarisSaksi[sIdx];
+        if (rekW) {
+          profil.namaWaris = rekW.nama ? rekW.nama.toUpperCase() : "-";
+          profil.alamatWaris = rekW.alamat || "-";
+          profil.telWaris = rekW.telefon || "-";
+        }
+        const rekJb = rekodJurubahasaSaksi[sIdx];
+        if (rekJb) {
+          profil.namaJurubahasa = rekJb.nama ? rekJb.nama.toUpperCase() : "-";
+          profil.dariBahasa = rekJb.dariBahasa || "-";
+          profil.kepadaBahasa = rekJb.kepadaBahasa || "Bahasa Malaysia";
+        }
+      }
+
+      const infoMyKad = profil.jenisDaftar === "MyKad"
+        ? ekstrakTarikhDanNegeriDariMyKad(profil.noId)
+        : { tarikhLahir: "-", tempatLahir: "-" };
+
+      const noKpPaparan = profil.jenisDaftar === "Pasport" ? "-" : profil.noId;
+      const noPasportPaparan = profil.jenisDaftar === "Pasport" ? profil.noId : "-";
+
+      // Pisahkan Q&A kepada Muka Surat 1 (2 Q&A pertama) dan Muka Surat 2 (selebihnya)
+      const qaMuka1 = senaraiQaModal.slice(0, 2);
+      const qaMuka2 = senaraiQaModal.slice(2);
+
+      const binaHtmlSenaraiQa = (senarai) => {
+        if (senarai.length === 0) return "";
+        return senarai
+          .map(
+            (item) => `
+            <table class="qa-block-table">
+              <tr>
+                <td class="qa-prefix">S</td>
+                <td class="qa-colon">:</td>
+                <td class="qa-text">${escapeHtmlRp(item.soalan).replace(/\n/g, "<br>")}</td>
+              </tr>
+              <tr>
+                <td class="qa-prefix">J</td>
+                <td class="qa-colon">:</td>
+                <td class="qa-text">${escapeHtmlRp(item.jawapan).replace(/\n/g, "<br>")}</td>
+              </tr>
+            </table>
+          `
+          )
+          .join("");
+      };
+
+      const binaFooterTandatangan = (namaSubjek, namaPegawai) => `
+        <div class="sig-row">
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div>Tandatangan Orang Yang Diperiksa</div>
+            <div class="sig-name">${escapeHtmlRp(namaSubjek)}</div>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div>Tandatangan Jurubahasa</div>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div>Tandatangan Pegawai Yang Memeriksa</div>
+            <div class="sig-name">${escapeHtmlRp(namaPegawai)}</div>
+          </div>
+        </div>
+        <div class="sulit-bottom">SULIT</div>
+      `;
+
+      const tetingkapCetak = window.open("", "_blank", "width=900,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Pernyataan Dalam Pemeriksaan.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Pernyataan Dalam Pemeriksaan — ${escapeHtmlRp(profil.nama)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 12mm 14mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 9.5pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.35;
+            }
+            .page-sheet {
+              width: 100%;
+              min-height: 268mm;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+            }
+            .page-break {
+              page-break-before: always;
+            }
+            .sulit-top {
+              font-size: 9pt;
+              font-weight: 700;
+              color: #4b5563;
+            }
+            .page-num-row {
+              text-align: right;
+              font-size: 9pt;
+              color: #374151;
+              margin-top: 2px;
+              margin-bottom: 8px;
+            }
+            .num-slot {
+              display: inline-block;
+              min-width: 34px;
+              text-align: center;
+              border-bottom: 1px dotted #374151;
+            }
+            .doc-header {
+              text-align: center;
+              margin-bottom: 8px;
+            }
+            .doc-header .h1 {
+              font-size: 10pt;
+              font-weight: 700;
+            }
+            .doc-header .h2 {
+              font-size: 9.5pt;
+              font-weight: 700;
+            }
+            .doc-header .h3 {
+              font-size: 11pt;
+              font-weight: 700;
+              margin-top: 1px;
+            }
+            .doc-header .h4 {
+              font-size: 8.5pt;
+              font-weight: 700;
+            }
+            table.info-box {
+              width: 100%;
+              border-collapse: collapse;
+              border: 1px solid #000000;
+              margin-bottom: 10px;
+              font-size: 9pt;
+            }
+            table.info-box td {
+              border-top: 1px solid #000000;
+              border-bottom: 1px solid #000000;
+              padding: 3.5px 6px;
+              vertical-align: top;
+            }
+            .v-left {
+              border-left: 1px solid #000000;
+            }
+            .amaran-box {
+              padding: 5px 7px !important;
+            }
+            .amaran-quote {
+              font-weight: 700;
+              text-align: justify;
+              margin: 5px 24px 3px 34px;
+              line-height: 1.32;
+            }
+            .qa-block-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 8px;
+              font-size: 9.5pt;
+            }
+            .qa-block-table td {
+              padding: 1.5px 2px;
+              vertical-align: top;
+            }
+            .qa-prefix {
+              width: 24px;
+              font-weight: 400;
+            }
+            .qa-colon {
+              width: 14px;
+            }
+            .qa-text {
+              text-align: justify;
+            }
+            .intro-saksi {
+              margin: 8px 0 8px 0;
+              font-size: 9.5pt;
+            }
+            .cont-heading {
+              font-style: italic;
+              font-weight: 700;
+              text-decoration: underline;
+              color: #374151;
+              margin-bottom: 12px;
+              font-size: 9.5pt;
+            }
+            .nota-bacaan {
+              text-align: center;
+              margin: 10px 0 10px 0;
+              font-size: 9.5pt;
+            }
+            .tamat-row {
+              display: flex;
+              justify-content: space-between;
+              margin-top: 10px;
+              padding-right: 70px;
+              font-size: 9.5pt;
+            }
+            .footer-area {
+              margin-top: 24px;
+            }
+            .sig-row {
+              display: grid;
+              grid-template-columns: 1fr 1fr 1fr;
+              gap: 24px;
+              text-align: center;
+              font-size: 8.5pt;
+              color: #374151;
+            }
+            .sig-line {
+              border-top: 1px dotted #374151;
+              margin-bottom: 4px;
+              height: 1px;
+            }
+            .sig-name {
+              margin-top: 2px;
+              line-height: 1.25;
+            }
+            .sulit-bottom {
+              text-align: right;
+              font-size: 9pt;
+              font-weight: 700;
+              color: #4b5563;
+              margin-top: 8px;
+              padding-right: 28px;
+            }
+          </style>
+        </head>
+        <body>
+          <!-- ==================== MUKA SURAT 1 ==================== -->
+          <div class="page-sheet">
+            <div>
+              <div class="sulit-top">SULIT</div>
+              <div class="page-num-row">
+                <span class="num-slot">1</span> /Muka <span class="num-slot">2</span>
+              </div>
+
+              <div class="doc-header">
+                <div class="h1">KEMENTERIAN SUMBER MANUSIA</div>
+                <div class="h2">JABATAN TENAGA KERJA SEMENANJUNG</div>
+                <div class="h3">PERNYATAAN DALAM PEMERIKSAAN</div>
+                <div class="h4">DI BAWAH SEKSYEN 67(1) AKTA KERJA 1955 [AKTA 265]</div>
+              </div>
+
+              <table class="info-box">
+                <tr>
+                  <td style="width: 19%;">Pejabat JTK</td>
+                  <td style="width: 39%;">: ${escapeHtmlRp(pejabatJtk)}</td>
+                  <td style="width: 16%;">No. Aduan</td>
+                  <td style="width: 26%;">: ${escapeHtmlRp(noAduan)}</td>
+                </tr>
+                <tr>
+                  <td>Nama Orang Diperiksa</td>
+                  <td>: ${escapeHtmlRp(profil.nama)}</td>
+                  <td class="v-left">Jantina</td>
+                  <td>: ${escapeHtmlRp(profil.jantina)}</td>
+                </tr>
+                <tr>
+                  <td>No. Kad Pengenalan</td>
+                  <td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td>
+                  <td class="v-left">Bangsa</td>
+                  <td>: ${escapeHtmlRp(profil.bangsa)}</td>
+                </tr>
+                <tr>
+                  <td>Warganegara</td>
+                  <td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td>
+                  <td class="v-left">Umur</td>
+                  <td>: ${escapeHtmlRp(profil.umur)}</td>
+                </tr>
+                <tr>
+                  <td>Tempat Lahir</td>
+                  <td colspan="3">: ${escapeHtmlRp(infoMyKad.tempatLahir)}</td>
+                </tr>
+                <tr>
+                  <td>Pekerjaan</td>
+                  <td colspan="3">: ${escapeHtmlRp(profil.pekerjaan)}</td>
+                </tr>
+                <tr>
+                  <td>Majikan</td>
+                  <td colspan="3">: ${escapeHtmlRp(profil.majikan)}</td>
+                </tr>
+                <tr>
+                  <td>Alamat Majikan</td>
+                  <td>: ${escapeHtmlRp(profil.alamatMajikan)}</td>
+                  <td class="v-left">No. Telefon</td>
+                  <td class="v-left">: ${escapeHtmlRp(profil.telMajikan)}</td>
+                </tr>
+                <tr>
+                  <td>Alamat Kediaman</td>
+                  <td>: ${escapeHtmlRp(profil.alamatKediaman)}</td>
+                  <td class="v-left">No. Telefon</td>
+                  <td class="v-left">: ${escapeHtmlRp(profil.telKediaman)}</td>
+                </tr>
+                <tr>
+                  <td>Nama Bapa/Waris</td>
+                  <td colspan="3">: ${escapeHtmlRp(profil.namaWaris)}</td>
+                </tr>
+                <tr>
+                  <td>Alamat Bapa/Waris</td>
+                  <td>: ${escapeHtmlRp(profil.alamatWaris)}</td>
+                  <td class="v-left">No. Telefon</td>
+                  <td class="v-left">: ${escapeHtmlRp(profil.telWaris)}</td>
+                </tr>
+                <tr>
+                  <td colspan="4">Pegawai Yang Memeriksa : ${escapeHtmlRp(profil.pegawaiMemeriksa)}</td>
+                </tr>
+                <tr>
+                  <td colspan="4">Tempat &nbsp;&nbsp; : ${escapeHtmlRp(profil.tempatPeriksa)}</td>
+                </tr>
+                <tr>
+                  <td>Pada</td>
+                  <td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam &nbsp;&nbsp;: ${escapeHtmlRp(masaMulaPaparan)}</td>
+                  <td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td>
+                  <td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td>
+                </tr>
+                <tr>
+                  <td>Nama Jurubahasa</td>
+                  <td>: ${escapeHtmlRp(profil.namaJurubahasa)}</td>
+                </tr>
+                <tr>
+                  <td>Dari Bahasa</td>
+                  <td>: ${escapeHtmlRp(profil.dariBahasa)}</td>
+                  <td class="v-left" colspan="2">Kepada Bahasa &nbsp;&nbsp; : ${escapeHtmlRp(profil.kepadaBahasa)}</td>
+                </tr>
+                <tr>
+                  <td colspan="4" class="amaran-box">
+                    <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan seksyen 67(1) dan (2) Akta Kerja 1955:</div>
+                    <div class="amaran-quote">
+                      Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <table class="qa-block-table">
+                <tr>
+                  <td style="width: 68px;">Soalan</td>
+                  <td style="width: 14px;">:</td>
+                  <td class="qa-text">Adakah kamu faham peruntukan seksyen seksyen 67(1) dan (2) Akta Kerja 1955 [Akta 265] yang telah dibacakan kepada kamu:</td>
+                </tr>
+                <tr>
+                  <td>Jawapan</td>
+                  <td>:</td>
+                  <td>Ya</td>
+                </tr>
+              </table>
+
+              <div class="intro-saksi">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
+
+              ${binaHtmlSenaraiQa(qaMuka1)}
+            </div>
+
+            <div class="footer-area">
+              ${binaFooterTandatangan(profil.nama, profil.pegawaiMemeriksa)}
+            </div>
+          </div>
+
+          <!-- ==================== MUKA SURAT 2 ==================== -->
+          <div class="page-sheet page-break">
+            <div>
+              <div class="sulit-top">SULIT</div>
+              <div class="page-num-row">
+                <span class="num-slot">2</span> /Muka <span class="num-slot">2</span>
+              </div>
+
+              <div class="cont-heading">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
+
+              ${binaHtmlSenaraiQa(qaMuka2)}
+
+              <div class="nota-bacaan">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</div>
+
+              <table class="qa-block-table">
+                <tr>
+                  <td class="qa-prefix">S</td>
+                  <td class="qa-colon">:</td>
+                  <td class="qa-text">Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</td>
+                </tr>
+                <tr>
+                  <td class="qa-prefix">J</td>
+                  <td class="qa-colon">:</td>
+                  <td>Tidak</td>
+                </tr>
+              </table>
+
+              <table class="qa-block-table">
+                <tr>
+                  <td class="qa-prefix">S</td>
+                  <td class="qa-colon">:</td>
+                  <td class="qa-text">Adakah pernyataan kamu di atas benar dan betul kes ini?</td>
+                </tr>
+                <tr>
+                  <td class="qa-prefix">J</td>
+                  <td class="qa-colon">:</td>
+                  <td>Ya</td>
+                </tr>
+              </table>
+
+              <div class="tamat-row">
+                <div>Rakaman percakapan ditamatkan pada : ${escapeHtmlRp(tarikhPaparan)}</div>
+                <div>Jam: ${escapeHtmlRp(masaSelesaiPaparan)}</div>
+              </div>
+            </div>
+
+            <div class="footer-area">
+              ${binaFooterTandatangan(profil.nama, profil.pegawaiMemeriksa)}
+            </div>
+          </div>
+
+          <script>
+            window.onload = function() {
+              window.print();
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     // 13. Kawalan Modal Pop-up Jurubahasa
     const rekodJurubahasaSaksi = {};
     let saksiJurubahasaAktif = 1;
@@ -10747,8 +11406,9 @@ Itu sahaja aduan saya.</textarea>
 
       <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f1f5f9;"></div>
 
-      <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
-        <div style="display: flex; flex-direction: column; gap: 10px;">
+      <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+        <!-- BARIS 1: TARIKH (KIRI) + BUTTON TUTUP & SIMPAN Q&A (KANAN) -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <label for="inputTarikhRpModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 105px;">Tarikh</label>
             <input
@@ -10761,6 +11421,14 @@ Itu sahaja aduan saya.</textarea>
             />
           </div>
 
+          <div style="display: flex; gap: 10px; margin-left: auto;">
+            <button type="button" class="btn btn-outline" style="min-width: 82px;" onclick="tutupModalQaSaksi()">Tutup</button>
+            <button type="button" class="btn btn-primary" style="min-width: 132px;" onclick="simpanQaSaksiModal()">✔ Simpan Q&A</button>
+          </div>
+        </div>
+
+        <!-- BARIS 2: MASA RP MULA & SELESAI (KIRI) + BUTTON CETAK RP DI BAWAH SIMPAN Q&A (KANAN) -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <label for="inputMasaRpMulaModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 105px;">Masa (RP Mula)</label>
@@ -10786,11 +11454,10 @@ Itu sahaja aduan saya.</textarea>
               />
             </div>
           </div>
-        </div>
 
-        <div style="display: flex; gap: 10px; margin-left: auto;">
-          <button type="button" class="btn btn-outline" onclick="tutupModalQaSaksi()">Tutup</button>
-          <button type="button" class="btn btn-primary" onclick="simpanQaSaksiModal()">✔ Simpan Q&A</button>
+          <div style="display: flex; justify-content: flex-end; margin-left: auto;">
+            <button type="button" class="btn btn-outline" style="min-width: 132px;" onclick="cetakRpSaksiModal()">Cetak RP</button>
+          </div>
         </div>
       </div>
     </div>
