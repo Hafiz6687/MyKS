@@ -9128,6 +9128,16 @@ Itu sahaja aduan saya.</textarea>
       return "";
     }
 
+    function bersihkanPerihalUntukFaktaKesFE(perihalMentah) {
+      let teks = (perihalMentah || "").trim().replace(/\.$/, "");
+      // Buang nota penalti/denda dalam kurungan di penghujung ayat
+      teks = teks.replace(/\s*\((?:Denda|Penjara|Penalti)[^)]*\)\s*$/i, "");
+      // Buang terjemahan istilah Bahasa Inggeris dalam kurungan (kecuali singkatan rasmi seperti (OT), (FWA), (PLKS), (OSH), (1), (2), dsb.)
+      teks = teks.replace(/\s*\((?!(?:OT|FWA|PLKS|OSH|LMD|SSM|KWSP|PERKESO|OKS|TPR|JTK|JTKSM|RP|\d+[a-z]?|[a-z])\))[A-Za-z][A-Za-z\s\/\-.,']+\)/g, "");
+      teks = teks.replace(/\s{2,}/g, " ").trim();
+      return teks ? teks.charAt(0).toLowerCase() + teks.slice(1) : "";
+    }
+
     function janaDrafFaktaKesFE() {
       const ctx = kumpulKonteksFolioE();
       const tarikhAduanTeks = formatTarikhMelayuFE(ctx.pengadu.tarikh);
@@ -9141,7 +9151,51 @@ Itu sahaja aduan saya.</textarea>
       const jawatanPekerja = s && s.jawatan ? s.jawatan : "[Jawatan Pekerja]";
       const tarikhMulaKerjaTeks = (s ? ekstrakTarikhMulaKerjaDariRpSaksi(s.idx) : "") || "[Tarikh Mula Kerja]";
 
-      const hukumanTeks = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama";
+      const hukumanManualUtama = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "";
+
+      const senaraiItemKesalahan = senaraiKesalahanKS.length > 0
+        ? senaraiKesalahanKS.map((k, idx) => {
+            const perihalBersih = bersihkanPerihalUntukFaktaKesFE(k.perihal);
+            const seksyenTeks = (k.seksyen || "").trim();
+            const padanAuto = tentukanHukumanDanDendaAuto(seksyenTeks);
+            const hukumanTeks = (idx === 0 && hukumanManualUtama)
+              ? hukumanManualUtama
+              : ((k.hukuman || "").trim() || padanAuto.hukuman);
+            return {
+              perihalBersih,
+              seksyenTeks,
+              hukumanTeks
+            };
+          }).filter((item) => item.perihalBersih || item.seksyenTeks)
+        : [{
+            perihalBersih: "[nyatakan kesalahan yang diadukan]",
+            seksyenTeks: ctx.seksyenPenuh,
+            hukumanTeks: hukumanManualUtama || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama"
+          }];
+
+      // Perenggan 1: Setiap kesalahan diikuti dengan seksyen & aktanya masing-masing (tanpa denda)
+      const klausaPengaduanList = senaraiItemKesalahan.map(
+        (item) => `${item.perihalBersih} sebagaimana ${item.seksyenTeks}`
+      );
+      const teksPengaduanGabung = klausaPengaduanList.join(" dan ");
+
+      // Perenggan 3: Senarai kesalahan bersih tanpa denda/Inggeris, dengan "untuk tempoh upah [Tempoh Upah Kesalahan]" hanya pada kesalahan berkaitan upah/gaji/OT/cuti/elaun
+      const regexBerkaitanTempohUpah = /(upah|gaji|lebih masa|\bot\b|elaun|potongan|cuti|hari rehat|kelepasan am|pendapatan|caruman)/i;
+      const teksSiasatanGabung = senaraiItemKesalahan
+        .map((item) => {
+          if (!item.perihalBersih) return "";
+          return regexBerkaitanTempohUpah.test(item.perihalBersih)
+            ? `${item.perihalBersih} untuk tempoh upah [Tempoh Upah Kesalahan]`
+            : item.perihalBersih;
+        })
+        .filter(Boolean)
+        .join(" dan ");
+
+      // Perenggan 4: Gabungan ketidakpatuhan & peruntukan hukuman bagi setiap kesalahan
+      const klausaKetidakpatuhanList = senaraiItemKesalahan.map(
+        (item) => `OKS telah tidak patuh kepada ${item.seksyenTeks} dan telah melakukan kesalahan yang boleh dihukum di bawah ${item.hukumanTeks}`
+      );
+      const teksKetidakpatuhanGabung = `Dengan ini, ${klausaKetidakpatuhanList.join(", dan ")}.`;
 
       const box = document.getElementById("dokumenFaktaKesFE");
       if (!box) return;
@@ -9150,7 +9204,7 @@ Itu sahaja aduan saya.</textarea>
         <div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div>
 
         <p style="text-align: justify; margin-bottom: 16px;">
-          Pada ${tarikhAduanTeks} jam ${masaAduanTeks}, ${namaPengaduTeks}${idPengaduTeks} telah membuat suatu pengaduan langsung terhadap ${ctx.namaOks} (OKS) yang beralamat di ${ctx.alamatOks}, berkenaan OKS ${ctx.teksKesalahan} sebagaimana ${ctx.seksyenPenuh}.
+          Pada ${tarikhAduanTeks} jam ${masaAduanTeks}, ${namaPengaduTeks}${idPengaduTeks} telah membuat suatu pengaduan langsung terhadap ${ctx.namaOks} (OKS) yang beralamat di ${ctx.alamatOks}, berkenaan OKS ${teksPengaduanGabung}.
         </p>
 
         <p style="text-align: justify; margin-bottom: 16px;">
@@ -9158,15 +9212,11 @@ Itu sahaja aduan saya.</textarea>
         </p>
 
         <p style="text-align: justify; margin-bottom: 16px;">
-          Siasatan lanjut mendapati, OKS ${ctx.teksKesalahan} untuk tempoh upah [Tempoh Upah Kesalahan].
-        </p>
-
-        <p style="text-align: justify; margin-bottom: 16px;">
-          Dengan ini, OKS telah tidak patuh kepada ${ctx.seksyenPenuh}.
+          Siasatan lanjut mendapati, OKS ${teksSiasatanGabung}.
         </p>
 
         <p style="text-align: justify; margin-bottom: 0;">
-          Oleh yang demikian, OKS telah melakukan kesalahan yang boleh dihukum di bawah ${hukumanTeks}.
+          ${teksKetidakpatuhanGabung}
         </p>
       `;
 
