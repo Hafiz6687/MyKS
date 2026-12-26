@@ -2232,7 +2232,7 @@ Itu sahaja aduan saya.</textarea>
               <h2 class="card-title">2. Pertuduhan</h2>
               <span class="helper-text">Auto-jana draf pertuduhan mengikut format pendakwaan JTKSM (boleh sunting terus)</span>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto;">
               <button type="button" class="btn btn-outline" onclick="janaDrafPertuduhanFE(true)">
                 + Tambah Pertuduhan
               </button>
@@ -2312,9 +2312,9 @@ Itu sahaja aduan saya.</textarea>
               <h2 class="card-title">3. Keizinan Mendakwa / Mengkompaun Kesalahan</h2>
               <span class="helper-text">Pilih jenis keizinan (Dakwa atau Kompaun) dan masukkan nama Timbalan Pendakwa Raya (TPR)</span>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto;">
               <button type="button" class="btn btn-primary" onclick="janaDrafIzinFE()">
-                ⚡ Jana Draf Keizinan
+                ⚡ Jana Draf Izin Dakwa
               </button>
             </div>
           </div>
@@ -2322,10 +2322,10 @@ Itu sahaja aduan saya.</textarea>
           <!-- PANEL KAWALAN PARAMETER IZIN DAKWA / KOMPAUN -->
           <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
             <div class="form-grid" style="align-items: start; margin-bottom: 12px;">
-              <!-- LAJUR KIRI: JENIS KEIZINAN & NAMA TPR -->
+              <!-- LAJUR KIRI: JENIS IZIN & NAMA TPR -->
               <div class="nested-2col">
                 <div class="form-group">
-                  <label>Jenis Keizinan</label>
+                  <label>Jenis Izin</label>
                   <select id="jenisIzinFE" onchange="simpanDataFolioE(); janaDrafIzinFE();">
                     <option value="dakwa">Keizinan Untuk Mendakwa (Sek. 85)</option>
                     <option value="kompaun">Keizinan Untuk Mengkompaun (Sek. 101A)</option>
