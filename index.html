@@ -2248,12 +2248,12 @@ Itu sahaja aduan saya.</textarea>
               <div class="nested-2col">
                 <div class="form-group">
                   <label>Tarikh Kesalahan</label>
-                  <input type="date" id="tarikhPertuduhanFE" oninput="simpanDataFolioE()" />
+                  <input type="date" id="tarikhPertuduhanFE" oninput="this.dataset.autoFolioB='false'; simpanDataFolioE();" />
                 </div>
 
                 <div class="form-group">
                   <label>Tempat Kesalahan</label>
-                  <input type="text" id="tempatPertuduhanFE" placeholder="Cth: PEJABAT TENAGA KERJA KLUANG" oninput="simpanDataFolioE()" />
+                  <input type="text" id="tempatPertuduhanFE" placeholder="Cth: PEJABAT TENAGA KERJA KLUANG" oninput="this.dataset.autoFolioB='false'; simpanDataFolioE();" />
                 </div>
               </div>
 
@@ -9058,9 +9058,22 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
+      const tarikhRpOks = document.getElementById("tarikhPeriksaWakilOksFB")?.value.trim() || "";
+      const tempatRpOks = document.getElementById("tempatPeriksaWakilOksFB")?.value.trim() || "";
+
+      const inpTarikh = document.getElementById("tarikhPertuduhanFE");
+      if (inpTarikh && tarikhRpOks && (!inpTarikh.value || inpTarikh.dataset.autoFolioB === "true")) {
+        inpTarikh.value = tarikhRpOks;
+        inpTarikh.dataset.autoFolioB = "true";
+      }
+
       const inpTempat = document.getElementById("tempatPertuduhanFE");
-      if (inpTempat && !inpTempat.value.trim()) {
-        inpTempat.value = (ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+      if (inpTempat) {
+        const nilaiTempatAuto = (tempatRpOks || ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+        if (!inpTempat.value.trim() || inpTempat.dataset.autoFolioB === "true") {
+          inpTempat.value = nilaiTempatAuto;
+          inpTempat.dataset.autoFolioB = "true";
+        }
       }
     }
 
