@@ -1156,7 +1156,21 @@ Portal rasmi : jtksm.mohr.gov.my
             >Aduan kata—
 Pada 7 Oktober 2026, sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor di Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W)) yang beralamat di NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.
 Itu sahaja aduan saya.</textarea>
-            <span class="helper-text">Maklumat nama OKS, no. pendaftaran syarikat, alamat OKS, jawatan pengadu, dan alamat tempat bekerja akan dikemas kini secara automatik daripada sistem apabila diisi.</span>
+
+            <div class="form-grid" style="align-items: center; margin-top: 8px;">
+              <div></div>
+              <div style="display: grid; grid-template-columns: 105px 1fr 1fr; gap: 12px;">
+                <div style="grid-column: span 2;"></div>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  style="width: 100%; height: 38px; padding: 0 10px;"
+                  onclick="cetakBorangAduanFA()"
+                >
+                  Cetak Aduan
+                </button>
+              </div>
+            </div>
           </div>
 
           <hr class="sub-divider" />
@@ -5716,6 +5730,304 @@ Itu sahaja aduan saya.</textarea>
         `Aduan kata—\n` +
         `Pada 7 Oktober 2026, sebagai ${jawatanVal}, Johor di ${alamatKerjaGabung}, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ${namaOksVal} (No. Pendaftaran Syarikat: ${noPendOksVal}) yang beralamat di ${alamatOksGabung} yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.\n` +
         `Itu sahaja aduan saya.`;
+    }
+
+    function cetakBorangAduanFA() {
+      const noAduan = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const tarikhAduanIso = document.getElementById("tarikhAduanPenerimaFA")?.value || "";
+      const tarikhAduan = tarikhAduanIso ? formatTarikhPaparanFC(tarikhAduanIso) : "-";
+      const masaAduanIso = document.getElementById("masaAduanPenerimaFA")?.value || "";
+      const masaAduan = masaAduanIso ? formatMasaPaparanFC(masaAduanIso) : "-";
+      const tempatPengaduan = (ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+
+      // Butir-butir Pengadu
+      const namaPengadu = (document.getElementById("namaPengaduFA")?.value.trim() || "-").toUpperCase();
+      const jawatanPengadu = document.getElementById("jawatanPengaduFA")?.value.trim() || "-";
+      const noIdPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "-";
+      const alamatPejabatPengadu = [
+        document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
+        document.getElementById("alamatKerjaPengaduFA2")?.value.trim(),
+        document.getElementById("alamatKerjaPengaduFA3")?.value.trim(),
+        [
+          document.getElementById("poskodKerjaPengaduFA")?.value.trim(),
+          document.getElementById("bandarKerjaPengaduFA")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriKerjaPengaduFA")?.value.trim()
+      ].filter(Boolean).join(", ") || "-";
+
+      const alamatRumahPengadu = [
+        document.getElementById("alamatPengaduFA1")?.value.trim(),
+        document.getElementById("alamatPengaduFA2")?.value.trim(),
+        document.getElementById("alamatPengaduFA3")?.value.trim(),
+        [
+          document.getElementById("poskodPengaduFA")?.value.trim(),
+          document.getElementById("bandarPengaduFA")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriPengaduFA")?.value.trim()
+      ].filter(Boolean).join(", ") || "-";
+
+      const telPengadu =
+        document.getElementById("telKerjaPengaduFA")?.value.trim() ||
+        document.getElementById("telPengaduFA")?.value.trim() ||
+        "-";
+      const emelPengadu = document.getElementById("emelPengaduFA")?.value.trim() || "-";
+
+      // Butir-butir Penerima Aduan
+      const namaPenerima = document.getElementById("namaPenerimaAduanFA")?.value.trim() || "-";
+      const jawatanPenerima = document.getElementById("jawatanPenerimaAduanFA")?.value.trim() || "-";
+      const noIdPenerima = document.getElementById("noMyKadPenerimaAduanFA")?.value.trim() || "-";
+      const alamatPejabatPenerima = [
+        document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || "Pejabat Tenaga Kerja Kluang",
+        document.getElementById("alamatKerjaPengaduFA3")?.value.trim() || "Jalan Pejabat Kerajaan",
+        [
+          document.getElementById("poskodKerjaPengaduFA")?.value.trim() || "86000",
+          document.getElementById("bandarKerjaPengaduFA")?.value.trim() || "Kluang"
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriKerjaPengaduFA")?.value.trim() || "Johor"
+      ].filter(Boolean).join(", ");
+
+      const alamatRumahPenerima = [
+        document.getElementById("alamatPenerimaAduanFA1")?.value.trim(),
+        document.getElementById("alamatPenerimaAduanFA2")?.value.trim(),
+        document.getElementById("alamatPenerimaAduanFA3")?.value.trim(),
+        [
+          document.getElementById("poskodPenerimaAduanFA")?.value.trim(),
+          document.getElementById("bandarPenerimaAduanFA")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriPenerimaAduanFA")?.value.trim()
+      ].filter(Boolean).join(", ") || "-";
+
+      // Butir-butir Pengaduan
+      const teksAduan = document.getElementById("butirPengaduanFA")?.value.trim() || "";
+      const barisAduanHtml = teksAduan
+        .split(/\r?\n/)
+        .filter((b) => b.trim() !== "")
+        .map((b) => `<p class="aduan-para">${escapeHtmlRp(b)}</p>`)
+        .join("");
+
+      const tetingkapCetak = window.open("", "_blank", "width=860,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Borang Pengaduan.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Borang Pengaduan Jabatan Tenaga Kerja — ${escapeHtmlRp(noAduan)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 12mm 15mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 9.5pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.38;
+            }
+            .top-ref {
+              text-align: right;
+              font-style: italic;
+              font-size: 9pt;
+              color: #374151;
+              margin-bottom: 4px;
+            }
+            .crest-box {
+              text-align: center;
+              margin-bottom: 6px;
+            }
+            .crest-box img {
+              width: 78px;
+              height: auto;
+            }
+            .form-title {
+              text-align: center;
+              font-size: 10.5pt;
+              font-weight: 700;
+              margin-bottom: 12px;
+              letter-spacing: 0.02em;
+            }
+            table.aduan-table {
+              width: 100%;
+              border-collapse: collapse;
+              border: 1px solid #000000;
+              font-size: 9.5pt;
+            }
+            table.aduan-table td {
+              border: 1px solid #000000;
+              padding: 4.5px 7px;
+              vertical-align: middle;
+            }
+            .lbl-italic {
+              font-style: italic;
+            }
+            .sec-header {
+              font-weight: 700;
+              text-transform: uppercase;
+              padding: 5px 7px !important;
+            }
+            .aduan-body-cell {
+              padding: 9px 9px 14px 9px !important;
+              vertical-align: top !important;
+            }
+            .aduan-para {
+              text-align: justify;
+              line-height: 1.75;
+              margin-bottom: 6px;
+            }
+            .aduan-para:last-child {
+              margin-bottom: 0;
+            }
+            .lampiran-note {
+              font-style: italic;
+              font-size: 8.5pt;
+              color: #374151;
+              margin-top: 16px;
+            }
+            .sig-grid {
+              display: grid;
+              grid-template-columns: 1fr 1fr 1fr;
+              gap: 28px;
+              margin-top: 46px;
+              text-align: center;
+              font-size: 8.5pt;
+              color: #374151;
+            }
+            .sig-line {
+              border-top: 1px dotted #374151;
+              margin-bottom: 4px;
+              height: 1px;
+            }
+            .sig-subname {
+              margin-top: 2px;
+              line-height: 1.25;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="top-ref">JTK SM (Pengaduan)</div>
+
+          <div class="crest-box">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+              alt="Jata Negara Malaysia"
+              onerror="this.style.display='none'"
+            />
+          </div>
+
+          <div class="form-title">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
+
+          <table class="aduan-table">
+            <tr>
+              <td class="lbl-italic" style="width: 24%;">No. Aduan</td>
+              <td style="width: 34%;">${escapeHtmlRp(noAduan)}</td>
+              <td class="lbl-italic" style="width: 18%;">Tarikh Aduan</td>
+              <td style="width: 24%;">${escapeHtmlRp(tarikhAduan)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Tempat Pengaduan</td>
+              <td>${escapeHtmlRp(tempatPengaduan)}</td>
+              <td class="lbl-italic">Masa Aduan</td>
+              <td>${escapeHtmlRp(masaAduan)}</td>
+            </tr>
+
+            <tr>
+              <td colspan="4" class="sec-header">BUTIR-BUTIR PENGADU</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Nama</td>
+              <td colspan="3">${escapeHtmlRp(namaPengadu)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Jawatan</td>
+              <td>${escapeHtmlRp(jawatanPengadu)}</td>
+              <td class="lbl-italic">No. Kad<br>Pengenalan</td>
+              <td>${escapeHtmlRp(noIdPengadu)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Alamat Pejabat</td>
+              <td colspan="3">${escapeHtmlRp(alamatPejabatPengadu)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Alamat Rumah</td>
+              <td colspan="3">${escapeHtmlRp(alamatRumahPengadu)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">No. Telefon Pejabat</td>
+              <td>${escapeHtmlRp(telPengadu)}</td>
+              <td class="lbl-italic" style="text-align: right;">E-mel</td>
+              <td>${escapeHtmlRp(emelPengadu)}</td>
+            </tr>
+
+            <tr>
+              <td colspan="4" class="sec-header">BUTIR-BUTIR PENERIMA ADUAN</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Nama</td>
+              <td colspan="3">${escapeHtmlRp(namaPenerima)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Jawatan</td>
+              <td>${escapeHtmlRp(jawatanPenerima)}</td>
+              <td class="lbl-italic">No. Kad<br>Pengenalan</td>
+              <td>${escapeHtmlRp(noIdPenerima)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Alamat Pejabat</td>
+              <td colspan="3">${escapeHtmlRp(alamatPejabatPenerima)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-italic">Alamat Rumah</td>
+              <td colspan="3">${escapeHtmlRp(alamatRumahPenerima)}</td>
+            </tr>
+
+            <tr>
+              <td colspan="4" class="sec-header">BUTIR-BUTIR PENGADUAN</td>
+            </tr>
+            <tr>
+              <td colspan="4" class="aduan-body-cell">
+                ${barisAduanHtml}
+              </td>
+            </tr>
+          </table>
+
+          <div class="lampiran-note">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
+
+          <div class="sig-grid">
+            <div>
+              <div class="sig-line"></div>
+              <div>Tandatangan Pengadu</div>
+              <div class="sig-subname">${escapeHtmlRp(namaPengadu)}</div>
+            </div>
+            <div>
+              <div class="sig-line"></div>
+              <div>Tandatangan Jurubahasa</div>
+            </div>
+            <div>
+              <div class="sig-line"></div>
+              <div>Tandatangan Penerima</div>
+              <div class="sig-subname">${escapeHtmlRp(namaPenerima)}</div>
+            </div>
+          </div>
+
+          <script>
+            window.onload = function() {
+              window.print();
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
     }
 
     const _asalTukarTabKS = tukarTabKS;
