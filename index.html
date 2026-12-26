@@ -942,15 +942,16 @@ Portal rasmi : jtksm.mohr.gov.my
           <table>
             <thead>
               <tr>
-                <th style="width: 60px; text-align: center;">Bil.</th>
-                <th style="width: 34%;">Akta / Seksyen Kesalahan</th>
-                <th>Keterangan Ringkas Kesalahan</th>
-                <th style="width: 90px; text-align: center;">Tindakan</th>
+                <th style="width: 55px; text-align: center;">Bil.</th>
+                <th style="width: 24%;">Akta / Seksyen Kesalahan</th>
+                <th style="width: 33%;">Keterangan Ringkas Kesalahan</th>
+                <th style="width: 29%;">Peruntukan Hukuman &amp; Denda Maksimum <span class="helper-text" style="font-weight: 400;">(Auto / Boleh Edit)</span></th>
+                <th style="width: 75px; text-align: center;">Tindakan</th>
               </tr>
             </thead>
             <tbody id="tbodyKesalahanKS">
               <tr>
-                <td colspan="4" style="text-align: center; color: #64748b; font-style: italic;">
+                <td colspan="5" style="text-align: center; color: #64748b; font-style: italic;">
                   Tiada maklumat kesalahan direkodkan. Klik "+ Tambah Kesalahan / Seksyen" untuk membuat carian seksyen/akta.
                 </td>
               </tr>
@@ -4895,6 +4896,562 @@ Itu sahaja aduan saya.</textarea>
         .join("");
     }
 
+    function tentukanHukumanDanDendaAuto(seksyenTeks) {
+      const s = (seksyenTeks || "").trim();
+
+      // ==================== 1. AKTA KERJA 1955 [AKTA 265] & PERATURAN ====================
+      if (/Peraturan.*Pekerja Separa Masa.*2010/i.test(s)) {
+        const per = s.match(/Peraturan\s+(\d+(?:\(\d+\))?)/i)?.[1] || "berkaitan";
+        const penaltiMap = {
+          "5(1)(a)": "subperaturan 5(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "5(1)(b)": "subperaturan 5(2) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "6(3)": "subperaturan 6(7) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "6(5)": "subperaturan 6(8) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "6(6)(a)": "subperaturan 6(8) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "6(6)(b)": "subperaturan 6(8) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "7(3)": "subperaturan 7(5) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "7(4)": "subperaturan 7(6) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "8(3)": "subperaturan 8(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "9(2)": "subperaturan 9(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "9(3)(a)": "subperaturan 9(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          "9(3)(b)": "subperaturan 9(4) Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010"
+        };
+        return {
+          hukuman: penaltiMap[per] || "subperaturan berkaitan Peraturan-Peraturan Kerja (Pekerja Separa Masa) 2010",
+          denda: "sepuluh ribu ringgit (RM10,000.00)"
+        };
+      }
+
+      if (/Peraturan.*Had Kerja Lebih Masa.*1980/i.test(s)) {
+        return {
+          hukuman: "seksyen 99A Akta Kerja 1955",
+          denda: "lima puluh ribu ringgit (RM50,000.00)"
+        };
+      }
+
+      if (/Peraturan.*Faedah-Faedah Penamatan.*1980/i.test(s)) {
+        if (/Peraturan\s+11/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A Akta Kerja 1955 yang dibaca bersama subperaturan 11(2) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Peraturan\s+12/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A Akta Kerja 1955 yang dibaca bersama subperaturan 12(2) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        return {
+          hukuman: "seksyen 99A Akta Kerja 1955",
+          denda: "lima puluh ribu ringgit (RM50,000.00)"
+        };
+      }
+
+      if (/Peraturan.*Penyata Penggajian Tahunan.*2003/i.test(s)) {
+        return {
+          hukuman: "seksyen 99A yang dibaca bersama perenggan 97(d) Akta Kerja 1955",
+          denda: "lima puluh ribu ringgit (RM50,000.00)"
+        };
+      }
+
+      if (/Peraturan-Peraturan Kerja 1957/i.test(s)) {
+        if (/Peraturan\s+4\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 94(d) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        return {
+          hukuman: "seksyen 99A yang dibaca bersama perenggan 97(a) Akta Kerja 1955",
+          denda: "lima puluh ribu ringgit (RM50,000.00)"
+        };
+      }
+
+      if (/Akta Kerja 1955/i.test(s)) {
+        if (/Seksyen\s+19|Seksyen\s+20|Seksyen\s+21|Seksyen\s+91\(a\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 91(a) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+22|Seksyen\s+91\(b\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 91(b) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+24|Seksyen\s+91\(c\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 91(c) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+25|Seksyen\s+26|Seksyen\s+27|Seksyen\s+28|Seksyen\s+92\(a\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 92(a) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+29|Seksyen\s+92\(b\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 92(b) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+33A/i.test(s)) {
+          return {
+            hukuman: "subseksyen 33A(3) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+37\(1\)\(a\)\(i\)|Seksyen\s+94\(a\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 94(a) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+37\(1\)\(a\)\(ii\)|Seksyen\s+38|Seksyen\s+94\(b\)|Seksyen\s+94\(c\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 94(b) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+42|Seksyen\s+44|Seksyen\s+94\(d\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 94(d) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+57A/i.test(s)) {
+          return {
+            hukuman: "subseksyen 57A(2) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+57B/i.test(s)) {
+          return {
+            hukuman: "subseksyen 57B(3) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+59/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 59(4) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+60\(3\)|Seksyen\s+100\(1\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(1) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+60\(3\)\(c\)|Seksyen\s+60A\(3\)|Seksyen\s+60D\(3\)\(aa\)|Seksyen\s+100\(2\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+60D\(3\)\(a\)|Seksyen\s+100\(3\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(3) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+60E|Seksyen\s+100\(4\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(4) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+60F|Seksyen\s+100\(5\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 100(5) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+60K\(1\)/i.test(s)) {
+          return {
+            hukuman: "subseksyen 60K(5) Akta Kerja 1955",
+            denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi lima (5) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+61|Seksyen\s+97\(a\)|Seksyen\s+97\(b\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama seksyen 97 Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+63\b|Seksyen\s+64\b|Seksyen\s+97\(d\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 97(d) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+63A/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama subseksyen 63A(3) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+69\(4\)/i.test(s)) {
+          return {
+            hukuman: "subseksyen 69(4) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00) dan denda harian RM1,000.00 sehari"
+          };
+        }
+        if (/Seksyen\s+69F/i.test(s)) {
+          return {
+            hukuman: "subseksyen 69F(2) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00) dan denda harian RM1,000.00 sehari"
+          };
+        }
+        if (/Seksyen\s+81B|Seksyen\s+81D|Seksyen\s+81F/i.test(s)) {
+          return {
+            hukuman: "seksyen 81F Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+81\b|Seksyen\s+99\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama seksyen 99 Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+90B/i.test(s)) {
+          return {
+            hukuman: "seksyen 90B Akta Kerja 1955",
+            denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+98/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama seksyen 98 Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        return {
+          hukuman: "seksyen 99A Akta Kerja 1955",
+          denda: "lima puluh ribu ringgit (RM50,000.00)"
+        };
+      }
+
+      // ==================== 2. AKTA 446 (PERUMAHAN & PENGINAPAN PEKERJA) ====================
+      if (/Peraturan.*Standard Minimum Perumahan.*2020|2021/i.test(s)) {
+        return {
+          hukuman: "seksyen 33 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+          denda: "lima puluh ribu ringgit (RM50,000.00) dan denda tambahan RM1,000.00 sehari"
+        };
+      }
+      if (/Peraturan.*Standard-Standard Minimum Perumahan.*1990|Pusat Asuhan Kanak-Kanak.*1990/i.test(s)) {
+        return {
+          hukuman: "seksyen 33 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+          denda: "lima puluh ribu ringgit (RM50,000.00) dan denda tambahan RM1,000.00 sehari"
+        };
+      }
+      if (/Akta 446|Standard Minimum Perumahan/i.test(s)) {
+        if (/Seksyen\s+24D/i.test(s)) {
+          return {
+            hukuman: "subseksyen 24D(3) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+24E/i.test(s)) {
+          return {
+            hukuman: "subseksyen 24E(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+            denda: "sepuluh ribu ringgit (RM10,000.00)"
+          };
+        }
+        if (/Seksyen\s+24H/i.test(s)) {
+          return {
+            hukuman: "subseksyen 24H(2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+5|Seksyen\s+8|Seksyen\s+12|Seksyen\s+15|Seksyen\s+19|Seksyen\s+31/i.test(s)) {
+          return {
+            hukuman: "seksyen 31 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+            denda: "lima puluh ribu ringgit (RM50,000.00) dan denda tambahan RM1,000.00 sehari"
+          };
+        }
+        if (/Seksyen\s+27/i.test(s)) {
+          return {
+            hukuman: "seksyen 32 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+            denda: "sepuluh ribu ringgit (RM10,000.00) dan denda tambahan RM1,000.00 sehari"
+          };
+        }
+        return {
+          hukuman: "seksyen 33 Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+          denda: "lima puluh ribu ringgit (RM50,000.00) dan denda tambahan RM1,000.00 sehari"
+        };
+      }
+
+      // ==================== 3. AKTA 732 (MAJLIS PERUNDINGAN GAJI NEGARA 2011) ====================
+      if (/Akta 732|Majlis Perundingan Gaji Negara/i.test(s)) {
+        if (/Seksyen\s+23|Seksyen\s+24\(2\)|Seksyen\s+43/i.test(s)) {
+          return {
+            hukuman: "seksyen 43 Akta Majlis Perundingan Gaji Negara 2011 [Akta 732]",
+            denda: "sepuluh ribu ringgit (RM10,000.00) bagi setiap pekerja"
+          };
+        }
+        return {
+          hukuman: "seksyen 45 Akta Majlis Perundingan Gaji Negara 2011 [Akta 732]",
+          denda: "sepuluh ribu ringgit (RM10,000.00)"
+        };
+      }
+
+      // ==================== 4. AKTA 753 (UMUR PERSARAAN MINIMUM 2012) ====================
+      if (/Akta 753|Umur Persaraan Minimum/i.test(s)) {
+        if (/Seksyen\s+5/i.test(s)) {
+          return {
+            hukuman: "subseksyen 5(2) Akta Umur Persaraan Minimum 2012 [Akta 753]",
+            denda: "sepuluh ribu ringgit (RM10,000.00)"
+          };
+        }
+        if (/Seksyen\s+11/i.test(s)) {
+          return {
+            hukuman: "subseksyen 11(1) Akta Umur Persaraan Minimum 2012 [Akta 753]",
+            denda: "sepuluh ribu ringgit (RM10,000.00)"
+          };
+        }
+        return {
+          hukuman: "subseksyen 5(2) Akta Umur Persaraan Minimum 2012 [Akta 753]",
+          denda: "sepuluh ribu ringgit (RM10,000.00)"
+        };
+      }
+
+      // ==================== 5. AKTA 246 (AGENSI PEKERJAAN SWASTA 1981) ====================
+      if (/Akta 246|Agensi Pekerjaan Swasta/i.test(s)) {
+        if (/Seksyen\s+7/i.test(s)) {
+          return {
+            hukuman: "subseksyen 7(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "dua ratus ribu ringgit (RM200,000.00) atau penjara tidak melebihi tiga (3) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+13E/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13E(7) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "dua ratus ribu ringgit (RM200,000.00) atau penjara tidak melebihi tiga (3) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+13B/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13B(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+13C/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13C(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+13G/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13G(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "satu ratus ribu ringgit (RM100,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+13\(1\)/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
+        if (/Seksyen\s+13A/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13A(3) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "sepuluh ribu ringgit (RM10,000.00)"
+          };
+        }
+        if (/Seksyen\s+13D\(5\)/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13D(5) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "dua ribu ringgit (RM2,000.00)"
+          };
+        }
+        if (/Seksyen\s+13D\(6\)/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13D(7) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "sepuluh ribu ringgit (RM10,000.00)"
+          };
+        }
+        if (/Seksyen\s+13D/i.test(s)) {
+          return {
+            hukuman: "subseksyen 13D(4) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "sepuluh ribu ringgit (RM10,000.00)"
+          };
+        }
+        if (/Seksyen\s+18/i.test(s)) {
+          return {
+            hukuman: "subseksyen 18(2) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "lima puluh ribu ringgit (RM50,000.00) atau penjara tidak melebihi satu (1) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+19\b/i.test(s)) {
+          return {
+            hukuman: "subseksyen 19(4) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "dua puluh ribu ringgit (RM20,000.00)"
+          };
+        }
+        if (/Seksyen\s+14\(1\)|Seksyen\s+28\(a\)/i.test(s)) {
+          return {
+            hukuman: "perenggan 28(a) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "lima puluh ribu ringgit (RM50,000.00) atau penjara tidak melebihi satu (1) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+28\(b\)/i.test(s)) {
+          return {
+            hukuman: "perenggan 28(b) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+            denda: "lima puluh ribu ringgit (RM50,000.00) atau penjara tidak melebihi satu (1) tahun atau kedua-duanya"
+          };
+        }
+        return {
+          hukuman: "perenggan 28(c) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+          denda: "lima puluh ribu ringgit (RM50,000.00) atau penjara tidak melebihi satu (1) tahun atau kedua-duanya"
+        };
+      }
+
+      // ==================== 6. AKTA 350 (KANAK-KANAK & ORANG MUDA 1966) ====================
+      if (/Peraturan-Peraturan Kanak-Kanak dan Orang Muda.*1966/i.test(s)) {
+        return {
+          hukuman: "peraturan 6 Peraturan-Peraturan Kanak-Kanak dan Orang Muda (Pekerjaan) 1966",
+          denda: "dua ratus lima puluh ringgit (RM250.00) atau penjara tidak melebihi enam (6) bulan atau kedua-duanya"
+        };
+      }
+      if (/Akta 350|Kanak-Kanak dan Orang Muda/i.test(s)) {
+        return {
+          hukuman: "subseksyen 14(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]",
+          denda: "lima ribu ringgit (RM5,000.00) atau penjara tidak melebihi satu (1) tahun atau kedua-duanya"
+        };
+      }
+
+      // ==================== 7. AKTA 670 (ATIPSOM 2007) ====================
+      if (/Akta 670|Antipemerdagangan Orang/i.test(s)) {
+        if (/Seksyen\s+12\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 12 Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "penjara tidak melebihi lima belas (15) tahun dan boleh juga didenda"
+          };
+        }
+        if (/Seksyen\s+13\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 13 Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "penjara tidak kurang daripada tiga (3) tahun tetapi tidak melebihi dua puluh (20) tahun dan boleh juga didenda"
+          };
+        }
+        if (/Seksyen\s+14\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 14 Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "penjara tidak kurang daripada tiga (3) tahun tetapi tidak melebihi dua puluh (20) tahun dan boleh juga didenda"
+          };
+        }
+        if (/Seksyen\s+15\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 15 Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "satu juta ringgit (RM1,000,000.00) dan penjara tidak melebihi lima belas (15) tahun"
+          };
+        }
+        if (/Seksyen\s+15A\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 15A Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "penjara tidak melebihi tujuh (7) tahun dan boleh juga didenda"
+          };
+        }
+        if (/Seksyen\s+18\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 18 Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "lima ratus ribu ringgit (RM500,000.00) dan penjara tidak melebihi sepuluh (10) tahun"
+          };
+        }
+        if (/Seksyen\s+19|Seksyen\s+20|Seksyen\s+21|Seksyen\s+22/i.test(s)) {
+          const noSek = s.match(/Seksyen\s+(\d+)/i)?.[1] || "19";
+          return {
+            hukuman: `seksyen ${noSek} Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]`,
+            denda: "penjara tidak melebihi sepuluh (10) tahun dan boleh juga didenda"
+          };
+        }
+        if (/Seksyen\s+23|Seksyen\s+24/i.test(s)) {
+          const noSek = s.match(/Seksyen\s+(\d+)/i)?.[1] || "24";
+          return {
+            hukuman: `seksyen ${noSek} Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]`,
+            denda: "dua ratus lima puluh ribu ringgit (RM250,000.00) atau penjara tidak melebihi lima (5) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+26A/i.test(s)) {
+          return {
+            hukuman: "seksyen 26A Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "penjara tidak melebihi lima belas (15) tahun dan boleh juga didenda"
+          };
+        }
+        if (/Seksyen\s+26B/i.test(s)) {
+          return {
+            hukuman: "seksyen 26B Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+            denda: "penjara tidak kurang daripada tiga (3) tahun tetapi tidak melebihi dua puluh (20) tahun dan boleh juga didenda"
+          };
+        }
+        return {
+          hukuman: "subseksyen 63(1) Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+          denda: "satu ratus lima puluh ribu ringgit (RM150,000.00) atau penjara tidak melebihi tiga (3) tahun atau kedua-duanya"
+        };
+      }
+
+      // ==================== 8. AKTA 872 (PEKERJA GIG 2025) ====================
+      if (/Akta 872|Pekerja Gig/i.test(s)) {
+        if (/Seksyen\s+45/i.test(s)) {
+          return {
+            hukuman: "subseksyen 45(1) Akta Pekerja Gig 2025 [Akta 872]",
+            denda: "lima puluh ribu ringgit (RM50,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+85/i.test(s)) {
+          return {
+            hukuman: "seksyen 85 Akta Pekerja Gig 2025 [Akta 872]",
+            denda: "sepuluh ribu ringgit (RM10,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+86|Seksyen\s+83/i.test(s)) {
+          return {
+            hukuman: "seksyen 86 Akta Pekerja Gig 2025 [Akta 872]",
+            denda: "sepuluh ribu ringgit (RM10,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+          };
+        }
+        if (/Seksyen\s+104/i.test(s)) {
+          return {
+            hukuman: "subseksyen 104(2) Akta Pekerja Gig 2025 [Akta 872]",
+            denda: "dua ribu ringgit (RM2,000.00) atau penjara tidak melebihi tiga (3) bulan atau kedua-duanya"
+          };
+        }
+        return {
+          hukuman: "seksyen 108 Akta Pekerja Gig 2025 [Akta 872]",
+          denda: "lima puluh ribu ringgit (RM50,000.00) atau penjara tidak melebihi dua (2) tahun atau kedua-duanya"
+        };
+      }
+
+      // Lalai jika seksyen manual tidak dikenal pasti
+      return {
+        hukuman: "seksyen 99A Akta Kerja 1955",
+        denda: "lima puluh ribu ringgit (RM50,000.00)"
+      };
+    }
+
+    function segerakHukumanKeFolioE() {
+      const kesUtama = senaraiKesalahanKS[0];
+      if (!kesUtama) return;
+
+      const autoPadan = tentukanHukumanDanDendaAuto(kesUtama.seksyen);
+      const hukumanTeks = (kesUtama.hukuman || "").trim() || autoPadan.hukuman;
+      const dendaTeks = (kesUtama.denda || "").trim() || autoPadan.denda;
+
+      const elHukumanFE = document.getElementById("hukumanPertuduhanFE");
+      const elDendaFE = document.getElementById("amaunDendaPertuduhanFE");
+      if (elHukumanFE) elHukumanFE.value = hukumanTeks;
+      if (elDendaFE) elDendaFE.value = dendaTeks;
+
+      if (typeof simpanDataFolioE === "function") simpanDataFolioE();
+    }
+
     function simpanKesalahanKS() {
       const seksyenManual = document.getElementById("inputSeksyenKesalahanKS").value.trim();
       const perihalManual = document.getElementById("inputPerihalKesalahanKS").value.trim();
@@ -4922,24 +5479,31 @@ Itu sahaja aduan saya.</textarea>
         .forEach((idxAsal) => {
           const item = SENARAI_KESALAHAN_AKTA[idxAsal];
           if (item && !setSediaAda.has(item.seksyen.trim().toLowerCase())) {
+            const padanHukuman = tentukanHukumanDanDendaAuto(item.seksyen);
             senaraiKesalahanKS.push({
               seksyen: item.seksyen,
-              perihal: item.perihal
+              perihal: item.perihal,
+              hukuman: padanHukuman.hukuman,
+              denda: padanHukuman.denda
             });
             setSediaAda.add(item.seksyen.trim().toLowerCase());
           }
         });
 
       if (seksyenManual && perihalManual && !setSediaAda.has(seksyenManual.toLowerCase())) {
+        const padanHukumanManual = tentukanHukumanDanDendaAuto(seksyenManual);
         senaraiKesalahanKS.push({
           seksyen: seksyenManual,
-          perihal: perihalManual
+          perihal: perihalManual,
+          hukuman: padanHukumanManual.hukuman,
+          denda: padanHukumanManual.denda
         });
       }
 
       indeksKesalahanKSDipilih.clear();
       simpanDataKesalahanKS();
       renderJadualKesalahanKS();
+      segerakHukumanKeFolioE();
       tutupModalKesalahanKS();
     }
 
@@ -4950,7 +5514,7 @@ Itu sahaja aduan saya.</textarea>
       if (senaraiKesalahanKS.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="4" style="text-align: center; color: #64748b; font-style: italic;">
+            <td colspan="5" style="text-align: center; color: #64748b; font-style: italic;">
               Tiada maklumat kesalahan direkodkan. Klik "+ Tambah Kesalahan / Seksyen" untuk membuat carian seksyen/akta.
             </td>
           </tr>
@@ -4959,8 +5523,12 @@ Itu sahaja aduan saya.</textarea>
       }
 
       tbody.innerHTML = senaraiKesalahanKS
-        .map(
-          (k, i) => `
+        .map((k, i) => {
+          const padanAuto = tentukanHukumanDanDendaAuto(k.seksyen);
+          if (!k.hukuman) k.hukuman = padanAuto.hukuman;
+          if (!k.denda) k.denda = padanAuto.denda;
+
+          return `
           <tr>
             <td style="text-align: center; font-weight: 600;">${i + 1}</td>
             <td style="font-weight: 700; color: #0f172a;">
@@ -4985,19 +5553,52 @@ Itu sahaja aduan saya.</textarea>
                 title="Klik untuk sunting Keterangan Ringkas Kesalahan"
               >${k.perihal}</div>
             </td>
+            <td style="line-height: 1.45; font-size: 12.5px;">
+              <div style="margin-bottom: 5px;">
+                <span style="font-size: 11px; font-weight: 700; color: #1e40af; display: block;">Peruntukan Hukuman:</span>
+                <div
+                  contenteditable="true"
+                  spellcheck="false"
+                  style="outline: none; padding: 2px 5px; margin: -2px -5px; border-radius: 4px; color: #0f172a; font-weight: 600; cursor: text;"
+                  onfocus="this.style.backgroundColor='#eff6ff'; this.style.boxShadow='inset 0 0 0 1px #3b82f6';"
+                  onblur="this.style.backgroundColor='transparent'; this.style.boxShadow='none'; simpanInlineKesalahanKS(${i}, 'hukuman', this);"
+                  oninput="simpanInlineKesalahanKS(${i}, 'hukuman', this);"
+                  title="Klik untuk sunting Peruntukan Hukuman secara manual"
+                >${k.hukuman}</div>
+              </div>
+              <div>
+                <span style="font-size: 11px; font-weight: 700; color: #0f766e; display: block;">Amaun Denda Maksimum:</span>
+                <div
+                  contenteditable="true"
+                  spellcheck="false"
+                  style="outline: none; padding: 2px 5px; margin: -2px -5px; border-radius: 4px; color: #0f172a; cursor: text;"
+                  onfocus="this.style.backgroundColor='#eff6ff'; this.style.boxShadow='inset 0 0 0 1px #3b82f6';"
+                  onblur="this.style.backgroundColor='transparent'; this.style.boxShadow='none'; simpanInlineKesalahanKS(${i}, 'denda', this);"
+                  oninput="simpanInlineKesalahanKS(${i}, 'denda', this);"
+                  title="Klik untuk sunting Amaun Denda Maksimum secara manual"
+                >${k.denda}</div>
+              </div>
+            </td>
             <td style="text-align: center;">
               <button type="button" class="btn-sm-del" onclick="hapusKesalahanKS(${i})" title="Padam Kesalahan">🗑️</button>
             </td>
           </tr>
-        `
-        )
+        `;
+        })
         .join("");
     }
 
     function simpanInlineKesalahanKS(idx, field, el) {
       if (!senaraiKesalahanKS[idx]) return;
       senaraiKesalahanKS[idx][field] = el.textContent.trim();
+      if (field === "seksyen") {
+        const autoBaru = tentukanHukumanDanDendaAuto(senaraiKesalahanKS[idx].seksyen);
+        senaraiKesalahanKS[idx].hukuman = autoBaru.hukuman;
+        senaraiKesalahanKS[idx].denda = autoBaru.denda;
+        renderJadualKesalahanKS();
+      }
       simpanDataKesalahanKS();
+      if (idx === 0) segerakHukumanKeFolioE();
     }
 
     function hapusKesalahanKS(idx) {
@@ -5005,6 +5606,7 @@ Itu sahaja aduan saya.</textarea>
         senaraiKesalahanKS.splice(idx, 1);
         simpanDataKesalahanKS();
         renderJadualKesalahanKS();
+        segerakHukumanKeFolioE();
       }
     }
 
@@ -5018,7 +5620,14 @@ Itu sahaja aduan saya.</textarea>
       try {
         const savedList = JSON.parse(localStorage.getItem("myKS_senaraiKesalahan") || "[]");
         if (Array.isArray(savedList)) {
-          senaraiKesalahanKS = savedList;
+          senaraiKesalahanKS = savedList.map((item) => {
+            const auto = tentukanHukumanDanDendaAuto(item.seksyen);
+            return {
+              ...item,
+              hukuman: item.hukuman || auto.hukuman,
+              denda: item.denda || auto.denda
+            };
+          });
         }
         const savedUlasan = localStorage.getItem("myKS_ulasanPegawai");
         const elUlasan = document.getElementById("ulasanPegawaiKS");
@@ -5027,6 +5636,7 @@ Itu sahaja aduan saya.</textarea>
         }
       } catch (e) {}
       renderJadualKesalahanKS();
+      segerakHukumanKeFolioE();
     }
 
     // 7. Auto-Extract Maklumat Sistem ke BUTIR-BUTIR PENGADUAN (Folio A)
