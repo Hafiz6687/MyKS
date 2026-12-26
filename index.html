@@ -2452,6 +2452,36 @@ Itu sahaja aduan saya.</textarea>
   </main>
 
   <script>
+    // 0. Penyeragaman Huruf Besar (CAPITAL LETTER) bagi Semua Medan Nama
+    const REGEX_ID_MEDAN_NAMA = /^(namaMajikanInput|namaPengaduFA|namaPenerimaAduanFA|pegawaiMemeriksaSaksiFA|namaSaksiFA|pegawaiMemeriksaWakilOksFB|namaWakilOksFB|inputNamaJurubahasaFA|inputNamaWarisFA|inpNamaMajikanPekerjaanFA|namaPenyerahBongkarFD|namaPenerimaBongkarFD|namaTprFE)(?:_\d+)?$/;
+
+    function paksaHurufBesarMedanNama(el) {
+      if (!el || !REGEX_ID_MEDAN_NAMA.test(el.id || "")) return;
+      const valAsal = el.value || "";
+      const valBesar = valAsal.toUpperCase();
+      if (valAsal !== valBesar) {
+        const pos = el.selectionStart;
+        el.value = valBesar;
+        if (typeof pos === "number") {
+          try { el.setSelectionRange(pos, pos); } catch (e) {}
+        }
+      }
+    }
+
+    function seragamkanSemuaMedanNamaSediaAda() {
+      document.querySelectorAll("input[id]").forEach((inp) => {
+        if (REGEX_ID_MEDAN_NAMA.test(inp.id) && inp.value) {
+          inp.value = inp.value.toUpperCase();
+        }
+      });
+    }
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.tagName === "INPUT") {
+        paksaHurufBesarMedanNama(e.target);
+      }
+    }, true);
+
     // 1. Auto-simpan & Muatkan Nama Pegawai, Info Pejabat Sidebar & Maklumat OKS
     document.addEventListener("DOMContentLoaded", () => {
       muatkanNamaPegawaiSidebar();
@@ -2485,6 +2515,7 @@ Itu sahaja aduan saya.</textarea>
       muatkanRekodFolioC();
       muatkanDataFolioD();
       muatkanDataFolioE();
+      seragamkanSemuaMedanNamaSediaAda();
     });
 
     function ambilNamaPejabatSidebar() {
