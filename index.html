@@ -7169,8 +7169,21 @@ Itu sahaja aduan saya.</textarea>
 
       const elPegawaiModal = document.getElementById("paparPegawaiPemeriksaQaModal");
       if (elPegawaiModal) {
+        let namaPegawaiAktif = "";
+        if (idxSaksi === "pengadu") {
+          namaPegawaiAktif = document.getElementById("namaPenerimaAduanFA")?.value.trim() || "";
+        } else if (typeof idxSaksi === "string" && idxSaksi.startsWith("wakil_")) {
+          const wIdx = idxSaksi.replace("wakil_", "");
+          namaPegawaiAktif = (wIdx === "1"
+            ? document.getElementById("pegawaiMemeriksaWakilOksFB")?.value.trim()
+            : document.getElementById(`pegawaiMemeriksaWakilOksFB_${wIdx}`)?.value.trim()) || "";
+        } else {
+          namaPegawaiAktif = (idxSaksi === 1
+            ? document.getElementById("pegawaiMemeriksaSaksiFA")?.value.trim()
+            : document.getElementById(`pegawaiMemeriksaSaksiFA_${idxSaksi}`)?.value.trim()) || "";
+        }
         const namaPegawaiSidebar = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR";
-        elPegawaiModal.textContent = namaPegawaiSidebar.toUpperCase();
+        elPegawaiModal.textContent = (namaPegawaiAktif || namaPegawaiSidebar).toUpperCase();
       }
 
       const senarai = rekodQaSaksi[idxSaksi] && rekodQaSaksi[idxSaksi].length > 0
@@ -7224,6 +7237,28 @@ Itu sahaja aduan saya.</textarea>
       setTimeout(() => {
         bekas.querySelectorAll("textarea").forEach(autoMeluasTextarea);
       }, 30);
+    }
+
+    function segerakPegawaiPemeriksaDariQaModal(teksNama) {
+      const namaBesar = (teksNama || "").trim().toUpperCase();
+      if (!namaBesar) return;
+
+      if (saksiQaAktif === "pengadu") {
+        const el = document.getElementById("namaPenerimaAduanFA");
+        if (el) el.value = namaBesar;
+      } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
+        const wIdx = saksiQaAktif.replace("wakil_", "");
+        const el = wIdx === "1"
+          ? document.getElementById("pegawaiMemeriksaWakilOksFB")
+          : document.getElementById(`pegawaiMemeriksaWakilOksFB_${wIdx}`);
+        if (el) el.value = namaBesar;
+      } else {
+        const el = saksiQaAktif === 1
+          ? document.getElementById("pegawaiMemeriksaSaksiFA")
+          : document.getElementById(`pegawaiMemeriksaSaksiFA_${saksiQaAktif}`);
+        if (el) el.value = namaBesar;
+      }
+      simpanDrafMenyeluruhKS();
     }
 
     function tambahBarisQaModal(teksSoalan = "", teksJawapan = "", fokusSoalan = true) {
@@ -11969,9 +12004,17 @@ Itu sahaja aduan saya.</textarea>
           <div style="font-size: 11px; font-weight: 600; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.04em;">
             Pegawai Pemeriksa
           </div>
-          <div id="paparPegawaiPemeriksaQaModal" style="font-size: 13.5px; font-weight: 700; color: #ffffff; margin-top: 2px;">
-            MOHAMAD HAFIZ BIN ABU BAKAR
-          </div>
+          <div
+            id="paparPegawaiPemeriksaQaModal"
+            contenteditable="true"
+            spellcheck="false"
+            style="font-size: 13.5px; font-weight: 700; color: #ffffff; margin-top: 2px; outline: none; padding: 2px 6px; margin-right: -6px; border-radius: 5px; cursor: text; transition: background-color 0.2s, box-shadow 0.2s;"
+            onfocus="this.style.backgroundColor='#334155'; this.style.boxShadow='inset 0 0 0 1px #60a5fa';"
+            onblur="this.style.backgroundColor='transparent'; this.style.boxShadow='none'; this.textContent = this.textContent.trim().toUpperCase() || (document.getElementById('namaPegawaiSidebar')?.textContent.trim().toUpperCase() || 'MOHAMAD HAFIZ BIN ABU BAKAR'); segerakPegawaiPemeriksaDariQaModal(this.textContent);"
+            oninput="segerakPegawaiPemeriksaDariQaModal(this.textContent);"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); this.blur(); }"
+            title="Klik untuk edit nama Pegawai Pemeriksa secara terus"
+          >MOHAMAD HAFIZ BIN ABU BAKAR</div>
         </div>
       </div>
 
