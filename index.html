@@ -7855,6 +7855,19 @@ Itu sahaja aduan saya.</textarea>
             .v-left {
               border-left: 1px solid #000000;
             }
+            table.sub-demo-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+            }
+            table.sub-demo-table td {
+              border: none !important;
+              padding: 3.5px 6px;
+              vertical-align: top;
+            }
+            table.sub-demo-table td.v-left {
+              border-left: 1px solid #000000 !important;
+            }
             .amaran-box {
               padding: 5px 7px !important;
             }
@@ -8027,21 +8040,54 @@ Itu sahaja aduan saya.</textarea>
                     </tr>
                     <tr>
                       <td>Nama Orang Diperiksa</td>
-                      <td>: ${escapeHtmlRp(profil.nama)}</td>
-                      <td class="v-left">Jantina</td>
-                      <td>: ${escapeHtmlRp(profil.jantina)}</td>
+                      <td colspan="3" style="padding: 0;">
+                        <table class="sub-demo-table">
+                          <colgroup>
+                            <col style="width: 60.5%;" />
+                            <col style="width: 14.5%;" />
+                            <col style="width: 25%;" />
+                          </colgroup>
+                          <tr>
+                            <td>: ${escapeHtmlRp(profil.nama)}</td>
+                            <td class="v-left">Jantina</td>
+                            <td>: ${escapeHtmlRp(profil.jantina)}</td>
+                          </tr>
+                        </table>
+                      </td>
                     </tr>
                     <tr>
                       <td>No. Kad Pengenalan</td>
-                      <td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td>
-                      <td class="v-left">Bangsa</td>
-                      <td>: ${escapeHtmlRp(profil.bangsa)}</td>
+                      <td colspan="3" style="padding: 0;">
+                        <table class="sub-demo-table">
+                          <colgroup>
+                            <col style="width: 60.5%;" />
+                            <col style="width: 14.5%;" />
+                            <col style="width: 25%;" />
+                          </colgroup>
+                          <tr>
+                            <td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td>
+                            <td class="v-left">Bangsa</td>
+                            <td>: ${escapeHtmlRp(profil.bangsa)}</td>
+                          </tr>
+                        </table>
+                      </td>
                     </tr>
                     <tr>
                       <td>Warganegara</td>
-                      <td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td>
-                      <td class="v-left">Umur</td>
-                      <td>: ${escapeHtmlRp(profil.umur)}</td>
+                      <td colspan="3" style="padding: 0;">
+                        <table class="sub-demo-table">
+                          <colgroup>
+                            <col style="width: 60.5%;" />
+                            <col style="width: 14.5%;" />
+                            <col style="width: 25%;" />
+                          </colgroup>
+                          <tr>
+                            <td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td>
+                            <td class="v-left">Umur</td>
+                            <td>: ${escapeHtmlRp(profil.umur)}</td>
+                          </tr>
+                        </table>
+                      </td>
                     </tr>
                     <tr>
                       <td>Tempat Lahir</td>
