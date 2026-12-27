@@ -626,6 +626,10 @@
     }
 
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 18mm 15mm;
+      }
       body * {
         visibility: hidden;
       }
@@ -634,11 +638,26 @@
         visibility: visible;
       }
       #kawasanCetakBorangBongkar {
-        position: fixed;
-        inset: 0;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: auto;
+        overflow: visible !important;
         background: #ffffff;
-        padding: 18mm 15mm;
+        padding: 0;
         z-index: 9999;
+      }
+      .bongkar-table thead {
+        display: table-header-group;
+      }
+      .bongkar-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      #kawasanCetakBorangBongkar > div:nth-last-child(2) {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
 
@@ -7642,53 +7661,90 @@ Itu sahaja aduan saya.</textarea>
       const noKpPaparan = profil.jenisDaftar === "Pasport" ? "-" : profil.noId;
       const noPasportPaparan = profil.jenisDaftar === "Pasport" ? profil.noId : "-";
 
-      // Pisahkan Q&A kepada Muka Surat 1 (2 Q&A pertama) dan Muka Surat 2 (selebihnya)
-      const qaMuka1 = senaraiQaModal.slice(0, 2);
-      const qaMuka2 = senaraiQaModal.slice(2);
+      const rujukanSeksyenRpTeks = ambilSenaraiPeruntukanRpDipilih()
+        .map((p) => p.rujukanAmaran)
+        .join(" dan ");
 
-      const binaHtmlSenaraiQa = (senarai) => {
-        if (senarai.length === 0) return "";
-        return senarai
-          .map(
-            (item) => `
-            <table class="qa-block-table">
+      const tajukHeaderRpHtml = ambilSenaraiPeruntukanRpDipilih()
+        .map((p) => `<div class="h4">${escapeHtmlRp(p.tajukHeader)}</div>`)
+        .join("");
+
+      // Bina senarai atom aliran (Soalan & Jawapan + Blok Pengakuan Penutup) untuk auto-pagination A4
+      const atomAliranRp = [];
+      senaraiQaModal.forEach((item) => {
+        const sHtml = escapeHtmlRp(item.soalan).replace(/\n/g, "<br>");
+        const jLines = (item.jawapan || "").split(/\r?\n/);
+
+        // Pasangan Soalan + Perenggan Pertama Jawapan diikat bersama (elak Soalan tergantung di hujung halaman)
+        atomAliranRp.push(`
+          <table class="qa-block-table" style="margin-bottom: ${jLines.length > 1 ? "3px" : "8px"};">
+            <tr>
+              <td class="qa-prefix">S</td>
+              <td class="qa-colon">:</td>
+              <td class="qa-text">${sHtml}</td>
+            </tr>
+            <tr>
+              <td class="qa-prefix">J</td>
+              <td class="qa-colon">:</td>
+              <td class="qa-text">${escapeHtmlRp(jLines[0] || "")}</td>
+            </tr>
+          </table>
+        `);
+
+        // Jika jawapan panjang berbilang perenggan, setiap perenggan sambungan menjadi atom tersendiri
+        for (let i = 1; i < jLines.length; i++) {
+          const isLastLine = i === jLines.length - 1;
+          atomAliranRp.push(`
+            <table class="qa-block-table" style="margin-bottom: ${isLastLine ? "8px" : "3px"};">
               <tr>
-                <td class="qa-prefix">S</td>
-                <td class="qa-colon">:</td>
-                <td class="qa-text">${escapeHtmlRp(item.soalan).replace(/\n/g, "<br>")}</td>
-              </tr>
-              <tr>
-                <td class="qa-prefix">J</td>
-                <td class="qa-colon">:</td>
-                <td class="qa-text">${escapeHtmlRp(item.jawapan).replace(/\n/g, "<br>")}</td>
+                <td class="qa-prefix">&nbsp;</td>
+                <td class="qa-colon">&nbsp;</td>
+                <td class="qa-text">${escapeHtmlRp(jLines[i])}</td>
               </tr>
             </table>
-          `
-          )
-          .join("");
-      };
+          `);
+        }
+      });
 
-      const binaFooterTandatangan = (namaSubjek, namaPegawai) => `
-        <div class="sig-row">
-          <div class="sig-box">
-            <div class="sig-line"></div>
-            <div>Tandatangan Orang Yang Diperiksa</div>
-            <div class="sig-name">${escapeHtmlRp(namaSubjek)}</div>
-          </div>
-          <div class="sig-box">
-            <div class="sig-line"></div>
-            <div>Tandatangan Jurubahasa</div>
-          </div>
-          <div class="sig-box">
-            <div class="sig-line"></div>
-            <div>Tandatangan Pegawai Yang Memeriksa</div>
-            <div class="sig-name">${escapeHtmlRp(namaPegawai)}</div>
+      // Blok Pengakuan Bacaan Semula & Tamat Rakaman (kekal bersatu, tidak terbelah dua)
+      atomAliranRp.push(`
+        <div class="closing-block-rp">
+          <div class="nota-bacaan">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</div>
+
+          <table class="qa-block-table">
+            <tr>
+              <td class="qa-prefix">S</td>
+              <td class="qa-colon">:</td>
+              <td class="qa-text">Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</td>
+            </tr>
+            <tr>
+              <td class="qa-prefix">J</td>
+              <td class="qa-colon">:</td>
+              <td>Tidak</td>
+            </tr>
+          </table>
+
+          <table class="qa-block-table">
+            <tr>
+              <td class="qa-prefix">S</td>
+              <td class="qa-colon">:</td>
+              <td class="qa-text">Adakah pernyataan kamu di atas benar dan betul kes ini?</td>
+            </tr>
+            <tr>
+              <td class="qa-prefix">J</td>
+              <td class="qa-colon">:</td>
+              <td>Ya</td>
+            </tr>
+          </table>
+
+          <div class="tamat-row">
+            <div>Rakaman percakapan ditamatkan pada : ${escapeHtmlRp(tarikhPaparan)}</div>
+            <div>Jam: ${escapeHtmlRp(masaSelesaiPaparan)}</div>
           </div>
         </div>
-        <div class="sulit-bottom">SULIT</div>
-      `;
+      `);
 
-      const tetingkapCetak = window.open("", "_blank", "width=900,height=1050");
+      const tetingkapCetak = window.open("", "_blank", "width=920,height=1050");
       if (!tetingkapCetak) {
         alert("Sila benarkan pop-up pelayar untuk mencetak Pernyataan Dalam Pemeriksaan.");
         return;
@@ -7719,13 +7775,19 @@ Itu sahaja aduan saya.</textarea>
             }
             .page-sheet {
               width: 100%;
-              min-height: 268mm;
+              height: 273mm;
               display: flex;
               flex-direction: column;
               justify-content: space-between;
+              overflow: hidden;
             }
             .page-break {
               page-break-before: always;
+              break-before: page;
+            }
+            .page-body-top {
+              flex: 1;
+              overflow: hidden;
             }
             .sulit-top {
               font-size: 9pt;
@@ -7796,6 +7858,8 @@ Itu sahaja aduan saya.</textarea>
               border-collapse: collapse;
               margin-bottom: 8px;
               font-size: 9.5pt;
+              page-break-inside: avoid;
+              break-inside: avoid;
             }
             .qa-block-table td {
               padding: 1.5px 2px;
@@ -7823,6 +7887,10 @@ Itu sahaja aduan saya.</textarea>
               margin-bottom: 12px;
               font-size: 9.5pt;
             }
+            .closing-block-rp {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
             .nota-bacaan {
               text-align: center;
               margin: 10px 0 10px 0;
@@ -7836,7 +7904,10 @@ Itu sahaja aduan saya.</textarea>
               font-size: 9.5pt;
             }
             .footer-area {
-              margin-top: 24px;
+              margin-top: 14px;
+              flex-shrink: 0;
+              page-break-inside: avoid;
+              break-inside: avoid;
             }
             .sig-row {
               display: grid;
@@ -7866,191 +7937,221 @@ Itu sahaja aduan saya.</textarea>
           </style>
         </head>
         <body>
-          <!-- ==================== MUKA SURAT 1 ==================== -->
-          <div class="page-sheet">
-            <div>
-              <div class="sulit-top">SULIT</div>
-              <div class="page-num-row">
-                <span class="num-slot">1</span> /Muka <span class="num-slot">2</span>
-              </div>
-
-              <div class="doc-header">
-                <div class="h1">KEMENTERIAN SUMBER MANUSIA</div>
-                <div class="h2">JABATAN TENAGA KERJA SEMENANJUNG</div>
-                <div class="h3">PERNYATAAN DALAM PEMERIKSAAN</div>
-                ${ambilSenaraiPeruntukanRpDipilih()
-                  .map((p) => `<div class="h4">${escapeHtmlRp(p.tajukHeader)}</div>`)
-                  .join("")}
-              </div>
-
-              <table class="info-box">
-                <tr>
-                  <td style="width: 19%;">Pejabat JTK</td>
-                  <td style="width: 39%;">: ${escapeHtmlRp(pejabatJtk)}</td>
-                  <td style="width: 16%;">No. Aduan</td>
-                  <td style="width: 26%;">: ${escapeHtmlRp(noAduan)}</td>
-                </tr>
-                <tr>
-                  <td>Nama Orang Diperiksa</td>
-                  <td>: ${escapeHtmlRp(profil.nama)}</td>
-                  <td class="v-left">Jantina</td>
-                  <td>: ${escapeHtmlRp(profil.jantina)}</td>
-                </tr>
-                <tr>
-                  <td>No. Kad Pengenalan</td>
-                  <td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td>
-                  <td class="v-left">Bangsa</td>
-                  <td>: ${escapeHtmlRp(profil.bangsa)}</td>
-                </tr>
-                <tr>
-                  <td>Warganegara</td>
-                  <td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td>
-                  <td class="v-left">Umur</td>
-                  <td>: ${escapeHtmlRp(profil.umur)}</td>
-                </tr>
-                <tr>
-                  <td>Tempat Lahir</td>
-                  <td colspan="3">: ${escapeHtmlRp(infoMyKad.tempatLahir)}</td>
-                </tr>
-                <tr>
-                  <td>Pekerjaan</td>
-                  <td colspan="3">: ${escapeHtmlRp(profil.pekerjaan)}</td>
-                </tr>
-                <tr>
-                  <td>Majikan</td>
-                  <td colspan="3">: ${escapeHtmlRp(profil.majikan)}</td>
-                </tr>
-                <tr>
-                  <td>Alamat Majikan</td>
-                  <td>: ${escapeHtmlRp(profil.alamatMajikan)}</td>
-                  <td class="v-left">No. Telefon</td>
-                  <td class="v-left">: ${escapeHtmlRp(profil.telMajikan)}</td>
-                </tr>
-                <tr>
-                  <td>Alamat Kediaman</td>
-                  <td>: ${escapeHtmlRp(profil.alamatKediaman)}</td>
-                  <td class="v-left">No. Telefon</td>
-                  <td class="v-left">: ${escapeHtmlRp(profil.telKediaman)}</td>
-                </tr>
-                <tr>
-                  <td>Nama Bapa/Waris</td>
-                  <td colspan="3">: ${escapeHtmlRp(profil.namaWaris)}</td>
-                </tr>
-                <tr>
-                  <td>Alamat Bapa/Waris</td>
-                  <td>: ${escapeHtmlRp(profil.alamatWaris)}</td>
-                  <td class="v-left">No. Telefon</td>
-                  <td class="v-left">: ${escapeHtmlRp(profil.telWaris)}</td>
-                </tr>
-                <tr>
-                  <td colspan="4">Pegawai Yang Memeriksa : ${escapeHtmlRp(profil.pegawaiMemeriksa)}</td>
-                </tr>
-                <tr>
-                  <td colspan="4">Tempat &nbsp;&nbsp; : ${escapeHtmlRp(profil.tempatPeriksa)}</td>
-                </tr>
-                <tr>
-                  <td>Pada</td>
-                  <td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam &nbsp;&nbsp;: ${escapeHtmlRp(masaMulaPaparan)}</td>
-                  <td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td>
-                  <td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td>
-                </tr>
-                <tr>
-                  <td>Nama Jurubahasa</td>
-                  <td>: ${escapeHtmlRp(profil.namaJurubahasa)}</td>
-                </tr>
-                <tr>
-                  <td>Dari Bahasa</td>
-                  <td>: ${escapeHtmlRp(profil.dariBahasa)}</td>
-                  <td class="v-left" colspan="2">Kepada Bahasa &nbsp;&nbsp; : ${escapeHtmlRp(profil.kepadaBahasa)}</td>
-                </tr>
-                <tr>
-                  <td colspan="4" class="amaran-box">
-                    <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan ${escapeHtmlRp(ambilSenaraiPeruntukanRpDipilih().map((p) => p.rujukanAmaran).join(" dan "))}:</div>
-                    <div class="amaran-quote">
-                      Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
-                    </div>
-                  </td>
-                </tr>
-              </table>
-
-              <table class="qa-block-table">
-                <tr>
-                  <td style="width: 68px;">Soalan</td>
-                  <td style="width: 14px;">:</td>
-                  <td class="qa-text">Adakah kamu faham peruntukan ${escapeHtmlRp(ambilSenaraiPeruntukanRpDipilih().map((p) => p.rujukanAmaran).join(" dan "))} yang telah dibacakan kepada kamu?</td>
-                </tr>
-                <tr>
-                  <td>Jawapan</td>
-                  <td>:</td>
-                  <td>Ya</td>
-                </tr>
-              </table>
-
-              <div class="intro-saksi">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
-
-              ${binaHtmlSenaraiQa(qaMuka1)}
-            </div>
-
-            <div class="footer-area">
-              ${binaFooterTandatangan(profil.nama, profil.pegawaiMemeriksa)}
-            </div>
-          </div>
-
-          <!-- ==================== MUKA SURAT 2 ==================== -->
-          <div class="page-sheet page-break">
-            <div>
-              <div class="sulit-top">SULIT</div>
-              <div class="page-num-row">
-                <span class="num-slot">2</span> /Muka <span class="num-slot">2</span>
-              </div>
-
-              <div class="cont-heading">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
-
-              ${binaHtmlSenaraiQa(qaMuka2)}
-
-              <div class="nota-bacaan">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</div>
-
-              <table class="qa-block-table">
-                <tr>
-                  <td class="qa-prefix">S</td>
-                  <td class="qa-colon">:</td>
-                  <td class="qa-text">Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</td>
-                </tr>
-                <tr>
-                  <td class="qa-prefix">J</td>
-                  <td class="qa-colon">:</td>
-                  <td>Tidak</td>
-                </tr>
-              </table>
-
-              <table class="qa-block-table">
-                <tr>
-                  <td class="qa-prefix">S</td>
-                  <td class="qa-colon">:</td>
-                  <td class="qa-text">Adakah pernyataan kamu di atas benar dan betul kes ini?</td>
-                </tr>
-                <tr>
-                  <td class="qa-prefix">J</td>
-                  <td class="qa-colon">:</td>
-                  <td>Ya</td>
-                </tr>
-              </table>
-
-              <div class="tamat-row">
-                <div>Rakaman percakapan ditamatkan pada : ${escapeHtmlRp(tarikhPaparan)}</div>
-                <div>Jam: ${escapeHtmlRp(masaSelesaiPaparan)}</div>
-              </div>
-            </div>
-
-            <div class="footer-area">
-              ${binaFooterTandatangan(profil.nama, profil.pegawaiMemeriksa)}
-            </div>
-          </div>
+          <div id="rpPagesContainer"></div>
 
           <script>
-            window.onload = function() {
-              window.print();
-            };
+            (function() {
+              const container = document.getElementById("rpPagesContainer");
+              const atomHtmlList = ${JSON.stringify(atomAliranRp)};
+              const namaSubjek = ${JSON.stringify(profil.nama)};
+              const namaPegawai = ${JSON.stringify(profil.pegawaiMemeriksa)};
+
+              function escapeH(str) {
+                return String(str || "")
+                  .replace(/&/g, "&amp;")
+                  .replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;")
+                  .replace(/"/g, "&quot;");
+              }
+
+              function binaFooterHtml() {
+                return \`
+                  <div class="footer-area">
+                    <div class="sig-row">
+                      <div class="sig-box">
+                        <div class="sig-line"></div>
+                        <div>Tandatangan Orang Yang Diperiksa</div>
+                        <div class="sig-name">\${escapeH(namaSubjek)}</div>
+                      </div>
+                      <div class="sig-box">
+                        <div class="sig-line"></div>
+                        <div>Tandatangan Jurubahasa</div>
+                      </div>
+                      <div class="sig-box">
+                        <div class="sig-line"></div>
+                        <div>Tandatangan Pegawai Yang Memeriksa</div>
+                        <div class="sig-name">\${escapeH(namaPegawai)}</div>
+                      </div>
+                    </div>
+                    <div class="sulit-bottom">SULIT</div>
+                  </div>
+                \`;
+              }
+
+              function binaHelaian(noHalaman) {
+                const sheet = document.createElement("div");
+                sheet.className = noHalaman === 1 ? "page-sheet" : "page-sheet page-break";
+
+                const topArea = document.createElement("div");
+                topArea.className = "page-body-top";
+
+                if (noHalaman === 1) {
+                  topArea.innerHTML = \`
+                    <div class="sulit-top">SULIT</div>
+                    <div class="page-num-row">
+                      <span class="num-slot page-curr">\${noHalaman}</span> /Muka <span class="num-slot page-total">1</span>
+                    </div>
+
+                    <div class="doc-header">
+                      <div class="h1">KEMENTERIAN SUMBER MANUSIA</div>
+                      <div class="h2">JABATAN TENAGA KERJA SEMENANJUNG</div>
+                      <div class="h3">PERNYATAAN DALAM PEMERIKSAAN</div>
+                      ${tajukHeaderRpHtml}
+                    </div>
+
+                    <table class="info-box">
+                      <tr>
+                        <td style="width: 19%;">Pejabat JTK</td>
+                        <td style="width: 39%;">: ${escapeHtmlRp(pejabatJtk)}</td>
+                        <td style="width: 16%;">No. Aduan</td>
+                        <td style="width: 26%;">: ${escapeHtmlRp(noAduan)}</td>
+                      </tr>
+                      <tr>
+                        <td>Nama Orang Diperiksa</td>
+                        <td>: ${escapeHtmlRp(profil.nama)}</td>
+                        <td class="v-left">Jantina</td>
+                        <td>: ${escapeHtmlRp(profil.jantina)}</td>
+                      </tr>
+                      <tr>
+                        <td>No. Kad Pengenalan</td>
+                        <td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td>
+                        <td class="v-left">Bangsa</td>
+                        <td>: ${escapeHtmlRp(profil.bangsa)}</td>
+                      </tr>
+                      <tr>
+                        <td>Warganegara</td>
+                        <td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td>
+                        <td class="v-left">Umur</td>
+                        <td>: ${escapeHtmlRp(profil.umur)}</td>
+                      </tr>
+                      <tr>
+                        <td>Tempat Lahir</td>
+                        <td colspan="3">: ${escapeHtmlRp(infoMyKad.tempatLahir)}</td>
+                      </tr>
+                      <tr>
+                        <td>Pekerjaan</td>
+                        <td colspan="3">: ${escapeHtmlRp(profil.pekerjaan)}</td>
+                      </tr>
+                      <tr>
+                        <td>Majikan</td>
+                        <td colspan="3">: ${escapeHtmlRp(profil.majikan)}</td>
+                      </tr>
+                      <tr>
+                        <td>Alamat Majikan</td>
+                        <td>: ${escapeHtmlRp(profil.alamatMajikan)}</td>
+                        <td class="v-left">No. Telefon</td>
+                        <td class="v-left">: ${escapeHtmlRp(profil.telMajikan)}</td>
+                      </tr>
+                      <tr>
+                        <td>Alamat Kediaman</td>
+                        <td>: ${escapeHtmlRp(profil.alamatKediaman)}</td>
+                        <td class="v-left">No. Telefon</td>
+                        <td class="v-left">: ${escapeHtmlRp(profil.telKediaman)}</td>
+                      </tr>
+                      <tr>
+                        <td>Nama Bapa/Waris</td>
+                        <td colspan="3">: ${escapeHtmlRp(profil.namaWaris)}</td>
+                      </tr>
+                      <tr>
+                        <td>Alamat Bapa/Waris</td>
+                        <td>: ${escapeHtmlRp(profil.alamatWaris)}</td>
+                        <td class="v-left">No. Telefon</td>
+                        <td class="v-left">: ${escapeHtmlRp(profil.telWaris)}</td>
+                      </tr>
+                      <tr>
+                        <td colspan="4">Pegawai Yang Memeriksa : ${escapeHtmlRp(profil.pegawaiMemeriksa)}</td>
+                      </tr>
+                      <tr>
+                        <td colspan="4">Tempat &nbsp;&nbsp; : ${escapeHtmlRp(profil.tempatPeriksa)}</td>
+                      </tr>
+                      <tr>
+                        <td>Pada</td>
+                        <td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam &nbsp;&nbsp;: ${escapeHtmlRp(masaMulaPaparan)}</td>
+                        <td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td>
+                        <td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td>
+                      </tr>
+                      <tr>
+                        <td>Nama Jurubahasa</td>
+                        <td>: ${escapeHtmlRp(profil.namaJurubahasa)}</td>
+                      </tr>
+                      <tr>
+                        <td>Dari Bahasa</td>
+                        <td>: ${escapeHtmlRp(profil.dariBahasa)}</td>
+                        <td class="v-left" colspan="2">Kepada Bahasa &nbsp;&nbsp; : ${escapeHtmlRp(profil.kepadaBahasa)}</td>
+                      </tr>
+                      <tr>
+                        <td colspan="4" class="amaran-box">
+                          <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)}:</div>
+                          <div class="amaran-quote">
+                            Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <table class="qa-block-table">
+                      <tr>
+                        <td style="width: 68px;">Soalan</td>
+                        <td style="width: 14px;">:</td>
+                        <td class="qa-text">Adakah kamu faham peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)} yang telah dibacakan kepada kamu?</td>
+                      </tr>
+                      <tr>
+                        <td>Jawapan</td>
+                        <td>:</td>
+                        <td>Ya</td>
+                      </tr>
+                    </table>
+
+                    <div class="intro-saksi">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
+                  \`;
+                } else {
+                  topArea.innerHTML = \`
+                    <div class="sulit-top">SULIT</div>
+                    <div class="page-num-row">
+                      <span class="num-slot page-curr">\${noHalaman}</span> /Muka <span class="num-slot page-total">1</span>
+                    </div>
+                    <div class="cont-heading">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
+                  \`;
+                }
+
+                sheet.appendChild(topArea);
+                sheet.insertAdjacentHTML("beforeend", binaFooterHtml());
+                container.appendChild(sheet);
+                return { sheet, topArea };
+              }
+
+              // Laksanakan aliran A4 automatik berdasarkan ketinggian sebenar halaman
+              let noHalamanSemasa = 1;
+              let { topArea: topAktif } = binaHelaian(noHalamanSemasa);
+
+              atomHtmlList.forEach((htmlStr) => {
+                const temp = document.createElement("div");
+                temp.innerHTML = htmlStr.trim();
+                const elem = temp.firstElementChild;
+                if (!elem) return;
+
+                topAktif.appendChild(elem);
+
+                // Jika kandungan melebihi ruang atas sebelum footer tandatangan, pindahkan ke helaian baharu
+                if (topAktif.scrollHeight > topAktif.clientHeight + 1) {
+                  topAktif.removeChild(elem);
+                  noHalamanSemasa++;
+                  const halamanBaru = binaHelaian(noHalamanSemasa);
+                  topAktif = halamanBaru.topArea;
+                  topAktif.appendChild(elem);
+                }
+              });
+
+              // Kemas kini jumlah muka surat sebenar pada setiap helaian (contoh: 1 /Muka 3, 2 /Muka 3, 3 /Muka 3)
+              const jumlahHalaman = container.querySelectorAll(".page-sheet").length;
+              container.querySelectorAll(".page-total").forEach((el) => {
+                el.textContent = String(jumlahHalaman);
+              });
+
+              window.onload = function() {
+                window.print();
+              };
+            })();
           <\/script>
         </body>
         </html>
@@ -10601,14 +10702,38 @@ Itu sahaja aduan saya.</textarea>
           <meta charset="UTF-8" />
           <title>Cetak Dokumen Folio E</title>
           <style>
+            @page {
+              size: A4 portrait;
+              margin: 22mm 25mm;
+            }
+            * {
+              box-sizing: border-box;
+            }
             body {
-              font-family: Arial, sans-serif;
+              font-family: Arial, Helvetica, sans-serif;
               font-size: 12pt;
               line-height: 1.75;
               color: #000000;
-              margin: 22mm 20mm;
+              margin: 0;
+              padding: 0;
             }
-            p { text-align: justify; }
+            p {
+              text-align: justify;
+              orphans: 3;
+              widows: 3;
+            }
+            /* Elak tajuk dokumen / kepala pertuduhan terpisah daripada perenggan pertama */
+            body > div:first-child,
+            .blok-pertuduhan-item > div:first-child {
+              page-break-after: avoid;
+              break-after: avoid;
+            }
+            /* Pastikan blok hukuman & tandatangan tidak terbelah dua */
+            .blok-pertuduhan-item > div:last-child,
+            body > div:last-child {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
           </style>
         </head>
         <body>
