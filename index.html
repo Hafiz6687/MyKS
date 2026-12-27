@@ -5895,13 +5895,33 @@ Itu sahaja aduan saya.</textarea>
               font-style: italic;
               font-size: 8.5pt;
               color: #374151;
-              margin-top: 16px;
+              margin-top: 10px;
+            }
+            table.print-page-wrapper {
+              width: 100%;
+              border-collapse: collapse;
+              border: none;
+            }
+            table.print-page-wrapper > tbody > tr > td,
+            table.print-page-wrapper > tfoot > tr > td {
+              border: none;
+              padding: 0;
+            }
+            .footer-spacer {
+              height: 82px;
+            }
+            .page-footer-fixed {
+              position: fixed;
+              bottom: 0;
+              left: 0;
+              right: 0;
+              background: #ffffff;
+              padding-top: 10px;
             }
             .sig-grid {
               display: grid;
               grid-template-columns: 1fr 1fr 1fr;
               gap: 28px;
-              margin-top: 46px;
               text-align: center;
               font-size: 8.5pt;
               color: #374151;
@@ -5918,17 +5938,21 @@ Itu sahaja aduan saya.</textarea>
           </style>
         </head>
         <body>
-          <div class="top-ref">JTK SM (Pengaduan)</div>
+          <table class="print-page-wrapper">
+            <tbody>
+              <tr>
+                <td>
+                  <div class="top-ref">JTK SM (Pengaduan)</div>
 
-          <div class="crest-box">
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
-              alt="Jata Negara Malaysia"
-              onerror="this.style.display='none'"
-            />
-          </div>
+                  <div class="crest-box">
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+                      alt="Jata Negara Malaysia"
+                      onerror="this.style.display='none'"
+                    />
+                  </div>
 
-          <div class="form-title">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
+                  <div class="form-title">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
 
           <!-- BAHAGIAN 1: NO. ADUAN, TARIKH ADUAN, TEMPAT PENGADUAN, MASA ADUAN & PENGADU -->
           <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
@@ -6031,21 +6055,34 @@ Itu sahaja aduan saya.</textarea>
           </table>
 
           <div class="lampiran-note">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>
+                  <div class="footer-spacer"></div>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
 
-          <div class="sig-grid">
-            <div>
-              <div class="sig-line"></div>
-              <div>Tandatangan Pengadu</div>
-              <div class="sig-subname">${escapeHtmlRp(namaPengadu)}</div>
-            </div>
-            <div>
-              <div class="sig-line"></div>
-              <div>Tandatangan Jurubahasa</div>
-            </div>
-            <div>
-              <div class="sig-line"></div>
-              <div>Tandatangan Penerima</div>
-              <div class="sig-subname">${escapeHtmlRp(namaPenerima)}</div>
+          <div class="page-footer-fixed">
+            <div class="sig-grid">
+              <div>
+                <div class="sig-line"></div>
+                <div>Tandatangan Pengadu</div>
+                <div class="sig-subname">${escapeHtmlRp(namaPengadu)}</div>
+              </div>
+              <div>
+                <div class="sig-line"></div>
+                <div>Tandatangan Jurubahasa</div>
+              </div>
+              <div>
+                <div class="sig-line"></div>
+                <div>Tandatangan Penerima</div>
+                <div class="sig-subname">${escapeHtmlRp(namaPenerima)}</div>
+              </div>
             </div>
           </div>
 
