@@ -857,6 +857,20 @@ Portal rasmi : jtksm.mohr.gov.my
 
             <!-- Paparan lencana akta yang dipilih -->
             <div class="selected-tags" id="selectedAktaTags"></div>
+
+            <!-- Paparan Auto Peruntukan Rakaman Pernyataan -->
+            <div
+              id="boxPeruntukanRakamanPernyataanKS"
+              style="display: none; margin-top: 12px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 6px; padding: 12px 14px;"
+            >
+              <div style="font-size: 12.5px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">
+                Peruntukan Rakaman Pernyataan (Pernyataan Dalam Pemeriksaan):
+              </div>
+              <ul
+                id="senaraiPeruntukanRakamanKS"
+                style="margin: 0; padding-left: 18px; font-size: 13px; color: #0f172a; line-height: 1.55;"
+              ></ul>
+            </div>
           </div>
         </section>
 
@@ -2691,17 +2705,77 @@ Itu sahaja aduan saya.</textarea>
       }
     });
 
+    const PETA_RAKAMAN_PERNYATAAN_AKTA = {
+      "Akta Kerja 1955 [Akta 265]": {
+        tajukHeader: "DI BAWAH SEKSYEN 67(1) AKTA KERJA 1955 [AKTA 265]",
+        rujukanAmaran: "seksyen 67(1) dan (2) Akta Kerja 1955 [Akta 265]",
+        labelPaparan: "Seksyen 67(1) & (2) Akta Kerja 1955 [Akta 265]"
+      },
+      "Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]": {
+        tajukHeader: "DI BAWAH SEKSYEN 27(1) AKTA STANDARD MINIMUM PERUMAHAN, PENGINAPAN DAN KEMUDAHAN PEKERJA 1990 [AKTA 446]",
+        rujukanAmaran: "seksyen 27(1) dan (2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]",
+        labelPaparan: "Seksyen 27(1) & (2) Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446]"
+      },
+      "Akta Majlis Perundingan Gaji Negara 2011 [Akta 732] / Perintah Gaji Minimum": {
+        tajukHeader: "DI BAWAH SEKSYEN 40 AKTA MAJLIS PERUNDINGAN GAJI NEGARA 2011 [AKTA 732]",
+        rujukanAmaran: "seksyen 40 Akta Majlis Perundingan Gaji Negara 2011 [Akta 732]",
+        labelPaparan: "Seksyen 40(1), (2) & (3) Akta Majlis Perundingan Gaji Negara 2011 [AKTA 732]"
+      },
+      "Akta Umur Persaraan Minimum 2012 [Akta 753]": {
+        tajukHeader: "DI BAWAH SEKSYEN 14(1) AKTA UMUR PERSARAAN MINIMUM 2012 [AKTA 753]",
+        rujukanAmaran: "seksyen 14(1) dan (2) Akta Umur Persaraan Minimum 2012 [Akta 753]",
+        labelPaparan: "Seksyen 14(1) & (2) Akta Umur Persaraan Minimum 2012 [Akta 753]"
+      },
+      "Akta Agensi Pekerjaan Swasta 1981 [Akta 246]": {
+        tajukHeader: "DI BAWAH SEKSYEN 24G(1) AKTA AGENSI PEKERJAAN SWASTA 1981 [AKTA 246]",
+        rujukanAmaran: "seksyen 24G(1), (2) dan (3) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]",
+        labelPaparan: "Seksyen 24G(1), (2) & (3) Akta Agensi Pekerjaan Swasta 1981 [Akta 246]"
+      },
+      "Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350]": {
+        tajukHeader: "DI BAWAH SEKSYEN 12(1) AKTA KANAK-KANAK DAN ORANG MUDA (PEKERJAAN) 1966 [AKTA 350]",
+        rujukanAmaran: "seksyen 12(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350] yang dibaca bersama seksyen 67(1) dan (2) Akta Kerja 1955 [Akta 265]",
+        labelPaparan: "Seksyen 12(1) Akta Kanak-Kanak dan Orang Muda (Pekerjaan) 1966 [Akta 350] (dibaca bersama Seksyen 67 Akta Kerja 1955)"
+      },
+      "Akta AntiPemerdagangan Orang dan AntiPenyeludupan Migran 2007 [Akta 670]": {
+        tajukHeader: "DI BAWAH SEKSYEN 33(1) AKTA ANTIPEMERDAGANGAN ORANG DAN ANTIPENYELUDUPAN MIGRAN 2007 [AKTA 670]",
+        rujukanAmaran: "seksyen 33(1), (2) dan (3) Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]",
+        labelPaparan: "Seksyen 33(1), (2) & (3) Akta Antipemerdagangan Orang dan Antipenyeludupan Migran 2007 [Akta 670]"
+      },
+      "Akta Pekerja GIG 2025 [Akta 872]": {
+        tajukHeader: "DI BAWAH SEKSYEN 94(1) AKTA PEKERJA GIG 2025 [AKTA 872]",
+        rujukanAmaran: "seksyen 94(1), (2) dan (3) Akta Pekerja Gig 2025 [Akta 872]",
+        labelPaparan: "Seksyen 94(1), (2) & (3) Akta Pekerja Gig 2025 [Akta 872]"
+      }
+    };
+
+    function ambilSenaraiPeruntukanRpDipilih() {
+      const checkboxes = document.querySelectorAll('#aktaDropdown input[type="checkbox"]:checked');
+      const hasil = [];
+      checkboxes.forEach((cb) => {
+        const info = PETA_RAKAMAN_PERNYATAAN_AKTA[cb.value];
+        if (info) hasil.push(info);
+      });
+      if (hasil.length === 0) {
+        hasil.push(PETA_RAKAMAN_PERNYATAAN_AKTA["Akta Kerja 1955 [Akta 265]"]);
+      }
+      return hasil;
+    }
+
     function updateSelectedAkta() {
       const checkboxes = aktaDropdown.querySelectorAll('input[type="checkbox"]:checked');
       const tagsContainer = document.getElementById("selectedAktaTags");
       const placeholder = document.getElementById("aktaPlaceholder");
+      const boxRp = document.getElementById("boxPeruntukanRakamanPernyataanKS");
+      const listRp = document.getElementById("senaraiPeruntukanRakamanKS");
 
       tagsContainer.innerHTML = "";
+      if (listRp) listRp.innerHTML = "";
 
       if (checkboxes.length === 0) {
         placeholder.textContent = "-- Sila Pilih Akta Utama JTKSM --";
         placeholder.style.color = "#64748b";
         placeholder.style.fontWeight = "400";
+        if (boxRp) boxRp.style.display = "none";
       } else {
         placeholder.textContent = `${checkboxes.length} Akta dipilih`;
         placeholder.style.color = "#0f172a";
@@ -2712,7 +2786,16 @@ Itu sahaja aduan saya.</textarea>
           badge.className = "tag-badge";
           badge.textContent = cb.value;
           tagsContainer.appendChild(badge);
+
+          const infoRp = PETA_RAKAMAN_PERNYATAAN_AKTA[cb.value];
+          if (infoRp && listRp) {
+            const li = document.createElement("li");
+            li.textContent = infoRp.labelPaparan;
+            listRp.appendChild(li);
+          }
         });
+
+        if (boxRp) boxRp.style.display = "block";
       }
     }
 
@@ -7795,7 +7878,9 @@ Itu sahaja aduan saya.</textarea>
                 <div class="h1">KEMENTERIAN SUMBER MANUSIA</div>
                 <div class="h2">JABATAN TENAGA KERJA SEMENANJUNG</div>
                 <div class="h3">PERNYATAAN DALAM PEMERIKSAAN</div>
-                <div class="h4">DI BAWAH SEKSYEN 67(1) AKTA KERJA 1955 [AKTA 265]</div>
+                ${ambilSenaraiPeruntukanRpDipilih()
+                  .map((p) => `<div class="h4">${escapeHtmlRp(p.tajukHeader)}</div>`)
+                  .join("")}
               </div>
 
               <table class="info-box">
@@ -7880,7 +7965,7 @@ Itu sahaja aduan saya.</textarea>
                 </tr>
                 <tr>
                   <td colspan="4" class="amaran-box">
-                    <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan seksyen 67(1) dan (2) Akta Kerja 1955:</div>
+                    <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan ${escapeHtmlRp(ambilSenaraiPeruntukanRpDipilih().map((p) => p.rujukanAmaran).join(" dan "))}:</div>
                     <div class="amaran-quote">
                       Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
                     </div>
@@ -7892,7 +7977,7 @@ Itu sahaja aduan saya.</textarea>
                 <tr>
                   <td style="width: 68px;">Soalan</td>
                   <td style="width: 14px;">:</td>
-                  <td class="qa-text">Adakah kamu faham peruntukan seksyen seksyen 67(1) dan (2) Akta Kerja 1955 [Akta 265] yang telah dibacakan kepada kamu:</td>
+                  <td class="qa-text">Adakah kamu faham peruntukan ${escapeHtmlRp(ambilSenaraiPeruntukanRpDipilih().map((p) => p.rujukanAmaran).join(" dan "))} yang telah dibacakan kepada kamu?</td>
                 </tr>
                 <tr>
                   <td>Jawapan</td>
