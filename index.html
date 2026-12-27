@@ -7855,27 +7855,37 @@ Itu sahaja aduan saya.</textarea>
               font-size: 9.5pt;
             }
 
-            /* PAGE FOOTER TANDATANGAN — SENTIASA DI BAWAH SETIAP HELAIAN, KALIS PERTINDIHAN */
+            /* PAGE FOOTER TANDATANGAN — JADUAL HTML STANDARD SUPAYA CHROME KIRA TINGGI TFOOT DENGAN TEPAT */
             .footer-area {
-              padding-top: 26px;
-              page-break-inside: avoid;
-              break-inside: avoid;
+              padding-top: 18px;
             }
-            .sig-row {
-              display: grid;
-              grid-template-columns: 1.15fr 0.8fr 1.15fr;
-              gap: 14px;
-              text-align: center;
+            table.sig-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
               font-size: 8pt;
               color: #374151;
             }
-            .sig-box > div:nth-child(2) {
-              white-space: nowrap;
+            table.sig-table td {
+              border: none;
+              padding: 0 7px;
+              text-align: center;
+              vertical-align: top;
+            }
+            table.sig-table td:first-child {
+              padding-left: 0;
+            }
+            table.sig-table td:last-child {
+              padding-right: 0;
             }
             .sig-line {
               border-top: 1px dotted #374151;
+              margin-top: 26px;
               margin-bottom: 4px;
               height: 1px;
+            }
+            .sig-label {
+              white-space: nowrap;
             }
             .sig-name {
               margin-top: 2px;
@@ -7887,7 +7897,7 @@ Itu sahaja aduan saya.</textarea>
               font-weight: 700;
               color: #4b5563;
               margin-top: 8px;
-              padding-right: 12px;
+              padding-right: 4px;
             }
           </style>
         </head>
@@ -7903,22 +7913,29 @@ Itu sahaja aduan saya.</textarea>
               <tr>
                 <td>
                   <div class="footer-area">
-                    <div class="sig-row">
-                      <div class="sig-box">
-                        <div class="sig-line"></div>
-                        <div>Tandatangan Orang Yang Diperiksa</div>
-                        <div class="sig-name">${escapeHtmlRp(profil.nama)}</div>
-                      </div>
-                      <div class="sig-box">
-                        <div class="sig-line"></div>
-                        <div>Tandatangan Jurubahasa</div>
-                      </div>
-                      <div class="sig-box">
-                        <div class="sig-line"></div>
-                        <div>Tandatangan Pegawai Yang Memeriksa</div>
-                        <div class="sig-name">${escapeHtmlRp(profil.pegawaiMemeriksa)}</div>
-                      </div>
-                    </div>
+                    <table class="sig-table">
+                      <colgroup>
+                        <col style="width: 37%;" />
+                        <col style="width: 26%;" />
+                        <col style="width: 37%;" />
+                      </colgroup>
+                      <tr>
+                        <td>
+                          <div class="sig-line"></div>
+                          <div class="sig-label">Tandatangan Orang Yang Diperiksa</div>
+                          <div class="sig-name">${escapeHtmlRp(profil.nama)}</div>
+                        </td>
+                        <td>
+                          <div class="sig-line"></div>
+                          <div class="sig-label">Tandatangan Jurubahasa</div>
+                        </td>
+                        <td>
+                          <div class="sig-line"></div>
+                          <div class="sig-label">Tandatangan Pegawai Yang Memeriksa</div>
+                          <div class="sig-name">${escapeHtmlRp(profil.pegawaiMemeriksa)}</div>
+                        </td>
+                      </tr>
+                    </table>
                     <div class="sulit-bottom">SULIT</div>
                   </div>
                 </td>
