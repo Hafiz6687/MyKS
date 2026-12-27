@@ -5930,7 +5930,8 @@ Itu sahaja aduan saya.</textarea>
 
           <div class="form-title">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
 
-          <table class="aduan-table" style="table-layout: auto;">
+          <!-- BAHAGIAN 1: NO. ADUAN, TARIKH ADUAN, TEMPAT PENGADUAN, MASA ADUAN & PENGADU (HINGGA ALAMAT RUMAH) -->
+          <table class="aduan-table" style="table-layout: auto; border-bottom: none;">
             <tr>
               <td class="lbl-italic" style="width: 1%; white-space: nowrap;">No. Aduan</td>
               <td>${escapeHtmlRp(noAduan)}</td>
@@ -5962,35 +5963,42 @@ Itu sahaja aduan saya.</textarea>
               <td colspan="3">${escapeHtmlRp(alamatPejabatPengadu)}</td>
             </tr>
             <tr>
-              <td class="lbl-italic">Alamat Rumah</td>
-              <td colspan="3">${escapeHtmlRp(alamatRumahPengadu)}</td>
+              <td class="lbl-italic" style="border-bottom: none;">Alamat Rumah</td>
+              <td colspan="3" style="border-bottom: none;">${escapeHtmlRp(alamatRumahPengadu)}</td>
             </tr>
-            <tr>
-              <td class="lbl-italic" style="white-space: nowrap;">No. Telefon Pejabat</td>
-              <td>${escapeHtmlRp(telPengadu)}</td>
-              <td class="lbl-italic" style="text-align: right; white-space: nowrap;">E-mel</td>
-              <td style="white-space: nowrap;">${escapeHtmlRp(emelPengadu)}</td>
-            </tr>
+          </table>
 
+          <!-- BARIS NO. TELEFON PEJABAT & E-MEL (KEKAL ASAL SEPENUHNYA) -->
+          <table class="aduan-table" style="border-bottom: none;">
+            <tr>
+              <td class="lbl-italic" style="width: 21%; white-space: nowrap; border-bottom: none;">No. Telefon Pejabat</td>
+              <td style="width: 37%; border-bottom: none;">${escapeHtmlRp(telPengadu)}</td>
+              <td class="lbl-italic" style="width: 18%; text-align: right; white-space: nowrap; border-bottom: none;">E-mel</td>
+              <td style="width: 24%; border-bottom: none;">${escapeHtmlRp(emelPengadu)}</td>
+            </tr>
+          </table>
+
+          <!-- BAHAGIAN 2: BUTIR-BUTIR PENERIMA ADUAN & BUTIR-BUTIR PENGADUAN -->
+          <table class="aduan-table" style="table-layout: auto;">
             <tr>
               <td colspan="4" class="sec-header">BUTIR-BUTIR PENERIMA ADUAN</td>
             </tr>
             <tr>
-              <td class="lbl-italic">Nama</td>
+              <td class="lbl-italic" style="width: 1%; white-space: nowrap;">Nama</td>
               <td colspan="3">${escapeHtmlRp(namaPenerima)}</td>
             </tr>
             <tr>
-              <td class="lbl-italic">Jawatan</td>
+              <td class="lbl-italic" style="white-space: nowrap;">Jawatan</td>
               <td>${escapeHtmlRp(jawatanPenerima)}</td>
-              <td class="lbl-italic" style="white-space: nowrap;">No. Kad Pengenalan</td>
-              <td style="white-space: nowrap;">${escapeHtmlRp(noIdPenerima)}</td>
+              <td class="lbl-italic" style="width: 1%; white-space: nowrap;">No. Kad Pengenalan</td>
+              <td style="width: 1%; white-space: nowrap;">${escapeHtmlRp(noIdPenerima)}</td>
             </tr>
             <tr>
-              <td class="lbl-italic">Alamat Pejabat</td>
+              <td class="lbl-italic" style="white-space: nowrap;">Alamat Pejabat</td>
               <td colspan="3">${escapeHtmlRp(alamatPejabatPenerima)}</td>
             </tr>
             <tr>
-              <td class="lbl-italic">Alamat Rumah</td>
+              <td class="lbl-italic" style="white-space: nowrap;">Alamat Rumah</td>
               <td colspan="3">${escapeHtmlRp(alamatRumahPenerima)}</td>
             </tr>
 
