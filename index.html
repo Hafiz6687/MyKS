@@ -7775,7 +7775,7 @@ Itu sahaja aduan saya.</textarea>
             }
             .page-sheet {
               width: 100%;
-              height: 267mm;
+              height: 266mm;
               display: flex;
               flex-direction: column;
               justify-content: space-between;
@@ -7787,8 +7787,8 @@ Itu sahaja aduan saya.</textarea>
             }
             .page-body-top {
               flex: 1;
-              overflow: hidden;
-              padding-bottom: 6px;
+              min-height: 0;
+              padding-bottom: 8px;
             }
             .sulit-top {
               font-size: 9pt;
@@ -8125,9 +8125,9 @@ Itu sahaja aduan saya.</textarea>
                 return { sheet, topArea };
               }
 
-              // Laksanakan aliran A4 automatik berdasarkan ketinggian sebenar halaman
+              // Laksanakan aliran A4 automatik berdasarkan ketinggian sebenar keseluruhan helaian
               let noHalamanSemasa = 1;
-              let { topArea: topAktif } = binaHelaian(noHalamanSemasa);
+              let { sheet: sheetAktif, topArea: topAktif } = binaHelaian(noHalamanSemasa);
 
               atomHtmlList.forEach((htmlStr) => {
                 const temp = document.createElement("div");
@@ -8136,12 +8136,14 @@ Itu sahaja aduan saya.</textarea>
                 if (!elem) return;
 
                 topAktif.appendChild(elem);
+                void sheetAktif.offsetHeight;
 
-                // Jika kandungan melebihi ruang atas sebelum footer tandatangan, pindahkan ke helaian baharu
-                if (topAktif.scrollHeight > topAktif.clientHeight + 1) {
+                // Semak sama ada keseluruhan helaian (termasuk footer tandatangan) melimpah
+                if (sheetAktif.scrollHeight > sheetAktif.clientHeight) {
                   topAktif.removeChild(elem);
                   noHalamanSemasa++;
                   const halamanBaru = binaHelaian(noHalamanSemasa);
+                  sheetAktif = halamanBaru.sheet;
                   topAktif = halamanBaru.topArea;
                   topAktif.appendChild(elem);
                 }
