@@ -9434,29 +9434,42 @@ Itu sahaja aduan saya.</textarea>
           tdSubMasa.style.textAlign = "center";
           const masaSubVal = item.masaTambahanList?.[pIdx] || "";
 
-          const inpSubMasa = document.createElement("input");
-          inpSubMasa.id = `masaSubFC_${idx}_${pIdx}`;
-          inpSubMasa.type = masaSubVal ? "text" : "time";
-          inpSubMasa.value = masaSubVal ? formatMasaPaparanFC(masaSubVal) : "";
-          inpSubMasa.style.cssText =
-            "width: 100%; text-align: center; padding: 5px 6px; font-size: 13px; border: 1px dashed #93c5fd; border-radius: 6px; background: #f8fafc; color: #0f172a; cursor: pointer;";
-          inpSubMasa.title = "Klik untuk pilih atau sunting masa penerangan tambahan";
-          inpSubMasa.onfocus = function () {
-            this.type = "time";
-            this.value = masaSubVal || "";
-          };
-          inpSubMasa.onchange = function () {
-            kemaskiniMasaSubFolioC(idx, pIdx, this.value);
-          };
-          inpSubMasa.onblur = function () {
-            if (!this.value) {
-              kemaskiniMasaSubFolioC(idx, pIdx, "");
-            } else {
-              this.type = "text";
-              this.value = formatMasaPaparanFC(this.value);
+          const divSubMasa = document.createElement("div");
+          divSubMasa.id = `masaSubFC_${idx}_${pIdx}`;
+          divSubMasa.className = "header-editable";
+          divSubMasa.tabIndex = 0;
+          divSubMasa.textContent = masaSubVal ? formatMasaPaparanFC(masaSubVal) : "Pilih masa";
+          divSubMasa.style.cssText = masaSubVal
+            ? "cursor: pointer; line-height: 1.45; color: #0f172a;"
+            : "cursor: pointer; font-size: 12px; color: #94a3b8; font-style: italic;";
+          divSubMasa.title = "Klik untuk pilih atau sunting masa penerangan tambahan";
+
+          const bukaPickerMasaSub = () => {
+            if (tdSubMasa.querySelector("input")) return;
+            divSubMasa.style.display = "none";
+            const inpMasa = document.createElement("input");
+            inpMasa.type = "time";
+            inpMasa.value = masaSubVal || "";
+            inpMasa.style.cssText = "width: 100%; text-align: center; padding: 4px 4px; font-size: 12.5px;";
+            inpMasa.onchange = () => kemaskiniMasaSubFolioC(idx, pIdx, inpMasa.value);
+            inpMasa.onblur = () => {
+              if (inpMasa.value !== masaSubVal) {
+                kemaskiniMasaSubFolioC(idx, pIdx, inpMasa.value);
+              } else {
+                inpMasa.remove();
+                divSubMasa.style.display = "block";
+              }
+            };
+            tdSubMasa.appendChild(inpMasa);
+            inpMasa.focus();
+            if (typeof inpMasa.showPicker === "function") {
+              try { inpMasa.showPicker(); } catch (e) {}
             }
           };
-          tdSubMasa.appendChild(inpSubMasa);
+
+          divSubMasa.onclick = bukaPickerMasaSub;
+          divSubMasa.onfocus = bukaPickerMasaSub;
+          tdSubMasa.appendChild(divSubMasa);
 
           const tdSubButiran = document.createElement("td");
           const divPSub = document.createElement("div");
