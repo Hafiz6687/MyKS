@@ -1545,7 +1545,7 @@ Itu sahaja aduan saya.</textarea>
                   style="width: 100%; height: 38px; padding: 0 10px; font-size: 13px;"
                   onclick="bukaModalQaSaksi(1)"
                 >
-                  📋 Rakaman Percakapan (RP)
+                  Rakaman Percakapan (RP)
                 </button>
 
                 <button
@@ -1897,7 +1897,7 @@ Itu sahaja aduan saya.</textarea>
                   style="width: 100%; height: 38px; padding: 0 10px; font-size: 13px;"
                   onclick="bukaModalQaWakilOks(1)"
                 >
-                  📋 Rakaman Percakapan (RP)
+                  Rakaman Percakapan (RP)
                 </button>
 
                 <button
@@ -6971,7 +6971,7 @@ Itu sahaja aduan saya.</textarea>
                 style="width: 100%; height: 38px; padding: 0 10px; font-size: 13px;"
                 onclick="bukaModalQaSaksi(${idx})"
               >
-                📋 Rakaman Percakapan (RP)
+                Rakaman Percakapan (RP)
               </button>
 
               <button
@@ -9031,7 +9031,7 @@ Itu sahaja aduan saya.</textarea>
 
             <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 14px 16px;">
               <button type="button" id="btnQaWakilOksFB_${idx}" class="btn btn-primary" style="width: 100%; height: 38px; padding: 0 10px; font-size: 13px;" onclick="bukaModalQaWakilOks(${idx})">
-                📋 Rakaman Percakapan (RP)
+                Rakaman Percakapan (RP)
               </button>
 
               <button type="button" class="btn btn-outline" style="width: 100%; height: 38px; padding: 0 8px; font-size: 12.5px;" onclick="kemaskiniPantasDariKad()">
@@ -11039,7 +11039,7 @@ Itu sahaja aduan saya.</textarea>
       resetBtnModal("btnQaPengaduFA", "Rakaman Percakapan (RP)", false, (rekodQaSaksi["pengadu"] || []).length);
 
       for (let i = 1; i <= totalSaksi; i++) {
-        resetBtnModal(`btnQaSaksiFA_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
+        resetBtnModal(`btnQaSaksiFA_${i}`, "Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
         resetBtnModal(`btnWarisSaksiFA_${i}`, "Maklumat Waris", !!rekodWarisSaksi[i]);
         resetBtnModal(`btnPekerjaanSaksiFA_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[i]);
 
@@ -11058,7 +11058,7 @@ Itu sahaja aduan saya.</textarea>
 
       for (let i = 1; i <= totalWakil; i++) {
         const kunci = `wakil_${i}`;
-        resetBtnModal(`btnQaWakilOksFB_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
+        resetBtnModal(`btnQaWakilOksFB_${i}`, "Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
         resetBtnModal(`btnWarisWakilOksFB_${i}`, "Maklumat Waris", !!rekodWarisSaksi[kunci]);
         resetBtnModal(`btnPekerjaanWakilOksFB_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[kunci]);
 
@@ -11674,7 +11674,7 @@ Itu sahaja aduan saya.</textarea>
       resetBtnModal("btnQaPengaduFA", "Rakaman Percakapan (RP)", false, (rekodQaSaksi["pengadu"] || []).length);
 
       for (let i = 1; i <= totalSaksi; i++) {
-        resetBtnModal(`btnQaSaksiFA_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
+        resetBtnModal(`btnQaSaksiFA_${i}`, "Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
         resetBtnModal(`btnWarisSaksiFA_${i}`, "Maklumat Waris", !!rekodWarisSaksi[i]);
         resetBtnModal(`btnPekerjaanSaksiFA_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[i]);
 
@@ -11693,7 +11693,7 @@ Itu sahaja aduan saya.</textarea>
 
       for (let i = 1; i <= totalWakil; i++) {
         const kunci = `wakil_${i}`;
-        resetBtnModal(`btnQaWakilOksFB_${i}`, "📋 Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
+        resetBtnModal(`btnQaWakilOksFB_${i}`, "Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
         resetBtnModal(`btnWarisWakilOksFB_${i}`, "Maklumat Waris", !!rekodWarisSaksi[kunci]);
         resetBtnModal(`btnPekerjaanWakilOksFB_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[kunci]);
 
@@ -11807,9 +11807,9 @@ Itu sahaja aduan saya.</textarea>
       Object.keys(rekodPekerjaanSaksi).forEach((k) => delete rekodPekerjaanSaksi[k]);
 
       [
-        ["btnQaPengaduFA", "📋 Rakaman Percakapan (RP)"],
-        ["btnQaSaksiFA_1", "📋 Rakaman Percakapan (RP)"],
-        ["btnQaWakilOksFB_1", "📋 Rakaman Percakapan (RP)"]
+        ["btnQaPengaduFA", "Rakaman Percakapan (RP)"],
+        ["btnQaSaksiFA_1", "Rakaman Percakapan (RP)"],
+        ["btnQaWakilOksFB_1", "Rakaman Percakapan (RP)"]
       ].forEach(([id, label]) => {
         const btn = document.getElementById(id);
         if (btn) btn.textContent = label;
