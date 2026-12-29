@@ -8240,13 +8240,18 @@ Itu sahaja aduan saya.</textarea>
                         <table class="sub-demo-table" style="width: 129.6mm;">
                           <colgroup>
                             <col style="width: 89.6mm;" />
-                            <col style="width: 19.5mm;" />
-                            <col style="width: 20.5mm;" />
+                            <col style="width: 14mm;" />
+                            <col style="width: 26mm;" />
                           </colgroup>
                           <tr>
                             <td>: ${escapeHtmlRp(profil.alamatMajikan)}</td>
-                            <td class="v-left" style="white-space: nowrap;">No. Telefon</td>
-                            <td class="v-left" style="white-space: nowrap;">: ${escapeHtmlRp(profil.telMajikan)}</td>
+                            <td class="v-left" style="line-height: 1.25;">No.<br>Telefon</td>
+                            <td class="v-left" style="line-height: 1.25;">
+                              <div style="display: flex; align-items: flex-start; gap: 3px;">
+                                <span>:</span>
+                                <div>${escapeHtmlRp(profil.telMajikan).replace(/\s*[\/,]\s*/g, " /<br>")}</div>
+                              </div>
+                            </td>
                           </tr>
                         </table>
                       </td>
@@ -8257,13 +8262,18 @@ Itu sahaja aduan saya.</textarea>
                         <table class="sub-demo-table" style="width: 129.6mm;">
                           <colgroup>
                             <col style="width: 89.6mm;" />
-                            <col style="width: 19.5mm;" />
-                            <col style="width: 20.5mm;" />
+                            <col style="width: 14mm;" />
+                            <col style="width: 26mm;" />
                           </colgroup>
                           <tr>
                             <td>: ${escapeHtmlRp(profil.alamatKediaman)}</td>
-                            <td class="v-left" style="white-space: nowrap;">No. Telefon</td>
-                            <td class="v-left" style="white-space: nowrap;">: ${escapeHtmlRp(profil.telKediaman)}</td>
+                            <td class="v-left" style="line-height: 1.25;">No.<br>Telefon</td>
+                            <td class="v-left" style="line-height: 1.25;">
+                              <div style="display: flex; align-items: flex-start; gap: 3px;">
+                                <span>:</span>
+                                <div>${escapeHtmlRp(profil.telKediaman).replace(/\s*[\/,]\s*/g, " /<br>")}</div>
+                              </div>
+                            </td>
                           </tr>
                         </table>
                       </td>
@@ -8278,13 +8288,18 @@ Itu sahaja aduan saya.</textarea>
                         <table class="sub-demo-table" style="width: 129.6mm;">
                           <colgroup>
                             <col style="width: 89.6mm;" />
-                            <col style="width: 19.5mm;" />
-                            <col style="width: 20.5mm;" />
+                            <col style="width: 14mm;" />
+                            <col style="width: 26mm;" />
                           </colgroup>
                           <tr>
                             <td>: ${escapeHtmlRp(profil.alamatWaris)}</td>
-                            <td class="v-left" style="white-space: nowrap;">No. Telefon</td>
-                            <td class="v-left" style="white-space: nowrap;">: ${escapeHtmlRp(profil.telWaris)}</td>
+                            <td class="v-left" style="line-height: 1.25;">No.<br>Telefon</td>
+                            <td class="v-left" style="line-height: 1.25;">
+                              <div style="display: flex; align-items: flex-start; gap: 3px;">
+                                <span>:</span>
+                                <div>${escapeHtmlRp(profil.telWaris).replace(/\s*[\/,]\s*/g, " /<br>")}</div>
+                              </div>
+                            </td>
                           </tr>
                         </table>
                       </td>
