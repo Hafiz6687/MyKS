@@ -7258,9 +7258,10 @@ Itu sahaja aduan saya.</textarea>
 
       const elPegawaiModal = document.getElementById("paparPegawaiPemeriksaQaModal");
       if (elPegawaiModal) {
+        const namaPegawaiSidebar = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR";
         let namaPegawaiAktif = "";
         if (idxSaksi === "pengadu") {
-          namaPegawaiAktif = document.getElementById("namaPenerimaAduanFA")?.value.trim() || "";
+          namaPegawaiAktif = namaPegawaiSidebar;
         } else if (typeof idxSaksi === "string" && idxSaksi.startsWith("wakil_")) {
           const wIdx = idxSaksi.replace("wakil_", "");
           namaPegawaiAktif = (wIdx === "1"
@@ -7271,7 +7272,6 @@ Itu sahaja aduan saya.</textarea>
             ? document.getElementById("pegawaiMemeriksaSaksiFA")?.value.trim()
             : document.getElementById(`pegawaiMemeriksaSaksiFA_${idxSaksi}`)?.value.trim()) || "";
         }
-        const namaPegawaiSidebar = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR";
         elPegawaiModal.textContent = (namaPegawaiAktif || namaPegawaiSidebar).toUpperCase();
       }
 
@@ -7333,8 +7333,11 @@ Itu sahaja aduan saya.</textarea>
       if (!namaBesar) return;
 
       if (saksiQaAktif === "pengadu") {
-        const el = document.getElementById("namaPenerimaAduanFA");
-        if (el) el.value = namaBesar;
+        const elSidebar = document.getElementById("namaPegawaiSidebar");
+        if (elSidebar) {
+          elSidebar.textContent = namaBesar;
+          simpanNamaPegawaiSidebar(elSidebar);
+        }
       } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
         const wIdx = saksiQaAktif.replace("wakil_", "");
         const el = wIdx === "1"
@@ -7719,7 +7722,7 @@ Itu sahaja aduan saya.</textarea>
           document.getElementById("negeriPengaduFA")?.value.trim()
         ].filter(Boolean).join(", ") || "-";
         profil.telKediaman = document.getElementById("telPengaduFA")?.value.trim() || "-";
-        profil.pegawaiMemeriksa = document.getElementById("namaPenerimaAduanFA")?.value.trim() || namaPegawaiDefault;
+        profil.pegawaiMemeriksa = namaPegawaiDefault;
         profil.tempatPeriksa = (document.getElementById("alamatKerjaPengaduFA1")?.value.trim() || pejabatJtk).toUpperCase();
       } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
         const wIdx = parseInt(saksiQaAktif.replace("wakil_", ""), 10);
