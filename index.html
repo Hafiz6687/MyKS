@@ -7252,7 +7252,9 @@ Itu sahaja aduan saya.</textarea>
           `Saksi ${idxSaksi}`;
       }
 
-      document.getElementById("tajukModalQaSaksi").textContent = `Q&A Siasatan — ${namaSubjek.toUpperCase()}`;
+      document.getElementById("tajukModalQaSaksi").innerHTML =
+        `<div style="font-size: 13px; font-weight: 600; color: #cbd5e1;">Q&A Siasatan —</div>` +
+        `<div style="font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.3; margin-top: 2px;">${escapeHtmlRp(namaSubjek.toUpperCase())}</div>`;
 
       const elPegawaiModal = document.getElementById("paparPegawaiPemeriksaQaModal");
       if (elPegawaiModal) {
@@ -7371,9 +7373,9 @@ Itu sahaja aduan saya.</textarea>
           <label class="lbl-soalan-qa" style="color: #1e293b;">Soalan 1</label>
           <textarea
             class="qa-input-soalan"
-            rows="2"
+            rows="1"
             placeholder="Taipkan soalan pegawai penyiasat di sini..."
-            style="resize: none; overflow: hidden; line-height: 1.5; background: #ffffff;"
+            style="resize: none; overflow: hidden; height: 38px; min-height: 38px; line-height: 1.45; background: #ffffff;"
             oninput="autoMeluasTextarea(this)"
           ></textarea>
         </div>
@@ -7382,9 +7384,9 @@ Itu sahaja aduan saya.</textarea>
           <label class="lbl-jawapan-qa" style="color: #0f766e;">Jawapan 1</label>
           <textarea
             class="qa-input-jawapan"
-            rows="3"
-            placeholder="Taipkan jawapan saksi di sini (kotak akan membesar secara automatik mengikut panjang teks)..."
-            style="resize: none; overflow: hidden; line-height: 1.55; background: #ffffff;"
+            rows="1"
+            placeholder="Taipkan jawapan saksi di sini..."
+            style="resize: none; overflow: hidden; height: 38px; min-height: 38px; line-height: 1.45; background: #ffffff;"
             oninput="autoMeluasTextarea(this)"
           ></textarea>
         </div>
@@ -12521,15 +12523,18 @@ Itu sahaja aduan saya.</textarea>
   </div>
 
   <!-- MODAL POP-UP Q&A SIASATAN SAKSI -->
-  <div id="modalQaSiasatanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: #ffffff; width: 95%; max-width: 960px; height: 88vh; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
-      <div style="padding: 18px 24px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <div id="tajukModalQaSaksi" style="font-size: 16.5px; font-weight: 700;">Q&A Siasatan</div>
-          <div id="bilanganQaModalInfo" style="font-size: 12.5px; color: #93c5fd; margin-top: 2px;">Jumlah direkodkan: 1 Q&A</div>
+  <div id="modalQaSiasatanSaksi" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 780px; height: 88vh; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
+      <div style="padding: 16px 22px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+        <div style="flex: 1; min-width: 240px;">
+          <div id="tajukModalQaSaksi">
+            <div style="font-size: 13px; font-weight: 600; color: #cbd5e1;">Q&A Siasatan —</div>
+            <div style="font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.3; margin-top: 2px;">-</div>
+          </div>
+          <div id="bilanganQaModalInfo" style="font-size: 12px; color: #93c5fd; margin-top: 4px;">Jumlah direkodkan: 1 Q&A</div>
         </div>
 
-        <div style="text-align: right; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(147, 197, 253, 0.35); border-radius: 8px; padding: 7px 14px;">
+        <div style="flex-shrink: 0; text-align: right; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(147, 197, 253, 0.35); border-radius: 8px; padding: 7px 14px;">
           <div style="font-size: 11px; font-weight: 600; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.04em;">
             Pegawai Pemeriksa
           </div>
@@ -12547,60 +12552,58 @@ Itu sahaja aduan saya.</textarea>
         </div>
       </div>
 
-      <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #f1f5f9;"></div>
+      <div id="senaraiItemQaModal" style="flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; background: #f1f5f9;"></div>
 
-      <div style="padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
-        <!-- BARIS 1: TARIKH (KIRI) + BUTTON TUTUP & SIMPAN Q&A (KANAN) -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div style="padding: 12px 22px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px;">
+        <!-- BARIS 1: TARIKH (KIRI) | SIMPAN Q&A (ATAS FIELD MASA RP SELESAI) & CETAK RP (KANAN) -->
+        <div style="display: grid; grid-template-columns: 1fr auto 122px; align-items: center; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <label for="inputTarikhRpModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 105px;">Tarikh</label>
+            <label for="inputTarikhRpModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 98px;">Tarikh</label>
             <input
               type="text"
               id="inputTarikhRpModal"
               placeholder="Tarikh RP"
-              style="width: 150px;"
+              style="width: 132px;"
               onfocus="this.type='date'"
               onblur="if(!this.value) this.type='text'"
             />
           </div>
 
-          <div style="display: flex; gap: 10px; margin-left: auto;">
-            <button type="button" class="btn btn-outline" style="min-width: 82px;" onclick="tutupModalQaSaksi()">Tutup</button>
-            <button type="button" class="btn btn-primary" style="min-width: 132px;" onclick="simpanQaSaksiModal()">✔ Simpan Q&A</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="min-width: 108px;"></span>
+            <button type="button" class="btn btn-primary" style="width: 132px;" onclick="simpanQaSaksiModal()">✔ Simpan Q&A</button>
           </div>
+
+          <button type="button" class="btn btn-outline" style="width: 122px;" onclick="cetakDokumenRpSaksi()">Cetak RP</button>
         </div>
 
-        <!-- BARIS 2: MASA RP MULA & SELESAI (KIRI) + BUTTON CETAK RP DI BAWAH SIMPAN Q&A (KANAN) -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <label for="inputMasaRpMulaModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 105px;">Masa (RP Mula)</label>
-              <input
-                type="text"
-                id="inputMasaRpMulaModal"
-                placeholder="Masa Mula"
-                style="width: 150px;"
-                onfocus="this.type='time'"
-                onblur="if(!this.value) this.type='text'"
-              />
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b;">Masa (RP Selesai)</label>
-              <input
-                type="text"
-                id="inputMasaRpSelesaiModal"
-                placeholder="Masa Selesai"
-                style="width: 150px;"
-                onfocus="this.type='time'"
-                onblur="if(!this.value) this.type='text'"
-              />
-            </div>
+        <!-- BARIS 2: MASA (RP MULA) | MASA (RP SELESAI) | TUTUP (DI BAWAH CETAK RP, SAMA SAIZ) -->
+        <div style="display: grid; grid-template-columns: 1fr auto 122px; align-items: center; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="inputMasaRpMulaModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 98px;">Masa (RP Mula)</label>
+            <input
+              type="text"
+              id="inputMasaRpMulaModal"
+              placeholder="Masa Mula"
+              style="width: 132px;"
+              onfocus="this.type='time'"
+              onblur="if(!this.value) this.type='text'"
+            />
           </div>
 
-          <div style="display: flex; justify-content: flex-end; margin-left: auto;">
-            <button type="button" class="btn btn-outline" style="min-width: 132px;" onclick="cetakDokumenRpSaksi()">Cetak RP</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="inputMasaRpSelesaiModal" style="margin: 0; font-size: 13px; color: #1e293b; min-width: 108px;">Masa (RP Selesai)</label>
+            <input
+              type="text"
+              id="inputMasaRpSelesaiModal"
+              placeholder="Masa Selesai"
+              style="width: 132px;"
+              onfocus="this.type='time'"
+              onblur="if(!this.value) this.type='text'"
+            />
           </div>
+
+          <button type="button" class="btn btn-outline" style="width: 122px;" onclick="tutupModalQaSaksi()">Tutup</button>
         </div>
       </div>
     </div>
