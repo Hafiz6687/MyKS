@@ -2693,12 +2693,39 @@ Itu sahaja aduan saya.</textarea>
 
     // 2. Kawalan Menu Sidebar (Pendaftaran KS vs Senarai KS)
     function tukarPaparanMenu(btnDipilih, mod) {
-      document.querySelectorAll(".menu-btn").forEach((b) => b.classList.remove("active"));
-      btnDipilih.classList.add("active");
-
       const viewPendaftaran = document.getElementById("view-pendaftaran-ks");
       const viewSenarai = document.getElementById("view-senarai-ks");
       const btnDaftar = document.getElementById("btnDaftarKS");
+
+      if (mod === "senarai-ks" && viewPendaftaran.style.display !== "none" && adaPerubahanBelumSimpanKS) {
+        const noKsSemasa = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+        const sudahBerdaftar =
+          (indeksEditKS !== null && !!senaraiKertasSiasatan[indeksEditKS]) ||
+          senaraiKertasSiasatan.some((ks) => (ks.noKS || "").trim().toUpperCase() === noKsSemasa.toUpperCase());
+
+        const mesejAmaran = sudahBerdaftar
+          ? `Terdapat perubahan terkini pada ${noKsSemasa} yang belum dikemas kini ke Senarai Kertas Siasatan.\n\nKlik OK untuk KEMAS KINI sekarang sebelum membuka Senarai KS (atau Cancel untuk abaikan perubahan).`
+          : `Kertas Siasatan (${noKsSemasa}) mempunyai maklumat yang belum didaftarkan ke Senarai Kertas Siasatan.\n\nKlik OK untuk DAFTAR sekarang (atau Cancel untuk keluar tanpa mendaftar).`;
+
+        if (confirm(mesejAmaran)) {
+          if (sudahBerdaftar) {
+            autoKemasKiniRekodSediaAdaSenyap(false);
+          } else {
+            const rekodBaru = kumpulDataKSUntukSimpan();
+            senaraiKertasSiasatan.unshift(rekodBaru);
+            indeksEditKS = 0;
+            localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, "0");
+            localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+            renderSenaraiKertasSiasatan();
+            tandakanStatusSimpanKS(false);
+          }
+        } else {
+          tandakanStatusSimpanKS(false);
+        }
+      }
+
+      document.querySelectorAll(".menu-btn").forEach((b) => b.classList.remove("active"));
+      btnDipilih.classList.add("active");
 
       if (mod === "senarai-ks") {
         viewPendaftaran.style.display = "none";
@@ -2718,10 +2745,74 @@ Itu sahaja aduan saya.</textarea>
       }
     }
 
-    // 3. Kawalan Tab (Butiran KS, Folio A, Folio B, Folio C, Folio D, Folio E, Folio X)
+    // 3. Kawalan Tab & Penjejak Auto-Sync Hybrid (Butiran KS, Folio A, Folio B, Folio C, Folio D, Folio E, Folio X)
     let tabSemasaKS = "butiran-ks";
+    let adaPerubahanBelumSimpanKS = false;
+    let pemasaToastAutoSync = null;
+
+    function tandakanStatusSimpanKS(adaPerubahan) {
+      adaPerubahanBelumSimpanKS = !!adaPerubahan;
+      const btnDaftar = document.getElementById("btnDaftarKS");
+      if (!btnDaftar) return;
+
+      const noKsSemasa = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const sudahBerdaftar =
+        (indeksEditKS !== null && !!senaraiKertasSiasatan[indeksEditKS]) ||
+        senaraiKertasSiasatan.some((ks) => (ks.noKS || "").trim().toUpperCase() === noKsSemasa.toUpperCase());
+
+      if (adaPerubahanBelumSimpanKS) {
+        btnDaftar.style.backgroundColor = "#d97706";
+        btnDaftar.textContent = sudahBerdaftar ? "● Kemas Kini KS" : "● Daftar Kertas Siasatan";
+      } else {
+        btnDaftar.style.backgroundColor = "";
+        btnDaftar.textContent = sudahBerdaftar ? "✔ Kemas Kini KS" : "✔ Daftar Kertas Siasatan";
+      }
+    }
+
+    function paparToastAutoSyncKS(mesej) {
+      const toast = document.getElementById("toastAutoSyncKS");
+      if (!toast) return;
+      toast.textContent = mesej;
+      toast.style.opacity = "1";
+      toast.style.transform = "translateY(0)";
+      clearTimeout(pemasaToastAutoSync);
+      pemasaToastAutoSync = setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+      }, 2200);
+    }
+
+    function autoKemasKiniRekodSediaAdaSenyap(paparNotifikasi = true) {
+      const rekod = kumpulDataKSUntukSimpan();
+      const idxPadan =
+        indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]
+          ? indeksEditKS
+          : senaraiKertasSiasatan.findIndex((ks) => (ks.noKS || "").trim().toUpperCase() === rekod.noKS.toUpperCase());
+
+      if (idxPadan === -1) return false;
+
+      const rekodLama = senaraiKertasSiasatan[idxPadan];
+      rekod.tarikhDaftar = rekodLama.tarikhDaftar || rekod.tarikhDaftar;
+      rekod.masaDaftar = rekodLama.masaDaftar || rekod.masaDaftar || "";
+      senaraiKertasSiasatan[idxPadan] = rekod;
+      indeksEditKS = idxPadan;
+
+      localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, String(idxPadan));
+      localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+      renderSenaraiKertasSiasatan();
+      tandakanStatusSimpanKS(false);
+
+      if (paparNotifikasi) {
+        paparToastAutoSyncKS(`✔ Auto-dikemas kini ke ${rekod.noKS}`);
+      }
+      return true;
+    }
 
     function tukarTabKS(namaTab) {
+      if (tabSemasaKS !== namaTab && adaPerubahanBelumSimpanKS) {
+        autoKemasKiniRekodSediaAdaSenyap(true);
+      }
+
       tabSemasaKS = namaTab;
       document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
       const btnAktif = document.getElementById("tabBtn-" + namaTab);
@@ -6686,12 +6777,32 @@ Itu sahaja aduan saya.</textarea>
     document.addEventListener("DOMContentLoaded", () => {
       const formEl = document.getElementById("view-pendaftaran-ks");
       if (formEl) {
-        formEl.addEventListener("input", simpanDrafMenyeluruhKS);
-        formEl.addEventListener("change", simpanDrafMenyeluruhKS);
+        formEl.addEventListener("input", () => {
+          tandakanStatusSimpanKS(true);
+          simpanDrafMenyeluruhKS();
+        });
+        formEl.addEventListener("change", () => {
+          tandakanStatusSimpanKS(true);
+          simpanDrafMenyeluruhKS();
+        });
       }
       const noKsEl = document.getElementById("noKsHeader");
-      if (noKsEl) noKsEl.addEventListener("blur", simpanDrafMenyeluruhKS);
+      if (noKsEl) {
+        noKsEl.addEventListener("blur", () => {
+          tandakanStatusSimpanKS(true);
+          simpanDrafMenyeluruhKS();
+        });
+      }
       muatkanDrafMenyeluruhKS();
+      tandakanStatusSimpanKS(false);
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      const viewPendaftaran = document.getElementById("view-pendaftaran-ks");
+      if (viewPendaftaran && viewPendaftaran.style.display !== "none" && adaPerubahanBelumSimpanKS) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
     });
 
     // 10. Kawalan Medan No. MyKad / Pasport, Bangsa & Auto-Kira Umur/Jantina Saksi (Folio A)
@@ -11772,8 +11883,7 @@ Itu sahaja aduan saya.</textarea>
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
 
-      const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
+      tandakanStatusSimpanKS(false);
 
       alert(`Kertas Siasatan (${rekod.noKS}) berjaya didaftarkan ke Senarai Kertas Siasatan.`);
     }
@@ -11814,8 +11924,7 @@ Itu sahaja aduan saya.</textarea>
       renderSenaraiKertasSiasatan();
       tutupModalPilihanKemasKiniKS();
 
-      const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Kemas Kini KS";
+      tandakanStatusSimpanKS(false);
 
       alert(`Kertas Siasatan (${rekod.noKS}) berjaya dikemas kini.`);
     }
@@ -11837,15 +11946,13 @@ Itu sahaja aduan saya.</textarea>
       rekodBaharu.noKS = noKsBaharu;
 
       senaraiKertasSiasatan.unshift(rekodBaharu);
-      indeksEditKS = null;
-      localStorage.removeItem(KEY_INDEKS_EDIT_AKTIF);
+      indeksEditKS = 0;
+      localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, "0");
 
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
       renderSenaraiKertasSiasatan();
       tutupModalPilihanKemasKiniKS();
-
-      const btnDaftar = document.getElementById("btnDaftarKS");
-      if (btnDaftar) btnDaftar.textContent = "✔ Daftar Kertas Siasatan";
+      tandakanStatusSimpanKS(false);
 
       alert(`Kertas Siasatan baharu (${rekodBaharu.noKS}) berjaya didaftarkan tanpa menghapus draf sedia ada.`);
     }
@@ -12187,6 +12294,7 @@ Itu sahaja aduan saya.</textarea>
         btnDaftar.textContent = "✔ Kemas Kini KS";
       }
 
+      tandakanStatusSimpanKS(false);
       simpanDrafMenyeluruhKS();
       tukarTabKS("butiran-ks");
     }
@@ -12314,6 +12422,7 @@ Itu sahaja aduan saya.</textarea>
 
       localStorage.removeItem(KEY_DRAF_MENYELURUH_KS);
       localStorage.removeItem(KEY_INDEKS_EDIT_AKTIF);
+      tandakanStatusSimpanKS(false);
       tukarTabKS("butiran-ks");
     }
   </script>
@@ -12838,5 +12947,11 @@ Itu sahaja aduan saya.</textarea>
       </div>
     </div>
   </div>
+
+  <!-- NOTIFIKASI TOAST AUTO-SYNC SENYAP -->
+  <div
+    id="toastAutoSyncKS"
+    style="position: fixed; right: 24px; bottom: 24px; z-index: 1200; background-color: #065f46; color: #ffffff; border: 1px solid #10b981; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(6, 95, 70, 0.28); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;"
+  ></div>
 </body>
 </html>
