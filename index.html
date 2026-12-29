@@ -2445,11 +2445,90 @@ Itu sahaja aduan saya.</textarea>
 
       <!-- ================= TAB 7: CETAK KS ================= -->
       <div id="tabPanel-folio-x" class="cards-stack" style="display: none;">
+
+        <!-- 1. FOLIO A: PENGADUAN & RAKAMAN PERCAKAPAN PENGADU / SAKSI -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Cetak KS</h2>
+            <div>
+              <h2 class="card-title">Folio A — Pengaduan &amp; Rakaman Percakapan</h2>
+              <span class="helper-text">Klik pada butang di bawah untuk mencetak dokumen rasmi Folio A</span>
+            </div>
           </div>
-          <p style="font-size: 13.5px; color: #64748b;">Kandungan bagi Cetak KS sedia untuk dibina mengikut keperluan anda.</p>
+
+          <div id="senaraiCetakFolioA_CKS" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </section>
+
+        <!-- 2. FOLIO B: RAKAMAN PERCAKAPAN OKS / WAKIL OKS -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Folio B — Rakaman Percakapan OKS / Wakil OKS</h2>
+              <span class="helper-text">Senarai rakaman percakapan OKS atau wakil OKS yang direkodkan</span>
+            </div>
+          </div>
+
+          <div id="senaraiCetakFolioB_CKS" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </section>
+
+        <!-- 3. FOLIO C & FOLIO D: DIARI SIASATAN & BORANG BONGKAR -->
+        <div class="form-grid" style="align-items: stretch;">
+          <!-- FOLIO C -->
+          <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Folio C — Diari Siasatan</h2>
+                  <span class="helper-text" id="remarkDiariSiasatan_CKS">0 entri direkodkan</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn-primary" style="width: 100%;" onclick="cetakDiariSiasatanFC()">
+                Diari Siasatan
+              </button>
+            </div>
+          </section>
+
+          <!-- FOLIO D -->
+          <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Folio D — Senarai Dokumen</h2>
+                  <span class="helper-text" id="remarkBorangBongkar_CKS">0 dokumen Sokongan KS</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalPratontonBongkar()">
+                Borang Bongkar
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4. FOLIO X: DOKUMEN PENDAKWAAN & KEIZINAN -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Folio X — Fakta Kes, Pertuduhan &amp; Keizinan</h2>
+              <span class="helper-text">Dokumen pendakwaan dan surat keizinan Timbalan Pendakwa Raya</span>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="cetakDokumenFolioE('fakta-kes')">
+              Fakta Kes
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="cetakDokumenFolioE('pertuduhan')">
+              Pertuduhan
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="cetakDokumenFolioE('izin')">
+              Izin Dakwa / Kompaun
+            </button>
+          </div>
         </section>
 
         <div class="form-actions" style="margin-top: 4px;">
@@ -2655,6 +2734,9 @@ Itu sahaja aduan saya.</textarea>
       }
       if (namaTab === "folio-e") {
         segarkanPilihanPekerjaFolioE();
+      }
+      if (namaTab === "folio-x") {
+        segarkanPaparanCetakKS();
       }
       simpanDrafMenyeluruhKS();
     }
@@ -7506,14 +7588,27 @@ Itu sahaja aduan saya.</textarea>
         .replace(/"/g, "&quot;");
     }
 
-    function cetakDokumenRpSaksi() {
-      // Kumpul pasangan Soalan & Jawapan semasa dalam modal
+    function cetakDokumenRpSaksi(targetSubjek = null) {
+      const dariModal = targetSubjek === null;
+      if (!dariModal) {
+        saksiQaAktif = targetSubjek;
+      }
+
+      // Kumpul pasangan Soalan & Jawapan (dari modal jika terbuka, atau terus dari rekod tersimpan)
       const senaraiQaModal = [];
-      document.querySelectorAll("#senaraiItemQaModal .qa-item-box").forEach((box) => {
-        const s = box.querySelector(".qa-input-soalan")?.value.trim() || "";
-        const j = box.querySelector(".qa-input-jawapan")?.value.trim() || "";
-        if (s || j) senaraiQaModal.push({ soalan: s, jawapan: j });
-      });
+      if (dariModal) {
+        document.querySelectorAll("#senaraiItemQaModal .qa-item-box").forEach((box) => {
+          const s = box.querySelector(".qa-input-soalan")?.value.trim() || "";
+          const j = box.querySelector(".qa-input-jawapan")?.value.trim() || "";
+          if (s || j) senaraiQaModal.push({ soalan: s, jawapan: j });
+        });
+      } else if (Array.isArray(rekodQaSaksi[saksiQaAktif])) {
+        rekodQaSaksi[saksiQaAktif].forEach((item) => {
+          if (item.soalan || item.jawapan) {
+            senaraiQaModal.push({ soalan: item.soalan || "", jawapan: item.jawapan || "" });
+          }
+        });
+      }
 
       const pejabatJtk = (ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
       const noAduan = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
@@ -7529,9 +7624,37 @@ Itu sahaja aduan saya.</textarea>
       ].filter(Boolean).join(", ");
       const telOksUtama = document.getElementById("telOksKS")?.value.trim() || "-";
 
-      const tarikhModalIso = document.getElementById("inputTarikhRpModal")?.value.trim() || "";
-      const masaMulaModal = document.getElementById("inputMasaRpMulaModal")?.value.trim() || "";
-      const masaSelesaiModal = document.getElementById("inputMasaRpSelesaiModal")?.value.trim() || "";
+      let tarikhModalIso = "";
+      let masaMulaModal = "";
+      let masaSelesaiModal = "";
+
+      if (dariModal) {
+        tarikhModalIso = document.getElementById("inputTarikhRpModal")?.value.trim() || "";
+        masaMulaModal = document.getElementById("inputMasaRpMulaModal")?.value.trim() || "";
+        masaSelesaiModal = document.getElementById("inputMasaRpSelesaiModal")?.value.trim() || "";
+      } else {
+        if (saksiQaAktif === "pengadu") {
+          tarikhModalIso = document.getElementById("tarikhAduanPenerimaFA")?.value.trim() || "";
+          masaMulaModal = document.getElementById("masaAduanPenerimaFA")?.value.trim() || "";
+        } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
+          const wIdx = saksiQaAktif.replace("wakil_", "");
+          tarikhModalIso = (wIdx === "1"
+            ? document.getElementById("tarikhPeriksaWakilOksFB")?.value.trim()
+            : document.getElementById(`tarikhPeriksaWakilOksFB_${wIdx}`)?.value.trim()) || "";
+          masaMulaModal = (wIdx === "1"
+            ? document.getElementById("masaPeriksaWakilOksFB")?.value.trim()
+            : document.getElementById(`masaPeriksaWakilOksFB_${wIdx}`)?.value.trim()) || "";
+        } else {
+          const sIdx = Number(saksiQaAktif) || 1;
+          tarikhModalIso = (sIdx === 1
+            ? document.getElementById("tarikhPeriksaSaksiFA")?.value.trim()
+            : document.getElementById(`tarikhPeriksaSaksiFA_${sIdx}`)?.value.trim()) || "";
+          masaMulaModal = (sIdx === 1
+            ? document.getElementById("masaPeriksaSaksiFA")?.value.trim()
+            : document.getElementById(`masaPeriksaSaksiFA_${sIdx}`)?.value.trim()) || "";
+        }
+        masaSelesaiModal = rekodMasaRpSelesaiSaksi[saksiQaAktif] || "";
+      }
 
       const tarikhPaparan = tarikhModalIso ? formatTarikhPaparanFC(tarikhModalIso) : "-";
       const masaMulaPaparan = masaMulaModal ? formatMasaPaparanFC(masaMulaModal) : "-";
@@ -10928,6 +11051,292 @@ Itu sahaja aduan saya.</textarea>
         const raw = localStorage.getItem("myKS_dataFolioE");
         if (raw) tulisDataFolioE(JSON.parse(raw));
       } catch (e) {}
+    }
+
+    // 17C. Kawalan Tab Cetak KS (Papan Pemuka Cetakan Keseluruhan Dokumen KS)
+    function binaBarisItemCetakKS({ labelButang, remarkTeks, badgeTeks = "", badgeAktif = false, onClickJs }) {
+      const badgeHtml = badgeTeks
+        ? `<span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ${
+            badgeAktif
+              ? "background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;"
+              : "background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;"
+          }">${escapeHtmlRp(badgeTeks)}</span>`
+        : "";
+
+      return `
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" style="min-width: 175px;" onclick="${onClickJs}">
+              ${escapeHtmlRp(labelButang)}
+            </button>
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 12.5px; color: #475569; font-style: italic;">${escapeHtmlRp(remarkTeks)}</span>
+            </div>
+          </div>
+          ${badgeHtml}
+        </div>
+      `;
+    }
+
+    function segarkanPaparanCetakKS() {
+      const bekasFA = document.getElementById("senaraiCetakFolioA_CKS");
+      const bekasFB = document.getElementById("senaraiCetakFolioB_CKS");
+      const remarkFC = document.getElementById("remarkDiariSiasatan_CKS");
+      const remarkFD = document.getElementById("remarkBorangBongkar_CKS");
+
+      // 1. Folio A: Borang Aduan + RP Pengadu + RP Saksi 1..N
+      if (bekasFA) {
+        const namaPengadu = document.getElementById("namaPengaduFA")?.value.trim().toUpperCase();
+        const bilQaPengadu = (rekodQaSaksi["pengadu"] || []).length;
+
+        const barisFA = [
+          binaBarisItemCetakKS({
+            labelButang: "Borang Aduan",
+            remarkTeks: namaPengadu ? `Pengadu: ${namaPengadu}` : "Pengadu: (Belum diisi di Folio A)",
+            onClickJs: "cetakBorangAduanFA()"
+          }),
+          binaBarisItemCetakKS({
+            labelButang: "RP Pengadu",
+            remarkTeks: namaPengadu ? `Nama: ${namaPengadu}` : "Nama: (Belum diisi di Folio A)",
+            badgeTeks: `${bilQaPengadu} Q&A`,
+            badgeAktif: bilQaPengadu > 0,
+            onClickJs: "cetakDokumenRpSaksi('pengadu')"
+          })
+        ];
+
+        // Saksi 1 (Utama)
+        const namaS1 = document.getElementById("namaSaksiFA")?.value.trim().toUpperCase();
+        const bilQaS1 = (rekodQaSaksi[1] || []).length;
+        barisFA.push(
+          binaBarisItemCetakKS({
+            labelButang: "RP Saksi 1",
+            remarkTeks: namaS1 ? `Nama: ${namaS1}` : "Nama: (Belum diisi di Folio A)",
+            badgeTeks: `${bilQaS1} Q&A`,
+            badgeAktif: bilQaS1 > 0,
+            onClickJs: "cetakDokumenRpSaksi(1)"
+          })
+        );
+
+        // Saksi Tambahan (Saksi 2, 3, ...)
+        document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
+          const inpNama = kad.querySelector('input[id^="namaSaksiFA_"]');
+          const idAsal = inpNama ? parseInt(inpNama.id.replace("namaSaksiFA_", ""), 10) : i + 2;
+          const namaS = inpNama?.value.trim().toUpperCase() || "";
+          const bilQaS = (rekodQaSaksi[idAsal] || []).length;
+
+          barisFA.push(
+            binaBarisItemCetakKS({
+              labelButang: `RP Saksi ${i + 2}`,
+              remarkTeks: namaS ? `Nama: ${namaS}` : "Nama: (Belum diisi di Folio A)",
+              badgeTeks: `${bilQaS} Q&A`,
+              badgeAktif: bilQaS > 0,
+              onClickJs: `cetakDokumenRpSaksi(${idAsal})`
+            })
+          );
+        });
+
+        bekasFA.innerHTML = barisFA.join("");
+      }
+
+      // 2. Folio B: RP Wakil OKS 1..N
+      if (bekasFB) {
+        const barisFB = [];
+        const namaW1 = document.getElementById("namaWakilOksFB")?.value.trim().toUpperCase();
+        const bilQaW1 = (rekodQaSaksi["wakil_1"] || []).length;
+        barisFB.push(
+          binaBarisItemCetakKS({
+            labelButang: "RP Wakil OKS 1",
+            remarkTeks: namaW1 ? `Nama: ${namaW1}` : "Nama: (Belum diisi di Folio B)",
+            badgeTeks: `${bilQaW1} Q&A`,
+            badgeAktif: bilQaW1 > 0,
+            onClickJs: "cetakDokumenRpSaksi('wakil_1')"
+          })
+        );
+
+        document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
+          const inpNama = kad.querySelector('input[id^="namaWakilOksFB_"]');
+          const idAsal = inpNama ? parseInt(inpNama.id.replace("namaWakilOksFB_", ""), 10) : i + 2;
+          const namaW = inpNama?.value.trim().toUpperCase() || "";
+          const bilQaW = (rekodQaSaksi[`wakil_${idAsal}`] || []).length;
+
+          barisFB.push(
+            binaBarisItemCetakKS({
+              labelButang: `RP Wakil OKS ${i + 2}`,
+              remarkTeks: namaW ? `Nama: ${namaW}` : "Nama: (Belum diisi di Folio B)",
+              badgeTeks: `${bilQaW} Q&A`,
+              badgeAktif: bilQaW > 0,
+              onClickJs: `cetakDokumenRpSaksi('wakil_${idAsal}')`
+            })
+          );
+        });
+
+        bekasFB.innerHTML = barisFB.join("");
+      }
+
+      // 3. Remark Folio C & Folio D
+      if (remarkFC) {
+        remarkFC.textContent = `${senaraiButiranFolioC.length} entri kronologi direkodkan`;
+      }
+      if (remarkFD) {
+        const bilSokongan = senaraiDokumenFolioD.filter((d) => d.sokonganKS).length;
+        remarkFD.textContent = `${bilSokongan} daripada ${senaraiDokumenFolioD.length} dokumen bertanda Sokongan KS`;
+      }
+    }
+
+    function cetakDiariSiasatanFC() {
+      if (!Array.isArray(senaraiButiranFolioC) || senaraiButiranFolioC.length === 0) {
+        alert("Tiada rekod butir-butir siasatan di Folio C untuk dicetak.");
+        return;
+      }
+
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "-";
+      const pejabat = (ambilNamaPejabatSidebar() || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+
+      const barisHtml = senaraiButiranFolioC
+        .map((item) => {
+          const senaraiP = Array.isArray(item.peneranganList) && item.peneranganList.length > 0 ? item.peneranganList : [""];
+          const tajukHtml = item.tajuk ? `<div class="diari-tajuk">${escapeHtmlRp(item.tajuk)}</div>` : "";
+          const p0Html = senaraiP[0] ? `<div class="diari-teks">${escapeHtmlRp(senaraiP[0]).replace(/\n/g, "<br>")}</div>` : "";
+
+          let barisUtama = `
+            <tr>
+              <td class="col-center">${escapeHtmlRp(formatTarikhPaparanFC(item.tarikh))}</td>
+              <td class="col-center">${escapeHtmlRp(formatMasaPaparanFC(item.masa))}</td>
+              <td>${tajukHtml}${p0Html}</td>
+            </tr>
+          `;
+
+          for (let pIdx = 1; pIdx < senaraiP.length; pIdx++) {
+            const masaSub = item.masaTambahanList?.[pIdx] ? formatMasaPaparanFC(item.masaTambahanList[pIdx]) : "";
+            const teksSub = senaraiP[pIdx] ? escapeHtmlRp(senaraiP[pIdx]).replace(/\n/g, "<br>") : "";
+            barisUtama += `
+              <tr>
+                <td class="col-center"></td>
+                <td class="col-center">${escapeHtmlRp(masaSub)}</td>
+                <td><div class="diari-teks">${teksSub}</div></td>
+              </tr>
+            `;
+          }
+
+          return barisUtama;
+        })
+        .join("");
+
+      const tetingkapCetak = window.open("", "_blank", "width=900,height=1000");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Diari Siasatan.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Diari Siasatan (Folio C) — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 18mm 20mm;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10pt;
+              color: #000000;
+              margin: 0;
+              padding: 0;
+            }
+            .header {
+              text-align: center;
+              margin-bottom: 14px;
+            }
+            .header .title {
+              font-size: 12pt;
+              font-weight: 700;
+              text-decoration: underline;
+              margin-bottom: 4px;
+            }
+            .meta {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 12px;
+              font-size: 9.5pt;
+              font-weight: 700;
+            }
+            .meta td {
+              padding: 2px 0;
+              border: none;
+            }
+            table.diari {
+              width: 100%;
+              border-collapse: collapse;
+            }
+            table.diari th, table.diari td {
+              border: 1px solid #000000;
+              padding: 8px 10px;
+              vertical-align: top;
+            }
+            table.diari th {
+              background: #f1f5f9;
+              text-align: center;
+              font-weight: 700;
+            }
+            table.diari tr {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+            .col-center {
+              text-align: center;
+            }
+            .diari-tajuk {
+              font-weight: 700;
+              text-decoration: underline;
+              margin-bottom: 5px;
+            }
+            .diari-teks {
+              text-align: justify;
+              line-height: 1.55;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="title">BUTIR-BUTIR SIASATAN (FOLIO C)</div>
+            <div>${escapeHtmlRp(pejabat)}</div>
+          </div>
+
+          <table class="meta">
+            <tr>
+              <td style="width: 185px;">NO. KERTAS SIASATAN</td>
+              <td>: ${escapeHtmlRp(noKs)}</td>
+            </tr>
+            <tr>
+              <td>ORANG KENA SAMAN (OKS)</td>
+              <td>: ${escapeHtmlRp(namaOks)}</td>
+            </tr>
+          </table>
+
+          <table class="diari">
+            <thead>
+              <tr>
+                <th style="width: 15%;">Tarikh</th>
+                <th style="width: 16%;">Masa</th>
+                <th style="width: 69%;">Butir-butir Siasatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${barisHtml}
+            </tbody>
+          </table>
+
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
     }
 
     // 18. Pendaftaran & Pengurusan Senarai Kertas Siasatan
