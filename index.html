@@ -2561,7 +2561,35 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
-        <!-- 5. BUTIRAN AKHIR KS -->
+        <!-- 5. DOKUMEN PENANDAAN -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dokumen Penandaan</h2>
+              <span class="helper-text">Klik pada butang folio di bawah untuk menyunting dan mencetak muka depan penandaan kandungan folio</span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalPenandaanFolioCKS('A')">
+              Folio A
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalPenandaanFolioCKS('B')">
+              Folio B
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalPenandaanFolioCKS('C')">
+              Folio C
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalPenandaanFolioCKS('D')">
+              Folio D
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalPenandaanFolioCKS('X')">
+              Folio X
+            </button>
+          </div>
+        </section>
+
+        <!-- 6. BUTIRAN AKHIR KS -->
         <section class="card">
           <div class="card-header">
             <div>
@@ -6785,6 +6813,12 @@ Itu sahaja aduan saya.</textarea>
 
         htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || localStorage.getItem("myKS_keteranganRingkasHtml") || "";
         htmlButiranAkhirTersimpan = ks.butiranAkhirHtml || localStorage.getItem("myKS_butiranAkhirHtml") || "";
+        ["A", "B", "C", "D", "X"].forEach((kod) => {
+          htmlPenandaanFolioTersimpan[kod] =
+            (ks.penandaanFolioHtml && ks.penandaanFolioHtml[kod]) ||
+            localStorage.getItem(`myKS_penandaanFolio_${kod}`) ||
+            "";
+        });
 
         Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
         Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
@@ -11891,6 +11925,234 @@ Itu sahaja aduan saya.</textarea>
       tetingkapCetak.document.close();
     }
 
+    let htmlPenandaanFolioTersimpan = { A: "", B: "", C: "", D: "", X: "" };
+    let penandaanFolioAktifCKS = "A";
+
+    function binaJadualPenandaanHtml(tajukBesar, barisSenarai) {
+      const barisRowsHtml = barisSenarai
+        .map(
+          (b, idx) => `
+          <tr>
+            <td style="border: 1px solid #000000; padding: 7px 8px; text-align: center; vertical-align: top;">${idx + 1}.</td>
+            <td style="border: 1px solid #000000; padding: 7px 10px; text-align: left; vertical-align: top; line-height: 1.4;">${b.tajukHtml}</td>
+            <td style="border: 1px solid #000000; padding: 7px 8px; text-align: center; vertical-align: top; min-height: 30px;">${b.kandunganHtml}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      return `
+        <div style="text-align: center; font-size: 30px; font-weight: 400; letter-spacing: 0.02em; margin-bottom: 16px; color: #000000;">
+          ${escapeHtmlRp(tajukBesar)}
+        </div>
+
+        <table class="penandaan-table" style="width: 100%; border-collapse: collapse; table-layout: fixed; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #000000;">
+          <colgroup>
+            <col style="width: 11%;" />
+            <col style="width: 59%;" />
+            <col style="width: 30%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th style="border: 1px solid #000000; padding: 8px 6px; text-align: center; font-weight: 700; background: #ffffff; color: #000000;">BIL.</th>
+              <th style="border: 1px solid #000000; padding: 8px 10px; text-align: center; font-weight: 700; background: #ffffff; color: #000000;">TAJUK</th>
+              <th style="border: 1px solid #000000; padding: 8px 6px; text-align: center; font-weight: 700; background: #ffffff; color: #000000;">KANDUNGAN</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${barisRowsHtml}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function janaHtmlPenandaanFolioDariSistem(kodFolio) {
+      if (kodFolio === "A") {
+        const namaPengaduRaw = document.getElementById("namaPengaduFA")?.value.trim() || "[Nama Pengadu]";
+        const noIdPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "[No. Kad Pengenalan]";
+        const teksPengadu = `Rakaman Percakapan: ${formatHurufTitleCaseKR(namaPengaduRaw)} (${noIdPengadu})`;
+
+        const barisA = [
+          { tajukHtml: "Borang Pengaduan Jabatan Tenaga Kerja", kandunganHtml: "A" },
+          { tajukHtml: escapeHtmlRp(teksPengadu), kandunganHtml: "A1" }
+        ];
+
+        const namaS1Raw = document.getElementById("namaSaksiFA")?.value.trim() || "[Nama Saksi 1]";
+        const noIdS1 = document.getElementById("noIdSaksiFA")?.value.trim() || "[No. Kad Pengenalan]";
+        barisA.push({
+          tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${formatHurufTitleCaseKR(namaS1Raw)} (${noIdS1})`),
+          kandunganHtml: "A2"
+        });
+
+        document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
+          const namaS = kad.querySelector('input[id^="namaSaksiFA_"]')?.value.trim();
+          const noIdS = kad.querySelector('input[id^="noIdSaksiFA_"]')?.value.trim();
+          if (namaS || noIdS) {
+            const labelId = noIdS ? ` (${noIdS})` : "";
+            barisA.push({
+              tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${formatHurufTitleCaseKR(namaS || `Saksi ${i + 2}`)}${labelId}`),
+              kandunganHtml: `A${i + 3}`
+            });
+          }
+        });
+
+        return binaJadualPenandaanHtml("FOLIO A", barisA);
+      }
+
+      if (kodFolio === "B") {
+        const barisB = [];
+        const namaW1Raw = document.getElementById("namaWakilOksFB")?.value.trim() || "[NAMA OKS / WAKIL OKS 1]";
+        barisB.push({
+          tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaW1Raw.toUpperCase()}`),
+          kandunganHtml: "B1"
+        });
+
+        document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
+          const namaW = kad.querySelector('input[id^="namaWakilOksFB_"]')?.value.trim();
+          if (namaW) {
+            barisB.push({
+              tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaW.toUpperCase()}`),
+              kandunganHtml: `B${i + 2}`
+            });
+          }
+        });
+
+        return binaJadualPenandaanHtml("FOLIO B", barisB);
+      }
+
+      if (kodFolio === "C") {
+        return binaJadualPenandaanHtml("FOLIO C", [
+          { tajukHtml: "Diari Siasatan Pegawai Penyiasat", kandunganHtml: "C1" }
+        ]);
+      }
+
+      if (kodFolio === "D") {
+        const dokSokongan = senaraiDokumenFolioD.filter((d) => d.sokonganKS);
+        const sumberDok = dokSokongan.length > 0 ? dokSokongan : senaraiDokumenFolioD;
+        const barisD = sumberDok.length > 0
+          ? sumberDok.map((d, idx) => ({
+              tajukHtml: escapeHtmlRp(formatHurufTitleCaseKR(d.namaDokumen)),
+              kandunganHtml: `D${idx + 1}`
+            }))
+          : [{ tajukHtml: "[Tiada dokumen Sokongan KS direkodkan di Folio D]", kandunganHtml: "D1" }];
+
+        return binaJadualPenandaanHtml("FOLIO D", barisD);
+      }
+
+      // Folio X (Ruangan Kandungan dikosongkan dan boleh diedit terus oleh pengguna)
+      const jenisIzin = document.getElementById("jenisIzinFE")?.value || "dakwa";
+      const labelIzin = jenisIzin === "kompaun" ? "Izin Mengkompaun" : "Izin Mendakwa";
+      return binaJadualPenandaanHtml("FOLIO X", [
+        { tajukHtml: "Pertuduhan", kandunganHtml: "<br>" },
+        { tajukHtml: "Fakta Kes", kandunganHtml: "<br>" },
+        { tajukHtml: escapeHtmlRp(labelIzin), kandunganHtml: "<br>" }
+      ]);
+    }
+
+    function bukaModalPenandaanFolioCKS(kodFolio) {
+      penandaanFolioAktifCKS = kodFolio;
+      const editor = document.getElementById("editorPenandaanFolioModal");
+      const tajukModal = document.getElementById("tajukModalPenandaanFolioCKS");
+      if (!editor) return;
+
+      if (tajukModal) {
+        tajukModal.textContent = `Dokumen Penandaan — FOLIO ${kodFolio} (Boleh Disunting — Auto-Save)`;
+      }
+
+      if (!htmlPenandaanFolioTersimpan[kodFolio]) {
+        const savedLocal = localStorage.getItem(`myKS_penandaanFolio_${kodFolio}`);
+        if (savedLocal) htmlPenandaanFolioTersimpan[kodFolio] = savedLocal;
+      }
+
+      editor.innerHTML = htmlPenandaanFolioTersimpan[kodFolio] || janaHtmlPenandaanFolioDariSistem(kodFolio);
+      document.getElementById("modalPenandaanFolioCKS").style.display = "flex";
+    }
+
+    function tutupModalPenandaanFolioCKS() {
+      document.getElementById("modalPenandaanFolioCKS").style.display = "none";
+    }
+
+    function simpanAutoPenandaanFolioModal() {
+      const editor = document.getElementById("editorPenandaanFolioModal");
+      if (!editor) return;
+      htmlPenandaanFolioTersimpan[penandaanFolioAktifCKS] = editor.innerHTML;
+      try {
+        localStorage.setItem(`myKS_penandaanFolio_${penandaanFolioAktifCKS}`, editor.innerHTML);
+      } catch (e) {}
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+    }
+
+    function janaSemulaPenandaanFolioModal() {
+      const editor = document.getElementById("editorPenandaanFolioModal");
+      if (!editor) return;
+      htmlPenandaanFolioTersimpan[penandaanFolioAktifCKS] = "";
+      localStorage.removeItem(`myKS_penandaanFolio_${penandaanFolioAktifCKS}`);
+      editor.innerHTML = janaHtmlPenandaanFolioDariSistem(penandaanFolioAktifCKS);
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+    }
+
+    function cetakPenandaanFolioDariModal() {
+      const editor = document.getElementById("editorPenandaanFolioModal");
+      if (!editor) return;
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+
+      const tetingkapCetak = window.open("", "_blank", "width=880,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Dokumen Penandaan.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Penandaan Folio ${escapeHtmlRp(penandaanFolioAktifCKS)} — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 22mm 20mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 11pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.4;
+            }
+            table.penandaan-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+            }
+            table.penandaan-table th,
+            table.penandaan-table td {
+              border: 1px solid #000000;
+            }
+            table.penandaan-table tr {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+          </style>
+        </head>
+        <body>
+          ${editor.innerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     function segarkanPaparanCetakKS() {
       const remarkKR = document.getElementById("remarkKeteranganRingkas_CKS");
       const badgeKR = document.getElementById("badgeStatusKeteranganRingkas_CKS");
@@ -12509,6 +12771,7 @@ Itu sahaja aduan saya.</textarea>
         folioE: bacaDataFolioESemasa(),
         keteranganRingkasHtml: htmlKeteranganRingkasTersimpan,
         butiranAkhirHtml: htmlButiranAkhirTersimpan,
+        penandaanFolioHtml: JSON.parse(JSON.stringify(htmlPenandaanFolioTersimpan)),
         tabAktif: tabSemasaKS,
         rekodModal: {
           qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
@@ -12898,6 +13161,16 @@ Itu sahaja aduan saya.</textarea>
         localStorage.removeItem("myKS_butiranAkhirHtml");
       }
 
+      ["A", "B", "C", "D", "X"].forEach((kod) => {
+        const val = (ks.penandaanFolioHtml && ks.penandaanFolioHtml[kod]) || "";
+        htmlPenandaanFolioTersimpan[kod] = val;
+        if (val) {
+          localStorage.setItem(`myKS_penandaanFolio_${kod}`, val);
+        } else {
+          localStorage.removeItem(`myKS_penandaanFolio_${kod}`);
+        }
+      });
+
       if (ks.penerimaAduan) {
         const pa = ks.penerimaAduan;
         const setVal = (id, v) => {
@@ -13059,6 +13332,10 @@ Itu sahaja aduan saya.</textarea>
       localStorage.removeItem("myKS_keteranganRingkasHtml");
       htmlButiranAkhirTersimpan = "";
       localStorage.removeItem("myKS_butiranAkhirHtml");
+      ["A", "B", "C", "D", "X"].forEach((kod) => {
+        htmlPenandaanFolioTersimpan[kod] = "";
+        localStorage.removeItem(`myKS_penandaanFolio_${kod}`);
+      });
 
       const pIds = [
         "jenisDaftarPengaduFA", "noIdPengaduFA", "telPengaduFA", "telKerjaPengaduFA",
@@ -13732,6 +14009,40 @@ Itu sahaja aduan saya.</textarea>
           oninput="simpanAutoButiranAkhirModal()"
           style="max-width: 740px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 34px 38px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.4; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
           title="Klik pada mana-mana baris untuk menyunting Butiran Akhir KS secara terus"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & SUNTINGAN DOKUMEN PENANDAAN FOLIO (TAB CETAK KS) -->
+  <div id="modalPenandaanFolioCKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1137; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 840px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div id="tajukModalPenandaanFolioCKS" style="font-size: 15.5px; font-weight: 700;">Dokumen Penandaan — FOLIO A (Boleh Disunting — Auto-Save)</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik terus pada mana-mana sel di dalam jadual di bawah untuk menyunting sebelum mencetak</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="janaSemulaPenandaanFolioModal()" title="Set semula teks mengikut data terkini sistem">
+            🔄 Jana Semula
+          </button>
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;" onclick="cetakPenandaanFolioDariModal()">
+            🖨️ Cetak
+          </button>
+          <button type="button" class="btn btn-outline" style="padding: 6px 14px; font-size: 12.5px;" onclick="tutupModalPenandaanFolioCKS()">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 22px; background: #f1f5f9;">
+        <div
+          id="editorPenandaanFolioModal"
+          contenteditable="true"
+          spellcheck="false"
+          oninput="simpanAutoPenandaanFolioModal()"
+          style="max-width: 740px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 38px 42px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.4; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+          title="Klik pada mana-mana sel untuk menyunting penandaan folio secara terus"
         ></div>
       </div>
     </div>
