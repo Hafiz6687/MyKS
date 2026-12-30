@@ -2476,6 +2476,51 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
+        <!-- 0B. KERTAS MINIT (AM 6): MINIT OC & MINIT TPR -->
+        <div class="form-grid" style="align-items: stretch;">
+          <!-- MINIT OC -->
+          <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Minit OC (Kertas Minit Am 6)</h2>
+                  <span class="helper-text" id="remarkMinitOC_CKS">Helai No. 1 — Minit kepada KPTK</span>
+                </div>
+                <span id="badgeStatusMinitOC_CKS" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">
+                  Auto Sistem
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalMinitKertasCKS('OC')">
+                Minit OC
+              </button>
+            </div>
+          </section>
+
+          <!-- MINIT TPR -->
+          <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Minit TPR (Kertas Minit Am 6)</h2>
+                  <span class="helper-text" id="remarkMinitTPR_CKS">Helai No. 2 — Minit kepada Y.A. TPR</span>
+                </div>
+                <span id="badgeStatusMinitTPR_CKS" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">
+                  Auto Sistem
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn-primary" style="width: 100%;" onclick="bukaModalMinitKertasCKS('TPR')">
+                Minit TPR
+              </button>
+            </div>
+          </section>
+        </div>
+
         <!-- 1. FOLIO A: PENGADUAN & RAKAMAN PERCAKAPAN PENGADU / SAKSI -->
         <section class="card">
           <div class="card-header">
@@ -6813,6 +6858,12 @@ Itu sahaja aduan saya.</textarea>
 
         htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || localStorage.getItem("myKS_keteranganRingkasHtml") || "";
         htmlButiranAkhirTersimpan = ks.butiranAkhirHtml || localStorage.getItem("myKS_butiranAkhirHtml") || "";
+        ["OC", "TPR"].forEach((jenis) => {
+          htmlMinitKertasTersimpan[jenis] =
+            (ks.minitKertasHtml && ks.minitKertasHtml[jenis]) ||
+            localStorage.getItem(`myKS_minitKertas_${jenis}`) ||
+            "";
+        });
         ["A", "B", "C", "D", "X"].forEach((kod) => {
           htmlPenandaanFolioTersimpan[kod] =
             (ks.penandaanFolioHtml && ks.penandaanFolioHtml[kod]) ||
@@ -12153,9 +12204,271 @@ Itu sahaja aduan saya.</textarea>
       tetingkapCetak.document.close();
     }
 
+    let htmlMinitKertasTersimpan = { OC: "", TPR: "" };
+    let minitKertasAktifCKS = "OC";
+    let paparGarisanAm6Minit = false;
+
+    function janaHtmlMinitKertasDariSistem(jenisMinit) {
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const ctx = kumpulKonteksFolioE();
+      const namaOks = ctx.namaOks || "[NAMA MAJIKAN / OKS]";
+      const noDaftarOksTeks = ctx.noDaftarOks ? ` (No. Pendaftaran: ${ctx.noDaftarOks})` : "";
+      const noDaftarSyarikatTeks = ctx.noDaftarOks ? ` (No. Pendaftaran Syarikat: ${ctx.noDaftarOks})` : "";
+
+      const jenisIzin = document.getElementById("jenisIzinFE")?.value || "dakwa";
+      const frasaIzin = jenisIzin === "kompaun" ? "suatu Izin Kompaun" : "suatu Izin Mendakwa";
+
+      const hukumanManualUtama = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "";
+      const dendaManualUtama = document.getElementById("amaunDendaPertuduhanFE")?.value.trim() || "";
+
+      const senaraiKes = senaraiKesalahanKS.length > 0
+        ? senaraiKesalahanKS.map((k, idx) => {
+            const seksyenTeks = (k.seksyen || "").trim();
+            const perihalBersih = bersihkanPerihalUntukFaktaKesFE(k.perihal);
+            const auto = tentukanHukumanDanDendaAuto(seksyenTeks);
+            const hukuman = (idx === 0 && hukumanManualUtama) ? hukumanManualUtama : (k.hukuman || auto.hukuman);
+            const denda = (idx === 0 && dendaManualUtama) ? dendaManualUtama : (k.denda || auto.denda);
+            return { seksyenTeks, perihalBersih, hukuman, denda };
+          })
+        : [{
+            seksyenTeks: ctx.seksyenPenuh,
+            perihalBersih: "[nyatakan kesalahan yang dilakukan]",
+            hukuman: hukumanManualUtama || "seksyen 99A yang dibaca bersama subseksyen 100(2) Akta Kerja 1955 [Akta 265]",
+            denda: dendaManualUtama || "lima puluh ribu ringgit (RM50,000.00)"
+          }];
+
+      const huraianKesalahanGabung = senaraiKes
+        .map((it) => `${it.perihalBersih} sebagaimana kehendak ${it.seksyenTeks}`)
+        .join(" dan ");
+
+      const huraianHukumanGabung = senaraiKes
+        .map((it) => `${it.hukuman} (denda tidak melebihi ${it.denda})`)
+        .join(" dan ");
+
+      const helaiNo = jenisMinit === "OC" ? "1" : "2";
+      const nomborBulatan = jenisMinit === "OC" ? "1" : "3";
+
+      const isiKandunganHtml = jenisMinit === "OC"
+        ? `
+          <div style="text-align: center; margin-bottom: 6px;">
+            <span
+              contenteditable="true"
+              spellcheck="false"
+              style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid #dc2626; border-radius: 50%; color: #dc2626; font-size: 12px; font-weight: 700; outline: none;"
+              title="Klik untuk sunting nombor kandungan dalam bulatan merah"
+            >${nomborBulatan}</span>
+          </div>
+
+          <p style="margin-bottom: 14px;">KPTK,</p>
+
+          <p style="text-align: justify; margin-bottom: 16px;">
+            Borang pengaduan No. ${escapeHtmlRp(noKs)} adalah dirujuk. Siasatan lanjut mendapati ${escapeHtmlRp(namaOks)}${escapeHtmlRp(noDaftarOksTeks)} sebagai majikan, didapati ${escapeHtmlRp(huraianKesalahanGabung)}.
+          </p>
+
+          <p style="text-align: justify; margin-bottom: 16px;">
+            Kertas siasatan telah lengkap dan dicadang diangkat untuk pertimbangan Y.A TPR untuk ${escapeHtmlRp(frasaIzin)}.
+          </p>
+
+          <p style="margin-bottom: 0;">
+            Fail dimaju untuk arahan lanjut tuan.
+          </p>
+        `
+        : `
+          <div style="text-align: center; margin-bottom: 6px;">
+            <span
+              contenteditable="true"
+              spellcheck="false"
+              style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid #dc2626; border-radius: 50%; color: #dc2626; font-size: 12px; font-weight: 700; outline: none;"
+              title="Klik untuk sunting nombor kandungan dalam bulatan merah"
+            >${nomborBulatan}</span>
+          </div>
+
+          <p style="font-weight: 700; text-decoration: underline; margin-bottom: 14px;">Y.A. TPR.</p>
+
+          <p style="text-align: justify; margin-bottom: 16px;">
+            Dikemukakan kertas siasatan lengkap ke atas ${escapeHtmlRp(namaOks)}${escapeHtmlRp(noDaftarSyarikatTeks)} (OKS) sebagai majikan, didapati ${escapeHtmlRp(huraianKesalahanGabung)}.
+          </p>
+
+          <p style="text-align: justify; margin-bottom: 16px;">
+            Oleh itu, OKS telah melakukan kesalahan yang boleh dihukum di bawah ${escapeHtmlRp(huraianHukumanGabung)}.
+          </p>
+
+          <p style="text-align: justify; margin-bottom: 0;">
+            Kertas Siasatan ini diangkat untuk pertimbangan Y.A TPR untuk ${escapeHtmlRp(frasaIzin)}.
+          </p>
+        `;
+
+      return `
+        <div class="am6-sheet" style="position: relative; font-family: Arial, Helvetica, sans-serif; color: #000000;">
+          <!-- HEADER RASMI AM 6 -->
+          <div class="am6-only-el" style="display: none; text-align: right; font-weight: 700; font-size: 11px; margin-bottom: 2px;">(Am 6)</div>
+          <div class="am6-only-el" style="display: none; text-align: center; font-weight: 700; font-size: 14px; letter-spacing: 0.04em; margin-bottom: 8px;">KERTAS MINIT</div>
+
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 28px 10px 28px; font-family: 'Times New Roman', Times, serif; font-style: italic; font-size: 13.5px; color: #334155;">
+            <div>Kertas Minit No. &nbsp;&nbsp;<span style="font-style: italic;">${escapeHtmlRp(noKs)}</span></div>
+            <div>Helai No. &nbsp;&nbsp;<span style="font-style: italic;">${helaiNo}</span></div>
+          </div>
+
+          <!-- GARISAN BERKEMBAR ATAS JADUAL AM 6 -->
+          <div class="am6-only-el" style="display: none; border-top: 2px solid #1e3a8a; border-bottom: 1px solid #1e3a8a; height: 4px; margin-bottom: 0;"></div>
+
+          <!-- RUANG KANDUNGAN & GARISAN LATAR AM 6 -->
+          <div class="am6-grid-wrap" style="position: relative; min-height: 760px;">
+            <div class="am6-lines-bg" style="display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0;">
+              <div style="position: absolute; top: 0; bottom: 0; left: 56px; width: 1px; background-color: #1e3a8a;"></div>
+              ${Array.from({ length: 24 })
+                .map((_, i) => `<div style="height: 31px; border-bottom: 1px solid #93c5fd;"></div>`)
+                .join("")}
+            </div>
+
+            <div class="am6-body-text" style="position: relative; z-index: 1; padding: 18px 34px 24px 72px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color: #000000;">
+              ${isiKandunganHtml}
+            </div>
+          </div>
+
+          <!-- NOTA KAKI RASMI AM 6 -->
+          <div class="am6-only-el" style="display: none; justify-content: space-between; align-items: center; font-size: 9.5px; color: #1e3a8a; padding-top: 6px; border-top: 1px solid #1e3a8a;">
+            <span>—PNMB., K.L.</span>
+            <span>(Kertas Minit ini dalam ukuran Metrik ISO A4 — 210mm x 297mm)</span>
+            <span>&nbsp;</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function kemaskiniPaparanGarisanAm6DalamEditor(containerEl, paparGarisan) {
+      if (!containerEl) return;
+      containerEl.querySelectorAll(".am6-only-el").forEach((el) => {
+        el.style.display = paparGarisan ? (el.style.justifyContent ? "flex" : "block") : "none";
+      });
+      const bgLines = containerEl.querySelector(".am6-lines-bg");
+      if (bgLines) {
+        bgLines.style.display = paparGarisan ? "block" : "none";
+      }
+    }
+
+    function togolGarisanAm6Modal(nilaiChecked) {
+      paparGarisanAm6Minit = !!nilaiChecked;
+      localStorage.setItem("myKS_paparGarisanAm6Minit", paparGarisanAm6Minit ? "true" : "false");
+      const editor = document.getElementById("editorMinitKertasModal");
+      kemaskiniPaparanGarisanAm6DalamEditor(editor, paparGarisanAm6Minit);
+    }
+
+    function bukaModalMinitKertasCKS(jenisMinit) {
+      minitKertasAktifCKS = jenisMinit;
+      const editor = document.getElementById("editorMinitKertasModal");
+      const tajukModal = document.getElementById("tajukModalMinitKertasCKS");
+      const chkAm6 = document.getElementById("chkPaparGarisanAm6Modal");
+      if (!editor) return;
+
+      if (tajukModal) {
+        tajukModal.textContent =
+          jenisMinit === "OC"
+            ? "Minit OC — Kertas Minit Am 6 (Boleh Disunting — Auto-Save)"
+            : "Minit TPR — Kertas Minit Am 6 (Boleh Disunting — Auto-Save)";
+      }
+
+      if (!htmlMinitKertasTersimpan[jenisMinit]) {
+        const savedLocal = localStorage.getItem(`myKS_minitKertas_${jenisMinit}`);
+        if (savedLocal) htmlMinitKertasTersimpan[jenisMinit] = savedLocal;
+      }
+
+      paparGarisanAm6Minit = localStorage.getItem("myKS_paparGarisanAm6Minit") === "true";
+      if (chkAm6) chkAm6.checked = paparGarisanAm6Minit;
+
+      editor.innerHTML = htmlMinitKertasTersimpan[jenisMinit] || janaHtmlMinitKertasDariSistem(jenisMinit);
+      kemaskiniPaparanGarisanAm6DalamEditor(editor, paparGarisanAm6Minit);
+      document.getElementById("modalMinitKertasCKS").style.display = "flex";
+    }
+
+    function tutupModalMinitKertasCKS() {
+      document.getElementById("modalMinitKertasCKS").style.display = "none";
+      segarkanPaparanCetakKS();
+    }
+
+    function simpanAutoMinitKertasModal() {
+      const editor = document.getElementById("editorMinitKertasModal");
+      if (!editor) return;
+      htmlMinitKertasTersimpan[minitKertasAktifCKS] = editor.innerHTML;
+      try {
+        localStorage.setItem(`myKS_minitKertas_${minitKertasAktifCKS}`, editor.innerHTML);
+      } catch (e) {}
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+    }
+
+    function janaSemulaMinitKertasModal() {
+      const editor = document.getElementById("editorMinitKertasModal");
+      if (!editor) return;
+      htmlMinitKertasTersimpan[minitKertasAktifCKS] = "";
+      localStorage.removeItem(`myKS_minitKertas_${minitKertasAktifCKS}`);
+      editor.innerHTML = janaHtmlMinitKertasDariSistem(minitKertasAktifCKS);
+      kemaskiniPaparanGarisanAm6DalamEditor(editor, paparGarisanAm6Minit);
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+      segarkanPaparanCetakKS();
+    }
+
+    function cetakMinitKertasDariModal() {
+      const editor = document.getElementById("editorMinitKertasModal");
+      if (!editor) return;
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const tajukDok = minitKertasAktifCKS === "OC" ? "Minit OC (Am 6)" : "Minit TPR (Am 6)";
+
+      const tetingkapCetak = window.open("", "_blank", "width=880,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Kertas Minit.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${escapeHtmlRp(tajukDok)} — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 15mm 15mm 15mm 20mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10.5pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.5;
+            }
+            .am6-sheet {
+              width: 100%;
+            }
+          </style>
+        </head>
+        <body>
+          ${editor.innerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     function segarkanPaparanCetakKS() {
       const remarkKR = document.getElementById("remarkKeteranganRingkas_CKS");
       const badgeKR = document.getElementById("badgeStatusKeteranganRingkas_CKS");
+      const badgeOC = document.getElementById("badgeStatusMinitOC_CKS");
+      const badgeTPR = document.getElementById("badgeStatusMinitTPR_CKS");
+      const remarkOC = document.getElementById("remarkMinitOC_CKS");
+      const remarkTPR = document.getElementById("remarkMinitTPR_CKS");
       const badgeBA = document.getElementById("badgeStatusButiranAkhir_CKS");
       const bekasFA = document.getElementById("senaraiCetakFolioA_CKS");
       const bekasFB = document.getElementById("senaraiCetakFolioB_CKS");
@@ -12176,6 +12489,25 @@ Itu sahaja aduan saya.</textarea>
         badgeKR.style.color = adaEditManual ? "#1e40af" : "#64748b";
         badgeKR.style.borderColor = adaEditManual ? "#bfdbfe" : "#cbd5e1";
       }
+      if (badgeOC) {
+        const adaEditOC = !!htmlMinitKertasTersimpan.OC;
+        badgeOC.textContent = adaEditOC ? "Disunting Manual ✔" : "Auto Sistem";
+        badgeOC.style.background = adaEditOC ? "#dbeafe" : "#f1f5f9";
+        badgeOC.style.color = adaEditOC ? "#1e40af" : "#64748b";
+        badgeOC.style.borderColor = adaEditOC ? "#bfdbfe" : "#cbd5e1";
+      }
+      if (badgeTPR) {
+        const adaEditTPR = !!htmlMinitKertasTersimpan.TPR;
+        badgeTPR.textContent = adaEditTPR ? "Disunting Manual ✔" : "Auto Sistem";
+        badgeTPR.style.background = adaEditTPR ? "#dbeafe" : "#f1f5f9";
+        badgeTPR.style.color = adaEditTPR ? "#1e40af" : "#64748b";
+        badgeTPR.style.borderColor = adaEditTPR ? "#bfdbfe" : "#cbd5e1";
+      }
+      const jenisIzinSemasa = document.getElementById("jenisIzinFE")?.value || "dakwa";
+      const labelSyorSemasa = jenisIzinSemasa === "kompaun" ? "Syor Izin Kompaun" : "Syor Izin Mendakwa";
+      if (remarkOC) remarkOC.textContent = `Helai No. 1 — KPTK (${labelSyorSemasa})`;
+      if (remarkTPR) remarkTPR.textContent = `Helai No. 2 — Y.A. TPR (${labelSyorSemasa})`;
+
       if (badgeBA) {
         const adaEditManualBA = !!htmlButiranAkhirTersimpan;
         badgeBA.textContent = adaEditManualBA ? "Disunting Manual ✔" : "Auto Sistem";
@@ -12771,6 +13103,7 @@ Itu sahaja aduan saya.</textarea>
         folioE: bacaDataFolioESemasa(),
         keteranganRingkasHtml: htmlKeteranganRingkasTersimpan,
         butiranAkhirHtml: htmlButiranAkhirTersimpan,
+        minitKertasHtml: JSON.parse(JSON.stringify(htmlMinitKertasTersimpan)),
         penandaanFolioHtml: JSON.parse(JSON.stringify(htmlPenandaanFolioTersimpan)),
         tabAktif: tabSemasaKS,
         rekodModal: {
@@ -13161,6 +13494,16 @@ Itu sahaja aduan saya.</textarea>
         localStorage.removeItem("myKS_butiranAkhirHtml");
       }
 
+      ["OC", "TPR"].forEach((jenis) => {
+        const val = (ks.minitKertasHtml && ks.minitKertasHtml[jenis]) || "";
+        htmlMinitKertasTersimpan[jenis] = val;
+        if (val) {
+          localStorage.setItem(`myKS_minitKertas_${jenis}`, val);
+        } else {
+          localStorage.removeItem(`myKS_minitKertas_${jenis}`);
+        }
+      });
+
       ["A", "B", "C", "D", "X"].forEach((kod) => {
         const val = (ks.penandaanFolioHtml && ks.penandaanFolioHtml[kod]) || "";
         htmlPenandaanFolioTersimpan[kod] = val;
@@ -13332,6 +13675,10 @@ Itu sahaja aduan saya.</textarea>
       localStorage.removeItem("myKS_keteranganRingkasHtml");
       htmlButiranAkhirTersimpan = "";
       localStorage.removeItem("myKS_butiranAkhirHtml");
+      ["OC", "TPR"].forEach((jenis) => {
+        htmlMinitKertasTersimpan[jenis] = "";
+        localStorage.removeItem(`myKS_minitKertas_${jenis}`);
+      });
       ["A", "B", "C", "D", "X"].forEach((kod) => {
         htmlPenandaanFolioTersimpan[kod] = "";
         localStorage.removeItem(`myKS_penandaanFolio_${kod}`);
@@ -14043,6 +14390,44 @@ Itu sahaja aduan saya.</textarea>
           oninput="simpanAutoPenandaanFolioModal()"
           style="max-width: 740px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 38px 42px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.4; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
           title="Klik pada mana-mana sel untuk menyunting penandaan folio secara terus"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & SUNTINGAN KERTAS MINIT AM 6: MINIT OC & MINIT TPR (TAB CETAK KS) -->
+  <div id="modalMinitKertasCKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1138; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 860px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div id="tajukModalMinitKertasCKS" style="font-size: 15.5px; font-weight: 700;">Minit OC — Kertas Minit Am 6 (Boleh Disunting — Auto-Save)</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik pada nombor dalam bulatan merah atau mana-mana perenggan untuk menyunting secara terus</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #f8fafc; background: #334155; padding: 6px 10px; border-radius: 6px; border: 1px solid #475569; cursor: pointer; margin: 0;">
+            <input type="checkbox" id="chkPaparGarisanAm6Modal" onchange="togolGarisanAm6Modal(this.checked)" style="width: 14px; height: 14px; accent-color: #3b82f6; cursor: pointer;" />
+            <span>Garisan Am 6</span>
+          </label>
+          <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="janaSemulaMinitKertasModal()" title="Set semula teks mengikut data terkini sistem">
+            🔄 Jana Semula
+          </button>
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;" onclick="cetakMinitKertasDariModal()">
+            🖨️ Cetak
+          </button>
+          <button type="button" class="btn btn-outline" style="padding: 6px 14px; font-size: 12.5px;" onclick="tutupModalMinitKertasCKS()">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 22px; background: #f1f5f9;">
+        <div
+          id="editorMinitKertasModal"
+          contenteditable="true"
+          spellcheck="false"
+          oninput="simpanAutoMinitKertasModal()"
+          style="max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 32px 36px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+          title="Klik pada mana-mana teks atau nombor bulatan untuk menyunting Kertas Minit secara terus"
         ></div>
       </div>
     </div>
