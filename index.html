@@ -2561,6 +2561,30 @@ Itu sahaja aduan saya.</textarea>
           </div>
         </section>
 
+        <!-- 5. BUTIRAN AKHIR KS -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Butiran Akhir KS</h2>
+              <span class="helper-text">Klik pada butang di bawah untuk menyunting dan mencetak Butiran Akhir KS (Item 10 – 14)</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" style="min-width: 175px;" onclick="bukaModalButiranAkhirCKS()">
+                Butiran Akhir KS
+              </button>
+              <span id="remarkButiranAkhir_CKS" style="font-size: 12.5px; color: #475569; font-style: italic;">
+                Senarai Folio A, B, C, D, E &amp; X
+              </span>
+            </div>
+            <span id="badgeStatusButiranAkhir_CKS" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">
+              Auto Sistem
+            </span>
+          </div>
+        </section>
+
         <div class="form-actions" style="margin-top: 4px;">
           <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-e')">← Kembali ke Folio X</button>
         </div>
@@ -6760,6 +6784,7 @@ Itu sahaja aduan saya.</textarea>
         }
 
         htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || localStorage.getItem("myKS_keteranganRingkasHtml") || "";
+        htmlButiranAkhirTersimpan = ks.butiranAkhirHtml || localStorage.getItem("myKS_butiranAkhirHtml") || "";
 
         Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
         Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
@@ -11548,9 +11573,328 @@ Itu sahaja aduan saya.</textarea>
       tetingkapCetak.document.close();
     }
 
+    let htmlButiranAkhirTersimpan = "";
+
+    function janaHtmlButiranAkhirDariSistem() {
+      const subAngkaMap = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+      const keSubskrip = (num) =>
+        String(num)
+          .split("")
+          .map((d) => subAngkaMap[parseInt(d, 10)] || d)
+          .join("");
+
+      // 10. Keterangan Saksi (Folio A): Pengadu (A1) + Saksi 1..N (A2..An)
+      const senaraiFolioA = [];
+      const namaPengaduRaw = document.getElementById("namaPengaduFA")?.value.trim() || "";
+      senaraiFolioA.push(
+        namaPengaduRaw ? `Rakaman Percakapan ${formatHurufTitleCaseKR(namaPengaduRaw)}` : ""
+      );
+
+      const namaS1Raw = document.getElementById("namaSaksiFA")?.value.trim() || "";
+      senaraiFolioA.push(
+        namaS1Raw ? `Rakaman Percakapan ${formatHurufTitleCaseKR(namaS1Raw)}` : ""
+      );
+
+      document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad) => {
+        const namaS = kad.querySelector('input[id^="namaSaksiFA_"]')?.value.trim() || "";
+        if (namaS) {
+          senaraiFolioA.push(`Rakaman Percakapan ${formatHurufTitleCaseKR(namaS)}`);
+        }
+      });
+
+      const jumlahBarisA = Math.max(6, senaraiFolioA.length);
+      let barisAHtml = "";
+      for (let i = 0; i < jumlahBarisA; i++) {
+        const teksA = senaraiFolioA[i] || "";
+        const lblFolio = i === 0 ? "Folio" : "";
+        barisAHtml += `
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 3px 10px 3px 34px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 42px;">${lblFolio}</td>
+                  <td style="border: none; padding: 0; width: 28px;">A${keSubskrip(i + 1)}</td>
+                  <td style="border: none; padding: 0;">${escapeHtmlRp(teksA)}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        `;
+      }
+
+      // 11. Keterangan Tertuduh (Folio B): Wakil OKS 1..N (B1..Bn)
+      const senaraiFolioB = [];
+      const namaW1Raw = document.getElementById("namaWakilOksFB")?.value.trim() || "";
+      senaraiFolioB.push(namaW1Raw ? `Rakaman Percakapan ${namaW1Raw.toUpperCase()}` : "");
+
+      document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad) => {
+        const namaW = kad.querySelector('input[id^="namaWakilOksFB_"]')?.value.trim() || "";
+        if (namaW) {
+          senaraiFolioB.push(`Rakaman Percakapan ${namaW.toUpperCase()}`);
+        }
+      });
+
+      const jumlahBarisB = Math.max(2, senaraiFolioB.length);
+      let barisBHtml = "";
+      for (let i = 0; i < jumlahBarisB; i++) {
+        const teksB = senaraiFolioB[i] || "";
+        const lblFolio = i === 0 ? "Folio" : "";
+        barisBHtml += `
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 3px 10px 3px 34px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 42px;">${lblFolio}</td>
+                  <td style="border: none; padding: 0; width: 28px;">B${keSubskrip(i + 1)}</td>
+                  <td style="border: none; padding: 0;">${escapeHtmlRp(teksB)}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        `;
+      }
+
+      // 13. (i) Dokumen (Folio D): Senarai dokumen Sokongan KS (atau semua dokumen direkod)
+      const dokList = senaraiDokumenFolioD.filter((d) => d.sokonganKS);
+      const sumberDok = dokList.length > 0 ? dokList : senaraiDokumenFolioD;
+      const jumlahBarisD = Math.max(5, sumberDok.length);
+      let barisDHtml = "";
+      for (let i = 0; i < jumlahBarisD; i++) {
+        const dokObj = sumberDok[i];
+        const teksD = dokObj ? formatHurufTitleCaseKR(dokObj.namaDokumen) : "";
+        const lblFolio = i === 0 ? "Folio" : "";
+        barisDHtml += `
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 3px 10px 3px 74px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 42px; vertical-align: top;">${lblFolio}</td>
+                  <td style="border: none; padding: 0; width: 28px; vertical-align: top;">D${keSubskrip(i + 1)}</td>
+                  <td style="border: none; padding: 0; text-align: justify; vertical-align: top;">${escapeHtmlRp(teksD)}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        `;
+      }
+
+      return `
+        <table class="ba-table" style="width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #000000; line-height: 1.4;">
+          <!-- ITEM 10 -->
+          <tr>
+            <td style="border-top: 1px solid #000000; border-bottom: none; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 7px 10px 3px 10px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 24px; vertical-align: top;">10.</td>
+                  <td style="border: none; padding: 0; font-weight: 700; text-decoration: underline;">Keterangan Saksi (Folio A)</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          ${barisAHtml}
+
+          <!-- ITEM 11 -->
+          <tr>
+            <td style="border-top: none; border-bottom: none; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 14px 10px 3px 10px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 24px; vertical-align: top;">11.</td>
+                  <td style="border: none; padding: 0; font-weight: 700; text-decoration: underline;">Keterangan Tertuduh (Folio B)</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          ${barisBHtml}
+
+          <!-- ITEM 12 -->
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 14px 10px 6px 10px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 24px; vertical-align: top;">12.</td>
+                  <td style="border: none; padding: 0; font-weight: 700; text-decoration: underline;">Catatan Pegawai Penyiasat (Folio C)</td>
+                </tr>
+                <tr>
+                  <td style="border: none; padding: 3px 0 0 0;"></td>
+                  <td style="border: none; padding: 3px 0 0 0;">- &nbsp;&nbsp;&nbsp;&nbsp;Rujuk Diari Siasatan Pegawai Penyiasat (Folio C)</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ITEM 13 (i) -->
+          <tr>
+            <td style="border-top: none; border-bottom: none; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 12px 10px 3px 10px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 24px; vertical-align: top;">13.</td>
+                  <td style="border: none; padding: 0; width: 40px; vertical-align: top;">(i)</td>
+                  <td style="border: none; padding: 0; font-weight: 700; text-decoration: underline;">Dokumen (Folio D)</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          ${barisDHtml}
+
+          <!-- BARIS PEMISAH KOSONG ANTARA (i) DAN (ii) -->
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; height: 22px; padding: 0;">&nbsp;</td>
+          </tr>
+
+          <!-- ITEM 13 (ii) -->
+          <tr>
+            <td style="border-top: none; border-bottom: none; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 14px 10px 3px 10px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 24px; vertical-align: top;"></td>
+                  <td style="border: none; padding: 0; width: 40px; vertical-align: top;">(ii)</td>
+                  <td style="border: none; padding: 0; font-weight: 700; text-decoration: underline;">Gambar/Negatif (Folio E)</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 3px 10px 3px 74px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 42px;">Folio</td>
+                  <td style="border: none; padding: 0; width: 28px;">E₁</td>
+                  <td style="border: none; padding: 0;"></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 3px 10px 3px 74px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 42px;"></td>
+                  <td style="border: none; padding: 0; width: 28px;">E₂</td>
+                  <td style="border: none; padding: 0;"></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ITEM 14 -->
+          <tr>
+            <td style="border-top: none; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 14px 10px 58px 10px;">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tr>
+                  <td style="border: none; padding: 0; width: 24px; vertical-align: top;">14.</td>
+                  <td style="border: none; padding: 0; font-weight: 700; text-decoration: underline;">Fakta Kes (Folio X)</td>
+                </tr>
+                <tr>
+                  <td style="border: none; padding: 3px 0 0 0;"></td>
+                  <td style="border: none; padding: 3px 0 0 0;">- &nbsp;&nbsp;&nbsp;&nbsp;Rujuk Fakta Kes (Folio X)</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function bukaModalButiranAkhirCKS() {
+      const editor = document.getElementById("editorButiranAkhirModal");
+      if (!editor) return;
+
+      if (!htmlButiranAkhirTersimpan) {
+        const savedLocal = localStorage.getItem("myKS_butiranAkhirHtml");
+        if (savedLocal) htmlButiranAkhirTersimpan = savedLocal;
+      }
+
+      editor.innerHTML = htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem();
+      document.getElementById("modalButiranAkhirCKS").style.display = "flex";
+    }
+
+    function tutupModalButiranAkhirCKS() {
+      document.getElementById("modalButiranAkhirCKS").style.display = "none";
+      segarkanPaparanCetakKS();
+    }
+
+    function simpanAutoButiranAkhirModal() {
+      const editor = document.getElementById("editorButiranAkhirModal");
+      if (!editor) return;
+      htmlButiranAkhirTersimpan = editor.innerHTML;
+      try {
+        localStorage.setItem("myKS_butiranAkhirHtml", htmlButiranAkhirTersimpan);
+      } catch (e) {}
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+    }
+
+    function janaSemulaButiranAkhirModal() {
+      const editor = document.getElementById("editorButiranAkhirModal");
+      if (!editor) return;
+      htmlButiranAkhirTersimpan = "";
+      localStorage.removeItem("myKS_butiranAkhirHtml");
+      editor.innerHTML = janaHtmlButiranAkhirDariSistem();
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+      segarkanPaparanCetakKS();
+    }
+
+    function cetakButiranAkhirDariModal() {
+      const editor = document.getElementById("editorButiranAkhirModal");
+      if (!editor) return;
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+
+      const tetingkapCetak = window.open("", "_blank", "width=880,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Butiran Akhir KS.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Butiran Akhir KS — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 16mm 18mm 16mm 18mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.4;
+            }
+            table.ba-table {
+              width: 100%;
+              border-collapse: collapse;
+              font-size: 10pt !important;
+            }
+            table.ba-table tr {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+          </style>
+        </head>
+        <body>
+          ${editor.innerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     function segarkanPaparanCetakKS() {
       const remarkKR = document.getElementById("remarkKeteranganRingkas_CKS");
       const badgeKR = document.getElementById("badgeStatusKeteranganRingkas_CKS");
+      const badgeBA = document.getElementById("badgeStatusButiranAkhir_CKS");
       const bekasFA = document.getElementById("senaraiCetakFolioA_CKS");
       const bekasFB = document.getElementById("senaraiCetakFolioB_CKS");
       const remarkFC = document.getElementById("remarkDiariSiasatan_CKS");
@@ -11569,6 +11913,13 @@ Itu sahaja aduan saya.</textarea>
         badgeKR.style.background = adaEditManual ? "#dbeafe" : "#f1f5f9";
         badgeKR.style.color = adaEditManual ? "#1e40af" : "#64748b";
         badgeKR.style.borderColor = adaEditManual ? "#bfdbfe" : "#cbd5e1";
+      }
+      if (badgeBA) {
+        const adaEditManualBA = !!htmlButiranAkhirTersimpan;
+        badgeBA.textContent = adaEditManualBA ? "Disunting Manual ✔" : "Auto Sistem";
+        badgeBA.style.background = adaEditManualBA ? "#dbeafe" : "#f1f5f9";
+        badgeBA.style.color = adaEditManualBA ? "#1e40af" : "#64748b";
+        badgeBA.style.borderColor = adaEditManualBA ? "#bfdbfe" : "#cbd5e1";
       }
 
       // 1. Folio A: Borang Aduan + RP Pengadu + RP Saksi 1..N
@@ -12157,6 +12508,7 @@ Itu sahaja aduan saya.</textarea>
         dataBongkar,
         folioE: bacaDataFolioESemasa(),
         keteranganRingkasHtml: htmlKeteranganRingkasTersimpan,
+        butiranAkhirHtml: htmlButiranAkhirTersimpan,
         tabAktif: tabSemasaKS,
         rekodModal: {
           qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
@@ -12539,6 +12891,13 @@ Itu sahaja aduan saya.</textarea>
         localStorage.removeItem("myKS_keteranganRingkasHtml");
       }
 
+      htmlButiranAkhirTersimpan = ks.butiranAkhirHtml || "";
+      if (htmlButiranAkhirTersimpan) {
+        localStorage.setItem("myKS_butiranAkhirHtml", htmlButiranAkhirTersimpan);
+      } else {
+        localStorage.removeItem("myKS_butiranAkhirHtml");
+      }
+
       if (ks.penerimaAduan) {
         const pa = ks.penerimaAduan;
         const setVal = (id, v) => {
@@ -12698,6 +13057,8 @@ Itu sahaja aduan saya.</textarea>
       resetDataFolioE();
       htmlKeteranganRingkasTersimpan = "";
       localStorage.removeItem("myKS_keteranganRingkasHtml");
+      htmlButiranAkhirTersimpan = "";
+      localStorage.removeItem("myKS_butiranAkhirHtml");
 
       const pIds = [
         "jenisDaftarPengaduFA", "noIdPengaduFA", "telPengaduFA", "telKerjaPengaduFA",
@@ -13337,6 +13698,40 @@ Itu sahaja aduan saya.</textarea>
           oninput="simpanAutoKeteranganRingkasModal()"
           style="max-width: 740px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 36px 42px; font-family: Arial, Helvetica, sans-serif; font-size: 13.5px; line-height: 1.5; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
           title="Klik pada mana-mana bahagian untuk menyunting Keterangan Ringkas secara terus"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & SUNTINGAN BUTIRAN AKHIR KS (TAB CETAK KS) -->
+  <div id="modalButiranAkhirCKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1136; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 840px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div style="font-size: 15.5px; font-weight: 700;">Butiran Akhir KS (Boleh Disunting — Auto-Save)</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik terus pada mana-mana baris di dalam jadual di bawah untuk menyunting sebelum mencetak</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="janaSemulaButiranAkhirModal()" title="Set semula teks mengikut data terkini sistem">
+            🔄 Jana Semula
+          </button>
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;" onclick="cetakButiranAkhirDariModal()">
+            🖨️ Cetak
+          </button>
+          <button type="button" class="btn btn-outline" style="padding: 6px 14px; font-size: 12.5px;" onclick="tutupModalButiranAkhirCKS()">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 22px; background: #f1f5f9;">
+        <div
+          id="editorButiranAkhirModal"
+          contenteditable="true"
+          spellcheck="false"
+          oninput="simpanAutoButiranAkhirModal()"
+          style="max-width: 740px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 34px 38px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.4; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+          title="Klik pada mana-mana baris untuk menyunting Butiran Akhir KS secara terus"
         ></div>
       </div>
     </div>
