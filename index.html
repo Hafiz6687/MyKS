@@ -2452,6 +2452,30 @@ Itu sahaja aduan saya.</textarea>
       <!-- ================= TAB 7: CETAK KS ================= -->
       <div id="tabPanel-folio-x" class="cards-stack" style="display: none;">
 
+        <!-- 0. KETERANGAN RINGKAS -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Keterangan Ringkas</h2>
+              <span class="helper-text">Klik pada butang di bawah untuk menyunting dan mencetak Keterangan Ringkas</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" style="min-width: 175px;" onclick="bukaModalKeteranganRingkasCKS()">
+                Keterangan Ringkas
+              </button>
+              <span id="remarkKeteranganRingkas_CKS" style="font-size: 12.5px; color: #475569; font-style: italic;">
+                Kertas Siasatan: KKS/10103/2027/0001
+              </span>
+            </div>
+            <span id="badgeStatusKeteranganRingkas_CKS" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">
+              Auto Sistem
+            </span>
+          </div>
+        </section>
+
         <!-- 1. FOLIO A: PENGADUAN & RAKAMAN PERCAKAPAN PENGADU / SAKSI -->
         <section class="card">
           <div class="card-header">
@@ -6734,6 +6758,8 @@ Itu sahaja aduan saya.</textarea>
           senaraiDokumenFolioD = JSON.parse(JSON.stringify(ks.dokumenFolioD));
           renderJadualDokumenFD();
         }
+
+        htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || localStorage.getItem("myKS_keteranganRingkasHtml") || "";
 
         Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
         Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
@@ -11215,11 +11241,335 @@ Itu sahaja aduan saya.</textarea>
       `;
     }
 
+    let htmlKeteranganRingkasTersimpan = "";
+
+    function formatHurufTitleCaseKR(teks) {
+      return String(teks || "")
+        .toLowerCase()
+        .replace(/\b([a-z])/g, (m) => m.toUpperCase())
+        .replace(/\bA\/l\b/g, "A/L")
+        .replace(/\bA\/p\b/g, "A/P")
+        .replace(/\bBin\b/g, "bin")
+        .replace(/\bBinti\b/g, "binti");
+    }
+
+    function janaHtmlKeteranganRingkasDariSistem() {
+      const ctx = kumpulKonteksFolioE();
+
+      // 1. Pengadu
+      const namaPengaduRaw = document.getElementById("namaPengaduFA")?.value.trim() || "[NAMA PENGADU]";
+      const namaPengaduPaparan = formatHurufTitleCaseKR(namaPengaduRaw);
+      const noIdPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "";
+      const idPengaduTeks = noIdPengadu ? ` (No. K/P:${noIdPengadu})` : "";
+      const alamatRumahPengadu = [
+        document.getElementById("alamatPengaduFA1")?.value.trim(),
+        document.getElementById("alamatPengaduFA2")?.value.trim(),
+        document.getElementById("alamatPengaduFA3")?.value.trim(),
+        [
+          document.getElementById("poskodPengaduFA")?.value.trim(),
+          document.getElementById("bandarPengaduFA")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriPengaduFA")?.value.trim()
+      ].filter(Boolean).join(", ") || "-";
+
+      // 2. Orang Kena Saman (OKS)
+      const namaOks = ctx.namaOks || "-";
+      const noDaftarOksTeks = ctx.noDaftarOks ? `(No. Pendaftaran Syarikat: ${ctx.noDaftarOks})` : "";
+
+      // 3. Pegawai Penyiasat
+      const namaPegawaiRaw = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR";
+      const namaPegawaiPaparan = formatHurufTitleCaseKR(namaPegawaiRaw);
+      const jawatanPegawai = document.getElementById("jawatanPenerimaBongkarFD")?.value.trim() || "Penolong Pengarah Tenaga Kerja";
+      const pejabatPegawai = formatHurufTitleCaseKR(ambilNamaPejabatSidebar() || "Pejabat Tenaga Kerja Kluang");
+      const alamatPejabatRingkas = [
+        pejabatPegawai,
+        document.getElementById("alamatKerjaPengaduFA3")?.value.trim() || "Jalan Pejabat Kerajaan",
+        [
+          document.getElementById("poskodKerjaPengaduFA")?.value.trim() || "86000",
+          document.getElementById("bandarKerjaPengaduFA")?.value.trim() || "Kluang"
+        ].filter(Boolean).join(" "),
+        "Johor"
+      ].filter(Boolean).join(", ");
+
+      // 4. Kesalahan
+      const hukumanManualUtama = document.getElementById("hukumanPertuduhanFE")?.value.trim() || "";
+      const dendaManualUtama = document.getElementById("amaunDendaPertuduhanFE")?.value.trim() || "";
+
+      let kesalahanHtml = "-";
+      if (senaraiKesalahanKS.length > 0) {
+        kesalahanHtml = senaraiKesalahanKS
+          .map((k, idx) => {
+            const seksyenTeks = (k.seksyen || "").trim();
+            const perihalBersih = bersihkanPerihalUntukFaktaKesFE(k.perihal);
+            const auto = tentukanHukumanDanDendaAuto(seksyenTeks);
+            const hukuman = (idx === 0 && hukumanManualUtama) ? hukumanManualUtama : (k.hukuman || auto.hukuman);
+            const denda = (idx === 0 && dendaManualUtama) ? dendaManualUtama : (k.denda || auto.denda);
+            return `${escapeHtmlRp(seksyenTeks)} iaitu ${escapeHtmlRp(perihalBersih)}, yang mana apabila disabitkan, boleh didenda tidak melebihi ${escapeHtmlRp(denda)} di bawah ${escapeHtmlRp(hukuman)}.`;
+          })
+          .join("<br><br>");
+      }
+
+      // 5. Fakta-fakta (Ambil dari Folio X jika sudah dijana/disunting, atau bina terus dari rekod sistem)
+      let faktaHtml = "";
+      const elFaktaFE = document.getElementById("dokumenFaktaKesFE");
+      const teksSemakFE = elFaktaFE?.innerText || "";
+      if (elFaktaFE && !teksSemakFE.includes('Klik butang "⚡ Jana Draf Fakta Kes"')) {
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = elFaktaFE.innerHTML;
+        const perengganList = Array.from(tempDiv.querySelectorAll("p"))
+          .map((p) => p.innerHTML.trim())
+          .filter(Boolean);
+        if (perengganList.length > 0) {
+          faktaHtml = perengganList.map((pHtml) => `<p class="fakta-para" style="text-align: justify; margin-bottom: 10px;">${pHtml}</p>`).join("");
+        }
+      }
+
+      if (!faktaHtml) {
+        const tarikhAduanTeks = formatTarikhMelayuFE(ctx.pengadu.tarikh);
+        const masaAduanTeks = formatMasaRingkasFE(ctx.pengadu.masaMula);
+        const s = ctx.saksiTerpilih;
+        const namaPekerja = s ? formatHurufTitleCaseKR(s.nama) : "[Nama Pekerja]";
+        const idPekerja = s && s.noId ? ` (No. K/P:${s.noId})` : "";
+        const tarikhMulaKerjaTeks = (s ? ekstrakTarikhMulaKerjaDariRpSaksi(s.idx) : "") || "[Tarikh Mula Kerja]";
+
+        const itemKesList = senaraiKesalahanKS.length > 0
+          ? senaraiKesalahanKS.map((k, idx) => {
+              const seksyenTeks = (k.seksyen || "").trim();
+              const perihalBersih = bersihkanPerihalUntukFaktaKesFE(k.perihal);
+              const auto = tentukanHukumanDanDendaAuto(seksyenTeks);
+              const hukuman = (idx === 0 && hukumanManualUtama) ? hukumanManualUtama : (k.hukuman || auto.hukuman);
+              return { seksyenTeks, perihalBersih, hukuman };
+            })
+          : [{
+              seksyenTeks: ctx.seksyenPenuh,
+              perihalBersih: "[nyatakan kesalahan yang diadukan]",
+              hukuman: hukumanManualUtama || "seksyen 99A yang dibaca bersama subseksyen 100(2) akta yang sama"
+            }];
+
+        const teksAduanKes = itemKesList.map((it) => `${it.perihalBersih} sebagaimana ${it.seksyenTeks}`).join(" dan ");
+        const regexTempoh = /(upah|gaji|lebih masa|\bot\b|elaun|potongan|cuti|hari rehat|kelepasan am|pendapatan|caruman)/i;
+        const teksSiasatanKes = itemKesList
+          .map((it) => (regexTempoh.test(it.perihalBersih) ? `${it.perihalBersih} untuk tempoh upah [Tempoh Upah Kesalahan]` : it.perihalBersih))
+          .join(" dan ");
+        const teksTidakPatuh = itemKesList.map((it) => `OKS telah tidak patuh kepada ${it.seksyenTeks}`).join(" dan ");
+        const teksHukuman = itemKesList.map((it) => `boleh dihukum di bawah ${it.hukuman}`).join(" dan ");
+
+        faktaHtml = `
+          <p class="fakta-para" style="text-align: justify; margin-bottom: 10px;">Pada ${escapeHtmlRp(tarikhAduanTeks)} jam ${escapeHtmlRp(masaAduanTeks)}, ${escapeHtmlRp(namaPengaduPaparan)}${escapeHtmlRp(idPengaduTeks)} telah membuat suatu pengaduan langsung berkenaan Syarikat ${escapeHtmlRp(namaOks)} ${escapeHtmlRp(noDaftarOksTeks)} yang beralamat di ${escapeHtmlRp(ctx.alamatOks)}, yang didapati ${escapeHtmlRp(teksAduanKes)}.</p>
+          <p class="fakta-para" style="text-align: justify; margin-bottom: 10px;">Siasatan mendapati OKS ada menggajikan pekerja bernama ${escapeHtmlRp(namaPekerja)}${escapeHtmlRp(idPekerja)} yang mula digajikan pada ${escapeHtmlRp(tarikhMulaKerjaTeks)}. Siasatan lanjut mendapati, OKS ${escapeHtmlRp(teksSiasatanKes)}.</p>
+          <p class="fakta-para" style="text-align: justify; margin-bottom: 10px;">Dengan ini, ${escapeHtmlRp(teksTidakPatuh)}.</p>
+          <p class="fakta-para" style="text-align: justify; margin-bottom: 0;">Oleh yang demikian, OKS telah melakukan kesalahan yang ${escapeHtmlRp(teksHukuman)}.</p>
+        `;
+      }
+
+      return `
+        <div class="sec-title" style="font-size: 14.5px; font-weight: 700; text-transform: uppercase; text-decoration: underline; margin-bottom: 18px;">9. KETERANGAN RINGKAS</div>
+
+        <table class="kr-table" style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+          <tr>
+            <td style="border: none; padding: 0 0 13px 0; width: 28px; vertical-align: top;">1.</td>
+            <td style="border: none; padding: 0 6px 13px 0; width: 138px; vertical-align: top;">Pengadu</td>
+            <td style="border: none; padding: 0 0 13px 0; width: 16px; vertical-align: top;">:</td>
+            <td style="border: none; padding: 0 0 13px 0; text-align: justify; vertical-align: top;">
+              ${escapeHtmlRp(namaPengaduPaparan)}${escapeHtmlRp(idPengaduTeks)}<br>
+              ${escapeHtmlRp(alamatRumahPengadu)}
+            </td>
+          </tr>
+
+          <tr>
+            <td style="border: none; padding: 0 0 13px 0; width: 28px; vertical-align: top;">2.</td>
+            <td style="border: none; padding: 0 6px 13px 0; width: 138px; vertical-align: top;">Orang Kena<br>Saman (OKS)</td>
+            <td style="border: none; padding: 0 0 13px 0; width: 16px; vertical-align: top;">:</td>
+            <td style="border: none; padding: 0 0 13px 0; text-align: justify; vertical-align: top;">
+              ${escapeHtmlRp(namaOks)}<br>
+              ${escapeHtmlRp(noDaftarOksTeks)}
+            </td>
+          </tr>
+
+          <tr>
+            <td style="border: none; padding: 0 0 13px 0; width: 28px; vertical-align: top;">3.</td>
+            <td style="border: none; padding: 0 6px 13px 0; width: 138px; vertical-align: top;">Pegawai<br>Penyiasat</td>
+            <td style="border: none; padding: 0 0 13px 0; width: 16px; vertical-align: top;">:</td>
+            <td style="border: none; padding: 0 0 13px 0; text-align: justify; vertical-align: top;">
+              ${escapeHtmlRp(namaPegawaiPaparan)} (${escapeHtmlRp(jawatanPegawai)})<br>
+              ${escapeHtmlRp(alamatPejabatRingkas)}
+            </td>
+          </tr>
+
+          <tr>
+            <td style="border: none; padding: 0 0 13px 0; width: 28px; vertical-align: top;">4.</td>
+            <td style="border: none; padding: 0 6px 13px 0; width: 138px; vertical-align: top;">Kesalahan</td>
+            <td style="border: none; padding: 0 0 13px 0; width: 16px; vertical-align: top;">:</td>
+            <td style="border: none; padding: 0 0 13px 0; text-align: justify; vertical-align: top;">${kesalahanHtml}</td>
+          </tr>
+
+          <tr>
+            <td style="border: none; padding: 0 0 4px 0; width: 28px; vertical-align: top;">5.</td>
+            <td style="border: none; padding: 0 6px 4px 0; width: 138px; vertical-align: top;">Fakta-fakta</td>
+            <td style="border: none; padding: 0 0 4px 0; width: 16px; vertical-align: top;">:</td>
+            <td style="border: none; padding: 0 0 4px 0; vertical-align: top;"></td>
+          </tr>
+          <tr>
+            <td style="border: none; padding: 0 0 13px 0; width: 28px; vertical-align: top;"></td>
+            <td colspan="3" style="border: none; padding: 2px 0 13px 0; text-align: justify; vertical-align: top;">
+              ${faktaHtml}
+            </td>
+          </tr>
+
+          <tr>
+            <td style="border: none; padding: 0 0 13px 0; width: 28px; vertical-align: top;">6.</td>
+            <td colspan="3" style="border: none; padding: 0 0 13px 0; text-align: justify; vertical-align: top;">
+              Dokumen-dokumen yang dikemukakan :<br>
+              <span style="display: inline-block; padding-left: 28px; margin-top: 2px;">Sebagaimana Folio D.</span>
+            </td>
+          </tr>
+        </table>
+
+        <div class="sig-wrap" style="margin-top: 72px; display: flex; justify-content: flex-end;">
+          <div class="sig-box" style="width: 230px; text-align: center; font-size: 13px;">
+            <div style="border-top: 1px dotted #000000; margin-bottom: 4px; height: 1px;"></div>
+            <div>Tandatangan Pegawai Penyiasat</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bukaModalKeteranganRingkasCKS() {
+      const editor = document.getElementById("editorKeteranganRingkasModal");
+      if (!editor) return;
+
+      if (!htmlKeteranganRingkasTersimpan) {
+        const savedLocal = localStorage.getItem("myKS_keteranganRingkasHtml");
+        if (savedLocal) htmlKeteranganRingkasTersimpan = savedLocal;
+      }
+
+      editor.innerHTML = htmlKeteranganRingkasTersimpan || janaHtmlKeteranganRingkasDariSistem();
+      document.getElementById("modalKeteranganRingkasCKS").style.display = "flex";
+    }
+
+    function tutupModalKeteranganRingkasCKS() {
+      document.getElementById("modalKeteranganRingkasCKS").style.display = "none";
+      segarkanPaparanCetakKS();
+    }
+
+    function simpanAutoKeteranganRingkasModal() {
+      const editor = document.getElementById("editorKeteranganRingkasModal");
+      if (!editor) return;
+      htmlKeteranganRingkasTersimpan = editor.innerHTML;
+      try {
+        localStorage.setItem("myKS_keteranganRingkasHtml", htmlKeteranganRingkasTersimpan);
+      } catch (e) {}
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+    }
+
+    function janaSemulaKeteranganRingkasModal() {
+      const editor = document.getElementById("editorKeteranganRingkasModal");
+      if (!editor) return;
+      htmlKeteranganRingkasTersimpan = "";
+      localStorage.removeItem("myKS_keteranganRingkasHtml");
+      editor.innerHTML = janaHtmlKeteranganRingkasDariSistem();
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+      segarkanPaparanCetakKS();
+    }
+
+    function cetakKeteranganRingkasDariModal() {
+      const editor = document.getElementById("editorKeteranganRingkasModal");
+      if (!editor) return;
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+
+      const tetingkapCetak = window.open("", "_blank", "width=880,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Keterangan Ringkas.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Keterangan Ringkas — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 20mm 22mm 20mm 22mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10.5pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.45;
+            }
+            .sec-title {
+              font-size: 11pt !important;
+              font-weight: 700;
+              text-transform: uppercase;
+              text-decoration: underline;
+              margin-bottom: 18px;
+            }
+            table.kr-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+            }
+            table.kr-table td {
+              border: none;
+              vertical-align: top;
+            }
+            .fakta-para {
+              text-align: justify;
+              margin-bottom: 10px;
+            }
+            .fakta-para:last-child {
+              margin-bottom: 0;
+            }
+            .sig-wrap {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+          </style>
+        </head>
+        <body>
+          ${editor.innerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     function segarkanPaparanCetakKS() {
+      const remarkKR = document.getElementById("remarkKeteranganRingkas_CKS");
+      const badgeKR = document.getElementById("badgeStatusKeteranganRingkas_CKS");
       const bekasFA = document.getElementById("senaraiCetakFolioA_CKS");
       const bekasFB = document.getElementById("senaraiCetakFolioB_CKS");
       const remarkFC = document.getElementById("remarkDiariSiasatan_CKS");
       const remarkFD = document.getElementById("remarkBorangBongkar_CKS");
+
+      if (remarkKR) {
+        const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+        const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase();
+        remarkKR.textContent = namaOks
+          ? `Kertas Siasatan: ${noKs} — ${namaOks}`
+          : `Kertas Siasatan: ${noKs}`;
+      }
+      if (badgeKR) {
+        const adaEditManual = !!htmlKeteranganRingkasTersimpan;
+        badgeKR.textContent = adaEditManual ? "Disunting Manual ✔" : "Auto Sistem";
+        badgeKR.style.background = adaEditManual ? "#dbeafe" : "#f1f5f9";
+        badgeKR.style.color = adaEditManual ? "#1e40af" : "#64748b";
+        badgeKR.style.borderColor = adaEditManual ? "#bfdbfe" : "#cbd5e1";
+      }
 
       // 1. Folio A: Borang Aduan + RP Pengadu + RP Saksi 1..N
       if (bekasFA) {
@@ -11806,6 +12156,7 @@ Itu sahaja aduan saya.</textarea>
         dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
         dataBongkar,
         folioE: bacaDataFolioESemasa(),
+        keteranganRingkasHtml: htmlKeteranganRingkasTersimpan,
         tabAktif: tabSemasaKS,
         rekodModal: {
           qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
@@ -12181,6 +12532,13 @@ Itu sahaja aduan saya.</textarea>
         tulisDataFolioE(ks.folioE);
       }
 
+      htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || "";
+      if (htmlKeteranganRingkasTersimpan) {
+        localStorage.setItem("myKS_keteranganRingkasHtml", htmlKeteranganRingkasTersimpan);
+      } else {
+        localStorage.removeItem("myKS_keteranganRingkasHtml");
+      }
+
       if (ks.penerimaAduan) {
         const pa = ks.penerimaAduan;
         const setVal = (id, v) => {
@@ -12338,6 +12696,8 @@ Itu sahaja aduan saya.</textarea>
       renderJadualDokumenFD();
 
       resetDataFolioE();
+      htmlKeteranganRingkasTersimpan = "";
+      localStorage.removeItem("myKS_keteranganRingkasHtml");
 
       const pIds = [
         "jenisDaftarPengaduFA", "noIdPengaduFA", "telPengaduFA", "telKerjaPengaduFA",
@@ -12944,6 +13304,40 @@ Itu sahaja aduan saya.</textarea>
         <button type="button" class="btn btn-primary" id="btnPilihKemasKiniModal" onclick="simpanKemasKiniKSSediaAda()">
           ✔ Kemas Kini KS Ini
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & SUNTINGAN KETERANGAN RINGKAS (TAB CETAK KS) -->
+  <div id="modalKeteranganRingkasCKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1135; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 840px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div style="font-size: 15.5px; font-weight: 700;">Keterangan Ringkas (Boleh Disunting — Auto-Save)</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik terus pada mana-mana teks di bawah untuk menyunting sebelum mencetak</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="janaSemulaKeteranganRingkasModal()" title="Set semula teks mengikut data terkini sistem">
+            🔄 Jana Semula
+          </button>
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;" onclick="cetakKeteranganRingkasDariModal()">
+            🖨️ Cetak
+          </button>
+          <button type="button" class="btn btn-outline" style="padding: 6px 14px; font-size: 12.5px;" onclick="tutupModalKeteranganRingkasCKS()">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 22px; background: #f1f5f9;">
+        <div
+          id="editorKeteranganRingkasModal"
+          contenteditable="true"
+          spellcheck="false"
+          oninput="simpanAutoKeteranganRingkasModal()"
+          style="max-width: 740px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 36px 42px; font-family: Arial, Helvetica, sans-serif; font-size: 13.5px; line-height: 1.5; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+          title="Klik pada mana-mana bahagian untuk menyunting Keterangan Ringkas secara terus"
+        ></div>
       </div>
     </div>
   </div>
