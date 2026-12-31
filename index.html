@@ -2416,6 +2416,30 @@ Itu sahaja aduan saya.</textarea>
       <!-- ================= TAB 7: CETAK KS ================= -->
       <div id="tabPanel-folio-x" class="cards-stack" style="display: none;">
 
+        <!-- 0A. BUTIRAN MUKA DEPAN KS -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Butiran Muka Depan KS</h2>
+              <span class="helper-text">Klik pada butang di bawah untuk menyunting dan mencetak Butiran Muka Depan KS (Item 1 – 8)</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" style="min-width: 175px;" onclick="bukaModalMukaDepanCKS()">
+                Butiran Muka Depan KS
+              </button>
+              <span id="remarkMukaDepan_CKS" style="font-size: 12.5px; color: #475569; font-style: italic;">
+                Kertas Siasatan: KKS/10103/2027/0001
+              </span>
+            </div>
+            <span id="badgeStatusMukaDepan_CKS" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1;">
+              Auto Sistem
+            </span>
+          </div>
+        </section>
+
         <!-- 0. KETERANGAN RINGKAS -->
         <section class="card">
           <div class="card-header">
@@ -6820,6 +6844,7 @@ Itu sahaja aduan saya.</textarea>
           renderJadualDokumenFD();
         }
 
+        htmlMukaDepanTersimpan = ks.mukaDepanHtml || localStorage.getItem("myKS_mukaDepanHtml") || "";
         htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || localStorage.getItem("myKS_keteranganRingkasHtml") || "";
         htmlButiranAkhirTersimpan = ks.butiranAkhirHtml || localStorage.getItem("myKS_butiranAkhirHtml") || "";
         ["OC", "TPR"].forEach((jenis) => {
@@ -11494,6 +11519,435 @@ Itu sahaja aduan saya.</textarea>
       `;
     }
 
+    let htmlMukaDepanTersimpan = "";
+
+    function janaHtmlMukaDepanKsDariSistem() {
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const ctx = kumpulKonteksFolioE();
+
+      // 1. Pegawai Penyiasat
+      const namaPegawaiRaw = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR";
+      const namaPegawaiPaparan = formatHurufTitleCaseKR(namaPegawaiRaw);
+
+      // 2. Negeri & Daerah
+      const negeriPejabat =
+        formatHurufTitleCaseKR(document.getElementById("negeriKerjaPengaduFA")?.value.trim() || "Johor")
+          .replace(/\s+Darul\s+Takzim/i, "");
+      const daerahPejabat = formatHurufTitleCaseKR(document.getElementById("bandarKerjaPengaduFA")?.value.trim() || "Kluang");
+
+      // 4. Butir-butir Pengadu
+      const namaPengaduRaw = document.getElementById("namaPengaduFA")?.value.trim() || "";
+      const namaPengaduPaparan = namaPengaduRaw ? formatHurufTitleCaseKR(namaPengaduRaw) : "-";
+      const jantinaPengadu = document.getElementById("jantinaPengaduFA")?.value.trim() || "-";
+      const umurPengadu = document.getElementById("umurPengaduFA")?.value.trim() || "-";
+      const noIdPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "-";
+      const wargaPengadu = document.getElementById("warganegaraPengaduFA")?.value.trim() || "Malaysia";
+
+      const alamatRumahPengadu = [
+        document.getElementById("alamatPengaduFA1")?.value.trim(),
+        document.getElementById("alamatPengaduFA2")?.value.trim(),
+        document.getElementById("alamatPengaduFA3")?.value.trim(),
+        [
+          document.getElementById("poskodPengaduFA")?.value.trim(),
+          document.getElementById("bandarPengaduFA")?.value.trim()
+        ].filter(Boolean).join(" "),
+        (document.getElementById("negeriPengaduFA")?.value.trim() || "").replace(/\s+Darul\s+Takzim/i, "")
+      ].filter(Boolean).join(", ") || "-";
+
+      const telRumahPengadu = document.getElementById("telPengaduFA")?.value.trim() || "-";
+
+      const alamatKerjaPengadu = [
+        document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
+        document.getElementById("alamatKerjaPengaduFA3")?.value.trim(),
+        [
+          document.getElementById("poskodKerjaPengaduFA")?.value.trim(),
+          document.getElementById("bandarKerjaPengaduFA")?.value.trim()
+        ].filter(Boolean).join(" "),
+        (document.getElementById("negeriKerjaPengaduFA")?.value.trim() || "").replace(/\s+Darul\s+Takzim/i, "")
+      ].filter(Boolean).join(", ") || "-";
+
+      const telKerjaPengadu = document.getElementById("telKerjaPengaduFA")?.value.trim() || "-";
+
+      // 5. Pertuduhan Di Bawah Seksyen / Peraturan & Bil. Pertuduhan
+      const senaraiSeksyen = senaraiKesalahanKS.map((k) => (k.seksyen || "").trim()).filter(Boolean);
+      const seksyenPertuduhanTeks = senaraiSeksyen.length > 0 ? senaraiSeksyen.join(" ; ") : "-";
+      const bilPertuduhanTeks = senaraiSeksyen.length > 0 ? String(senaraiSeksyen.length) : "1";
+
+      // 6. Butir-butir Orang Kena Saman (OKS)
+      const jenisDaftarOks = document.getElementById("jenisDaftarOksKS")?.value.trim() || "";
+      const noDaftarOks = document.getElementById("noDaftarOksKS")?.value.trim().toUpperCase() || "";
+      const noKpOks = jenisDaftarOks === "MyKad" ? (noDaftarOks || "-") : "";
+      const noSyarikatOks = jenisDaftarOks !== "MyKad" ? (noDaftarOks || "-") : "-";
+      const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() || "-";
+      const alamatOks = [
+        document.getElementById("alamatOksKS1")?.value.trim(),
+        document.getElementById("alamatOksKS2")?.value.trim(),
+        document.getElementById("alamatOksKS3")?.value.trim(),
+        [
+          document.getElementById("poskodOks1")?.value.trim(),
+          document.getElementById("bandarOks1")?.value.trim()
+        ].filter(Boolean).join(" "),
+        document.getElementById("negeriOks1")?.value.trim()
+      ].filter(Boolean).join(", ").toUpperCase() || "-";
+      const telOks = document.getElementById("telOksKS")?.value.trim() || "-";
+
+      // 7. Tarikh Aduan Diterima & Tarikh Siasatan
+      const tarikhAduanIso = document.getElementById("tarikhAduanPenerimaFA")?.value || "";
+      const masaAduanIso = document.getElementById("masaAduanPenerimaFA")?.value || "";
+      const tarikhAduanPaparan = tarikhAduanIso ? formatTarikhPaparanFC(tarikhAduanIso) : "-";
+      const masaAduanPaparan = masaAduanIso ? formatMasaPaparanFC(masaAduanIso) : "-";
+
+      const entriSiasatanPertama =
+        senaraiButiranFolioC.find((e) => e.tarikh && e.masa) ||
+        senaraiButiranFolioC.find((e) => e.tarikh) ||
+        null;
+      const tarikhSiasatanIso = entriSiasatanPertama?.tarikh || rekodTarikhRpSaksi[1] || tarikhAduanIso;
+      const masaSiasatanIso = entriSiasatanPertama?.masa || rekodMasaRpMulaSaksi[1] || "";
+      const tarikhSiasatanPaparan = tarikhSiasatanIso ? formatTarikhPaparanFC(tarikhSiasatanIso) : "-";
+      const masaSiasatanPaparan = masaSiasatanIso ? formatMasaPaparanFC(masaSiasatanIso) : "-";
+
+      return `
+        <div class="md-sheet" style="font-family: 'Times New Roman', Times, serif; font-size: 13.5px; color: #000000; line-height: 1.38;">
+          <div style="text-align: right; font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; font-weight: 700; color: #64748b; margin-bottom: 4px;">
+            SULIT
+          </div>
+
+          <div style="text-align: center; margin-bottom: 8px;">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+              alt="Jata Negara Malaysia"
+              style="width: 82px; height: auto; display: inline-block;"
+              onerror="this.style.display='none'"
+            />
+          </div>
+
+          <div style="text-align: center; font-size: 14px; font-weight: 400; letter-spacing: 0.02em; margin-bottom: 6px;">
+            JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA
+          </div>
+
+          <div style="text-align: center; font-size: 15px; font-weight: 700; text-decoration: underline; margin-bottom: 12px;">
+            KERTAS SIASATAN
+          </div>
+
+          <table class="md-table" style="width: 100%; border-collapse: collapse; table-layout: fixed; font-family: 'Times New Roman', Times, serif; font-size: 13.5px; color: #000000;">
+            <colgroup>
+              <col style="width: 52%;" />
+              <col style="width: 48%;" />
+            </colgroup>
+
+            <!-- ITEM 1 & ITEM 2 -->
+            <tr>
+              <td style="border-top: 1.5px solid #000000; border-bottom: 1px solid #000000; border-right: 1px solid #000000; padding: 6px 8px 6px 4px; vertical-align: top;">
+                <div style="margin-bottom: 4px;">1. Pegawai Penyiasat (<em>Nama dan Jawatan</em>)</div>
+                <div style="border-bottom: 1px dotted #000000; padding: 2px 4px 2px 16px; min-height: 22px;">
+                  ${escapeHtmlRp(namaPegawaiPaparan)}
+                </div>
+              </td>
+              <td style="border-top: 1.5px solid #000000; border-bottom: 1px solid #000000; padding: 6px 4px 6px 10px; vertical-align: top;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="border: none; padding: 0 0 4px 0; width: 58px;">2. Negeri</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 0 4px 2px 4px; text-align: center;">${escapeHtmlRp(negeriPejabat)}</td>
+                    <td style="border: none; padding: 0 4px 4px 10px; width: 54px;">Daerah</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 0 4px 2px 4px; text-align: center;">${escapeHtmlRp(daerahPejabat)}</td>
+                  </tr>
+                </table>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+                  <tr>
+                    <td style="border: none; padding: 0; width: 138px;">&nbsp;&nbsp;&nbsp;Kertas Siasatan Bil.</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 0 4px 2px 6px;">${escapeHtmlRp(noKs)}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- ITEM 3 -->
+            <tr>
+              <td colspan="2" style="border-bottom: 1px solid #000000; padding: 7px 4px 7px 4px; vertical-align: top;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="border: none; padding: 0; width: 255px;">3. No. Ruj. Timbalan Pendakwa Raya</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 0 4px 2px 6px;">&nbsp;</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- ITEM 4 (KIRI) & ITEM 5 (KANAN) -->
+            <tr>
+              <td style="border-bottom: 1px solid #000000; border-right: 1px solid #000000; padding: 6px 10px 6px 4px; vertical-align: top;">
+                <div style="margin-bottom: 3px;">4. Butir-butir Pengadu:</div>
+
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 64px;">Nama</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(namaPengaduPaparan)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 64px;">Jantina</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; width: 78px;">${escapeHtmlRp(jantinaPengadu)}</td>
+                    <td style="border: none; padding: 2px 4px 2px 10px; width: 48px;">Umur</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; text-align: center;">${escapeHtmlRp(umurPengadu)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 175px;">No. Kad Pengenalan/Pasport</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(noIdPengadu)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 122px;">Kewarganegaraan</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(wargaPengadu)}</td>
+                  </tr>
+                </table>
+
+                <div style="padding: 3px 0 2px 16px;">Alamat Rumah</div>
+                <div style="border-bottom: 1px dotted #000000; margin-left: 16px; padding: 2px 4px; min-height: 36px; text-align: justify;">
+                  ${escapeHtmlRp(alamatRumahPengadu)}
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 3px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 128px;">No. Tel:</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(telRumahPengadu)}</td>
+                  </tr>
+                </table>
+
+                <div style="padding: 4px 0 2px 16px;">Alamat Tempat Bekerja</div>
+                <div style="border-bottom: 1px dotted #000000; margin-left: 16px; padding: 2px 4px; min-height: 36px; text-align: justify;">
+                  ${escapeHtmlRp(alamatKerjaPengadu)}
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 3px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 64px;">No. Tel:</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(telKerjaPengadu)}</td>
+                  </tr>
+                </table>
+              </td>
+
+              <td style="border-bottom: 1px solid #000000; padding: 6px 4px 6px 10px; vertical-align: top;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0; width: 158px;">5. No. Rujukan mahkamah</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 3px 0 2px 16px;">(Majistret)</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 3px 0 2px 16px;">(Sesyen)</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 4px 0 2px 16px;">Tarikh Sebutan</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px;">&nbsp;</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px;">&nbsp;</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 4px 0 2px 16px;">Tarikh Perbicaraan</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px;">&nbsp;</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px;">&nbsp;</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">&nbsp;</td>
+                  </tr>
+                </table>
+
+                <div style="padding: 6px 0 2px 16px;">Pertuduhan Di Bawah Seksyen/Peraturan</div>
+                <div style="border-bottom: 1px dotted #000000; margin-left: 16px; padding: 2px 4px; min-height: 36px; text-align: justify;">
+                  ${escapeHtmlRp(seksyenPertuduhanTeks)}
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 132px;">Bil. Pertuduhan</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(bilPertuduhanTeks)}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- ITEM 6 & ITEM 7 (KIRI) + ITEM 8 (KANAN) -->
+            <tr>
+              <td style="border-bottom: 1.5px solid #000000; border-right: 1px solid #000000; padding: 6px 10px 8px 4px; vertical-align: top;">
+                <div style="margin-bottom: 3px;">6. Butir-butir Orang Kena Saman:</div>
+
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 108px; vertical-align: top;">Nama/Syarikat:</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; font-weight: 400;">${escapeHtmlRp(namaOks)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 132px;">No. Kad pengenalan/</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(noKpOks)}</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 168px;">No. Perniagaan/Syarikat:</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(noSyarikatOks)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 64px; vertical-align: top;">Alamat</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; text-align: justify;">${escapeHtmlRp(alamatOks)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 3px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0 2px 16px; width: 64px;">No. Tel</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px;">${escapeHtmlRp(telOks)}</td>
+                  </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 5px;">
+                  <tr>
+                    <td style="border: none; padding: 2px 0; width: 145px;">7. Tarikh Aduan Diterima</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; text-align: center; width: 92px;">${escapeHtmlRp(tarikhAduanPaparan)}</td>
+                    <td style="border: none; padding: 2px 4px 2px 8px; width: 34px;">Jam</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; text-align: center;">${escapeHtmlRp(masaAduanPaparan)}</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 4px 0 2px 16px;">Tarikh Siasatan</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; text-align: center;">${escapeHtmlRp(tarikhSiasatanPaparan)}</td>
+                    <td style="border: none; padding: 4px 4px 2px 8px;">Jam</td>
+                    <td style="border: none; border-bottom: 1px dotted #000000; padding: 2px 4px; text-align: center;">${escapeHtmlRp(masaSiasatanPaparan)}</td>
+                  </tr>
+                </table>
+              </td>
+
+              <td style="border-bottom: 1.5px solid #000000; padding: 6px 4px 8px 10px; vertical-align: top;">
+                <div>8. Rekod Kesalahan Lepas</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function bukaModalMukaDepanCKS() {
+      const editor = document.getElementById("editorMukaDepanModal");
+      if (!editor) return;
+
+      if (!htmlMukaDepanTersimpan) {
+        const savedLocal = localStorage.getItem("myKS_mukaDepanHtml");
+        if (savedLocal) htmlMukaDepanTersimpan = savedLocal;
+      }
+
+      editor.innerHTML = htmlMukaDepanTersimpan || janaHtmlMukaDepanKsDariSistem();
+      document.getElementById("modalMukaDepanCKS").style.display = "flex";
+    }
+
+    function tutupModalMukaDepanCKS() {
+      document.getElementById("modalMukaDepanCKS").style.display = "none";
+      segarkanPaparanCetakKS();
+    }
+
+    function simpanAutoMukaDepanModal() {
+      const editor = document.getElementById("editorMukaDepanModal");
+      if (!editor) return;
+      htmlMukaDepanTersimpan = editor.innerHTML;
+      try {
+        localStorage.setItem("myKS_mukaDepanHtml", htmlMukaDepanTersimpan);
+      } catch (e) {}
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+    }
+
+    function janaSemulaMukaDepanModal() {
+      const editor = document.getElementById("editorMukaDepanModal");
+      if (!editor) return;
+      htmlMukaDepanTersimpan = "";
+      localStorage.removeItem("myKS_mukaDepanHtml");
+      editor.innerHTML = janaHtmlMukaDepanKsDariSistem();
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
+      segarkanPaparanCetakKS();
+    }
+
+    function cetakMukaDepanDariModal() {
+      const editor = document.getElementById("editorMukaDepanModal");
+      if (!editor) return;
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+
+      const tetingkapCetak = window.open("", "_blank", "width=880,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Butiran Muka Depan KS.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Butiran Muka Depan KS — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 14mm 16mm 14mm 16mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: "Times New Roman", Times, serif;
+              font-size: 10.5pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.38;
+            }
+            .md-sheet {
+              width: 100%;
+            }
+            table.md-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+            }
+            table.md-table tr {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+          </style>
+        </head>
+        <body>
+          ${editor.innerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     let htmlKeteranganRingkasTersimpan = "";
 
     function formatHurufTitleCaseKR(teks) {
@@ -12606,6 +13060,8 @@ Itu sahaja aduan saya.</textarea>
     }
 
     function segarkanPaparanCetakKS() {
+      const remarkMD = document.getElementById("remarkMukaDepan_CKS");
+      const badgeMD = document.getElementById("badgeStatusMukaDepan_CKS");
       const remarkKR = document.getElementById("remarkKeteranganRingkas_CKS");
       const badgeKR = document.getElementById("badgeStatusKeteranganRingkas_CKS");
       const badgeOC = document.getElementById("badgeStatusMinitOC_CKS");
@@ -12618,13 +13074,22 @@ Itu sahaja aduan saya.</textarea>
       const remarkFC = document.getElementById("remarkDiariSiasatan_CKS");
       const remarkFD = document.getElementById("remarkBorangBongkar_CKS");
 
-      if (remarkKR) {
-        const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
-        const namaOks = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase();
-        remarkKR.textContent = namaOks
-          ? `Kertas Siasatan: ${noKs} — ${namaOks}`
-          : `Kertas Siasatan: ${noKs}`;
+      const noKsSemasaCKS = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const namaOksSemasaCKS = document.getElementById("namaMajikanInput")?.value.trim().toUpperCase();
+      const teksRemarkKsCKS = namaOksSemasaCKS
+        ? `Kertas Siasatan: ${noKsSemasaCKS} — ${namaOksSemasaCKS}`
+        : `Kertas Siasatan: ${noKsSemasaCKS}`;
+
+      if (remarkMD) remarkMD.textContent = teksRemarkKsCKS;
+      if (badgeMD) {
+        const adaEditMD = !!htmlMukaDepanTersimpan;
+        badgeMD.textContent = adaEditMD ? "Disunting Manual ✔" : "Auto Sistem";
+        badgeMD.style.background = adaEditMD ? "#dbeafe" : "#f1f5f9";
+        badgeMD.style.color = adaEditMD ? "#1e40af" : "#64748b";
+        badgeMD.style.borderColor = adaEditMD ? "#bfdbfe" : "#cbd5e1";
       }
+
+      if (remarkKR) remarkKR.textContent = teksRemarkKsCKS;
       if (badgeKR) {
         const adaEditManual = !!htmlKeteranganRingkasTersimpan;
         badgeKR.textContent = adaEditManual ? "Disunting Manual ✔" : "Auto Sistem";
@@ -13244,6 +13709,7 @@ Itu sahaja aduan saya.</textarea>
         dokumenFolioD: JSON.parse(JSON.stringify(senaraiDokumenFolioD)),
         dataBongkar,
         folioE: bacaDataFolioESemasa(),
+        mukaDepanHtml: htmlMukaDepanTersimpan,
         keteranganRingkasHtml: htmlKeteranganRingkasTersimpan,
         butiranAkhirHtml: htmlButiranAkhirTersimpan,
         minitKertasHtml: JSON.parse(JSON.stringify(htmlMinitKertasTersimpan)),
@@ -13625,6 +14091,13 @@ Itu sahaja aduan saya.</textarea>
         tulisDataFolioE(ks.folioE);
       }
 
+      htmlMukaDepanTersimpan = ks.mukaDepanHtml || "";
+      if (htmlMukaDepanTersimpan) {
+        localStorage.setItem("myKS_mukaDepanHtml", htmlMukaDepanTersimpan);
+      } else {
+        localStorage.removeItem("myKS_mukaDepanHtml");
+      }
+
       htmlKeteranganRingkasTersimpan = ks.keteranganRingkasHtml || "";
       if (htmlKeteranganRingkasTersimpan) {
         localStorage.setItem("myKS_keteranganRingkasHtml", htmlKeteranganRingkasTersimpan);
@@ -13820,6 +14293,8 @@ Itu sahaja aduan saya.</textarea>
       renderJadualDokumenFD();
 
       resetDataFolioE();
+      htmlMukaDepanTersimpan = "";
+      localStorage.removeItem("myKS_mukaDepanHtml");
       htmlKeteranganRingkasTersimpan = "";
       localStorage.removeItem("myKS_keteranganRingkasHtml");
       htmlButiranAkhirTersimpan = "";
@@ -14477,6 +14952,40 @@ Itu sahaja aduan saya.</textarea>
         <button type="button" class="btn btn-primary" id="btnPilihKemasKiniModal" onclick="simpanKemasKiniKSSediaAda()">
           ✔ Kemas Kini KS Ini
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & SUNTINGAN BUTIRAN MUKA DEPAN KS (TAB CETAK KS) -->
+  <div id="modalMukaDepanCKS" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1134; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 95%; max-width: 860px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div style="font-size: 15.5px; font-weight: 700;">Butiran Muka Depan KS (Boleh Disunting — Auto-Save)</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik terus pada mana-mana medan atau baris di bawah untuk menyunting sebelum mencetak</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="janaSemulaMukaDepanModal()" title="Set semula teks mengikut data terkini sistem">
+            🔄 Jana Semula
+          </button>
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;" onclick="cetakMukaDepanDariModal()">
+            🖨️ Cetak
+          </button>
+          <button type="button" class="btn btn-outline" style="padding: 6px 14px; font-size: 12.5px;" onclick="tutupModalMukaDepanCKS()">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 22px; background: #f1f5f9;">
+        <div
+          id="editorMukaDepanModal"
+          contenteditable="true"
+          spellcheck="false"
+          oninput="simpanAutoMukaDepanModal()"
+          style="max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 28px 34px; font-family: 'Times New Roman', Times, serif; font-size: 13.5px; line-height: 1.4; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
+          title="Klik pada mana-mana bahagian untuk menyunting Butiran Muka Depan KS secara terus"
+        ></div>
       </div>
     </div>
   </div>
