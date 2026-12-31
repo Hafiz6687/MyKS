@@ -13841,11 +13841,48 @@ Itu sahaja aduan saya.</textarea>
         "namaPenerimaAduanFA", "noMyKadPenerimaAduanFA", "jawatanPenerimaAduanFA",
         "telPenerimaAduanFA", "alamatPenerimaAduanFA1", "alamatPenerimaAduanFA2",
         "alamatPenerimaAduanFA3", "poskodPenerimaAduanFA", "negeriPenerimaAduanFA",
-        "bandarPenerimaAduanFA", "tarikhAduanPenerimaFA", "masaAduanPenerimaFA"
+        "bandarPenerimaAduanFA", "tarikhAduanPenerimaFA", "masaAduanPenerimaFA",
+        "jenisDaftarSaksiFA", "noIdSaksiFA", "telSaksiFA", "telKerjaSaksiFA",
+        "namaSaksiFA", "jawatanSaksiFA", "alamatSaksiFA1", "alamatSaksiFA2", "alamatSaksiFA3",
+        "poskodSaksiFA", "negeriSaksiFA", "bandarSaksiFA", "bangsaSaksiManualFA",
+        "jantinaSaksiFA", "umurSaksiFA",
+        "jenisDaftarWakilOksFB", "noIdWakilOksFB", "telWakilOksFB", "telKerjaWakilOksFB",
+        "namaWakilOksFB", "jawatanWakilOksFB", "alamatWakilOksFB1", "alamatWakilOksFB2", "alamatWakilOksFB3",
+        "poskodWakilOksFB", "negeriWakilOksFB", "bandarWakilOksFB", "bangsaWakilOksManualFB",
+        "jantinaWakilOksFB", "umurWakilOksFB"
       ];
       pIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
+      });
+
+      const elWargaSaksi = document.getElementById("warganegaraSaksiFA");
+      if (elWargaSaksi) elWargaSaksi.value = "Malaysia";
+      const elWargaWakil = document.getElementById("warganegaraWakilOksFB");
+      if (elWargaWakil) elWargaWakil.value = "Malaysia";
+
+      ["bangsaSaksiFA", "bangsaWakilOksFB"].forEach((idSel) => {
+        const sel = document.getElementById(idSel);
+        if (sel) {
+          const optCustom = sel.querySelector('option[data-custom="true"]');
+          if (optCustom) optCustom.remove();
+          sel.value = "";
+          sel.disabled = true;
+          sel.style.display = "block";
+        }
+      });
+
+      ["noIdSaksiFA", "noIdWakilOksFB"].forEach((idInp) => {
+        const inp = document.getElementById(idInp);
+        if (inp) {
+          inp.disabled = true;
+          inp.placeholder = "No. MyKad / Pasport";
+        }
+      });
+
+      ["bangsaSaksiManualFA", "bangsaWakilOksManualFB"].forEach((idMan) => {
+        const inp = document.getElementById(idMan);
+        if (inp) inp.style.display = "none";
       });
 
       const selBangsa = document.getElementById("bangsaPengaduFA");
