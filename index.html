@@ -2644,17 +2644,17 @@ Portal rasmi : jtksm.mohr.gov.my
         <table>
           <thead>
             <tr>
-              <th style="width: 15%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('noKS')" title="Klik untuk susun mengikut No. Kertas Siasatan">
-                No. Kertas Siasatan <span id="sortIcon_noKS" style="font-size: 11px; color: #64748b;">⇅</span>
+              <th id="thSort_noKS" style="width: 15%; cursor: pointer; user-select: none; background-color: #e2e8f0; color: #0f172a; transition: background-color 0.15s;" onclick="isihSenaraiKertasSiasatan('noKS')" title="Klik untuk susun mengikut No. Kertas Siasatan">
+                No. Kertas Siasatan <span id="sortIcon_noKS" style="font-size: 11px; color: #2563eb; margin-left: 3px;">▲</span>
               </th>
-              <th style="width: 20%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('namaOks')" title="Klik untuk susun mengikut Nama Majikan / OKS">
-                Nama Majikan / OKS <span id="sortIcon_namaOks" style="font-size: 11px; color: #64748b;">⇅</span>
+              <th id="thSort_namaOks" style="width: 20%; cursor: pointer; user-select: none; transition: background-color 0.15s;" onclick="isihSenaraiKertasSiasatan('namaOks')" title="Klik untuk susun mengikut Nama Majikan / OKS">
+                Nama Majikan / OKS <span id="sortIcon_namaOks" style="font-size: 11px; color: #2563eb; margin-left: 3px;"></span>
               </th>
-              <th style="width: 36%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('kesalahan')" title="Klik untuk susun mengikut Kesalahan">
-                Kesalahan <span id="sortIcon_kesalahan" style="font-size: 11px; color: #64748b;">⇅</span>
+              <th id="thSort_kesalahan" style="width: 36%; cursor: pointer; user-select: none; transition: background-color 0.15s;" onclick="isihSenaraiKertasSiasatan('kesalahan')" title="Klik untuk susun mengikut Kesalahan">
+                Kesalahan <span id="sortIcon_kesalahan" style="font-size: 11px; color: #2563eb; margin-left: 3px;"></span>
               </th>
-              <th style="width: 13%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('tarikhDaftar')" title="Klik untuk susun mengikut Tarikh Daftar">
-                Tarikh Daftar <span id="sortIcon_tarikhDaftar" style="font-size: 11px; color: #64748b;">⇅</span>
+              <th id="thSort_tarikhDaftar" style="width: 13%; cursor: pointer; user-select: none; transition: background-color 0.15s;" onclick="isihSenaraiKertasSiasatan('tarikhDaftar')" title="Klik untuk susun mengikut Tarikh Daftar">
+                Tarikh Daftar <span id="sortIcon_tarikhDaftar" style="font-size: 11px; color: #2563eb; margin-left: 3px;"></span>
               </th>
               <th style="width: 16%; text-align: center;">Tindakan</th>
             </tr>
@@ -14252,7 +14252,7 @@ Portal rasmi : jtksm.mohr.gov.my
       renderSenaraiKertasSiasatan();
     }
 
-    let medanIsihSenaraiKS = "";
+    let medanIsihSenaraiKS = "noKS";
     let arahIsihSenaraiKS = "asc";
 
     function isihSenaraiKertasSiasatan(medan) {
@@ -14272,17 +14272,27 @@ Portal rasmi : jtksm.mohr.gov.my
       }
 
       ["noKS", "namaOks", "kesalahan", "tarikhDaftar"].forEach((k) => {
+        const thEl = document.getElementById(`thSort_${k}`);
         const iconEl = document.getElementById(`sortIcon_${k}`);
-        if (!iconEl) return;
         if (medanIsihSenaraiKS === k) {
-          iconEl.textContent = arahIsihSenaraiKS === "asc" ? "▲" : "▼";
-          iconEl.style.color = "#2563eb";
+          if (iconEl) {
+            iconEl.textContent = arahIsihSenaraiKS === "asc" ? "▲" : "▼";
+            iconEl.style.color = "#2563eb";
+          }
+          if (thEl) {
+            thEl.style.backgroundColor = "#e2e8f0";
+            thEl.style.color = "#0f172a";
+          }
         } else {
-          iconEl.textContent = "⇅";
-          iconEl.style.color = "#64748b";
+          if (iconEl) {
+            iconEl.textContent = "";
+          }
+          if (thEl) {
+            thEl.style.backgroundColor = "";
+            thEl.style.color = "";
+          }
         }
       });
-
       const tbody = document.getElementById("tbodySenaraiKS");
       if (!tbody) return;
 
