@@ -2262,20 +2262,27 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;">
-                <label style="margin: 0; white-space: nowrap;">Amaun Denda Maksimum:</label>
-                <input type="text" id="amaunDendaPertuduhanFE" value="lima puluh ribu ringgit (RM50,000.00)" style="max-width: 300px;" oninput="simpanDataFolioE()" />
+            <div class="form-grid" style="align-items: start; margin-bottom: 12px;">
+              <div class="form-group">
+                <label>Kesalahan / Seksyen Pertuduhan (Dari Butiran KS)</label>
+                <select id="pilihKesalahanPertuduhanFE" onchange="tukarKesalahanPertuduhanFE(this.value)">
+                  <option value="0">-- Auto dari Butiran KS --</option>
+                </select>
               </div>
 
-              <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px; color: #dc2626; border-color: #fecaca; background: #fef2f2;" onclick="kosongkanPertuduhanFE()">
-                  🗑️ Kosongkan
-                </button>
-                <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('pertuduhan')">
-                  Cetak Pertuduhan
-                </button>
+              <div class="form-group">
+                <label>Amaun Denda Maksimum <span class="helper-text" style="font-weight: 400;">(Auto ikut Akta / Boleh Edit)</span></label>
+                <input type="text" id="amaunDendaPertuduhanFE" value="lima puluh ribu ringgit (RM50,000.00)" oninput="this.dataset.manualEdit='true'; simpanDataFolioE();" />
               </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px; color: #dc2626; border-color: #fecaca; background: #fef2f2;" onclick="kosongkanPertuduhanFE()">
+                🗑️ Kosongkan
+              </button>
+              <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;" onclick="cetakDokumenFolioE('pertuduhan')">
+                Cetak Pertuduhan
+              </button>
             </div>
           </div>
 
@@ -5868,8 +5875,52 @@ Portal rasmi : jtksm.mohr.gov.my
       };
     }
 
+    function segarkanDropdownKesalahanPertuduhanFE() {
+      const sel = document.getElementById("pilihKesalahanPertuduhanFE");
+      if (!sel) return;
+      const valLama = sel.value || "0";
+
+      if (!Array.isArray(senaraiKesalahanKS) || senaraiKesalahanKS.length === 0) {
+        sel.innerHTML = '<option value="0">-- Tiada Kesalahan Direkodkan di Butiran KS --</option>';
+        return;
+      }
+
+      sel.innerHTML = senaraiKesalahanKS
+        .map((k, idx) => `<option value="${idx}">${idx + 1}. ${escapeHtmlRp(k.seksyen)}</option>`)
+        .join("");
+
+      if (sel.querySelector(`option[value="${valLama}"]`)) {
+        sel.value = valLama;
+      } else {
+        sel.value = "0";
+      }
+    }
+
+    function tukarKesalahanPertuduhanFE(idxStr) {
+      const idx = parseInt(idxStr, 10) || 0;
+      const kes = senaraiKesalahanKS[idx] || senaraiKesalahanKS[0];
+      if (!kes) return;
+
+      const autoPadan = tentukanHukumanDanDendaAuto(kes.seksyen);
+      const hukumanTeks = (kes.hukuman || "").trim() || autoPadan.hukuman;
+      const dendaTeks = (kes.denda || "").trim() || autoPadan.denda;
+
+      const elHukumanFE = document.getElementById("hukumanPertuduhanFE");
+      const elDendaFE = document.getElementById("amaunDendaPertuduhanFE");
+      if (elHukumanFE) elHukumanFE.value = hukumanTeks;
+      if (elDendaFE) {
+        elDendaFE.value = dendaTeks;
+        elDendaFE.dataset.manualEdit = "false";
+      }
+
+      if (typeof simpanDataFolioE === "function") simpanDataFolioE();
+    }
+
     function segerakHukumanKeFolioE() {
-      const kesUtama = senaraiKesalahanKS[0];
+      segarkanDropdownKesalahanPertuduhanFE();
+      const selKes = document.getElementById("pilihKesalahanPertuduhanFE");
+      const idxAktif = selKes ? (parseInt(selKes.value, 10) || 0) : 0;
+      const kesUtama = senaraiKesalahanKS[idxAktif] || senaraiKesalahanKS[0];
       if (!kesUtama) return;
 
       const autoPadan = tentukanHukumanDanDendaAuto(kesUtama.seksyen);
@@ -5879,7 +5930,10 @@ Portal rasmi : jtksm.mohr.gov.my
       const elHukumanFE = document.getElementById("hukumanPertuduhanFE");
       const elDendaFE = document.getElementById("amaunDendaPertuduhanFE");
       if (elHukumanFE) elHukumanFE.value = hukumanTeks;
-      if (elDendaFE) elDendaFE.value = dendaTeks;
+      if (elDendaFE) {
+        elDendaFE.value = dendaTeks;
+        elDendaFE.dataset.manualEdit = "false";
+      }
 
       if (typeof simpanDataFolioE === "function") simpanDataFolioE();
     }
@@ -11084,8 +11138,13 @@ Portal rasmi : jtksm.mohr.gov.my
 
     function kumpulKonteksFolioE() {
       const ctxC = kumpulKonteksSistemUntukFolioC();
-      const kesUtama = senaraiKesalahanKS[0] || {};
+      const selKes = document.getElementById("pilihKesalahanPertuduhanFE");
+      const idxKesDipilih = selKes ? (parseInt(selKes.value, 10) || 0) : 0;
+      const kesUtama = senaraiKesalahanKS[idxKesDipilih] || senaraiKesalahanKS[0] || {};
       const seksyenPenuh = kesUtama.seksyen || "subseksyen 60A(3)(a), Akta Kerja 1955 [Akta 265]";
+      const teksKesalahanPertuduhan = kesUtama.perihal
+        ? bersihkanPerihalUntukFaktaKesFE(kesUtama.perihal)
+        : ctxC.teksKesalahan;
       const aktaNama = seksyenPenuh.match(/(Akta\s+[^(\[]+(?:\d{4})?(?:\s*\[Akta\s*\d+\])?)/i)?.[1] || "AKTA KERJA 1955";
       const aktaHeader = aktaNama.replace(/\s*\[Akta\s*\d+\]/i, "").trim().toUpperCase();
 
@@ -11123,6 +11182,7 @@ Portal rasmi : jtksm.mohr.gov.my
       return {
         ...ctxC,
         seksyenPenuh,
+        teksKesalahanPertuduhan,
         aktaHeader,
         pejabatUpper: pejabatRaw.toUpperCase(),
         alamatPejabat,
@@ -11132,6 +11192,20 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     function segarkanPilihanPekerjaFolioE() {
+      segarkanDropdownKesalahanPertuduhanFE();
+      const elDendaFE = document.getElementById("amaunDendaPertuduhanFE");
+      const selKes = document.getElementById("pilihKesalahanPertuduhanFE");
+      const idxKes = selKes ? (parseInt(selKes.value, 10) || 0) : 0;
+      const kesSemasa = senaraiKesalahanKS[idxKes] || senaraiKesalahanKS[0];
+      if (kesSemasa && elDendaFE && elDendaFE.dataset.manualEdit !== "true") {
+        const autoDenda = tentukanHukumanDanDendaAuto(kesSemasa.seksyen);
+        elDendaFE.value = (kesSemasa.denda || "").trim() || autoDenda.denda;
+        const elHukumanFE = document.getElementById("hukumanPertuduhanFE");
+        if (elHukumanFE) {
+          elHukumanFE.value = (kesSemasa.hukuman || "").trim() || autoDenda.hukuman;
+        }
+      }
+
       const sel = document.getElementById("pilihPekerjaPertuduhanFE");
       if (!sel) return;
       const valLama = sel.value;
@@ -11456,7 +11530,7 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
 
           <p style="text-align: justify; margin-bottom: 22px;">
-            Bahawa kamu pada ${tarikhKesTeks}, di ${tempatKes} sebagai majikan kepada ${namaPekerja}${idPekerja}, pekerja kamu, ${ctx.teksKesalahan} sebagaimana dikehendaki di bawah ${ctx.seksyenPenuh} dan demikian kamu telah melakukan satu kesalahan yang boleh dihukum bawah ${hukumanTeks}, apabila disabitkan, boleh didenda tidak melebihi ${amaunDenda}.
+            Bahawa kamu pada ${tarikhKesTeks}, di ${tempatKes} sebagai majikan kepada ${namaPekerja}${idPekerja}, pekerja kamu, ${ctx.teksKesalahanPertuduhan} sebagaimana dikehendaki di bawah ${ctx.seksyenPenuh} dan demikian kamu telah melakukan satu kesalahan yang boleh dihukum bawah ${hukumanTeks}, apabila disabitkan, boleh didenda tidak melebihi ${amaunDenda}.
           </p>
 
           <div style="margin-top: 18px;">
@@ -11768,6 +11842,7 @@ Portal rasmi : jtksm.mohr.gov.my
 
     function bacaDataFolioESemasa() {
       const inpTarikh = document.getElementById("tarikhPertuduhanFE");
+      const inpDenda = document.getElementById("amaunDendaPertuduhanFE");
       return {
         faktaKesHtml: document.getElementById("dokumenFaktaKesFE")?.innerHTML || "",
         pertuduhanHtml: document.getElementById("dokumenPertuduhanFE")?.innerHTML || "",
@@ -11776,8 +11851,10 @@ Portal rasmi : jtksm.mohr.gov.my
         tarikhPertuduhanManual: inpTarikh?.dataset.manualEdit === "true",
         tempatPertuduhan: document.getElementById("tempatPertuduhanFE")?.value || "",
         pekerjaPertuduhan: document.getElementById("pilihPekerjaPertuduhanFE")?.value || "0",
+        kesalahanPertuduhan: document.getElementById("pilihKesalahanPertuduhanFE")?.value || "0",
         hukumanPertuduhan: document.getElementById("hukumanPertuduhanFE")?.value || "",
-        amaunDendaPertuduhan: document.getElementById("amaunDendaPertuduhanFE")?.value || "",
+        amaunDendaPertuduhan: inpDenda?.value || "",
+        amaunDendaManual: inpDenda?.dataset.manualEdit === "true",
         jenisIzin: document.getElementById("jenisIzinFE")?.value || "dakwa",
         namaTpr: document.getElementById("namaTprFE")?.value || "",
         tarikhIzin: document.getElementById("tarikhIzinFE")?.value || "",
@@ -11800,13 +11877,25 @@ Portal rasmi : jtksm.mohr.gov.my
       if (fe.tempatPertuduhan !== undefined) document.getElementById("tempatPertuduhanFE").value = fe.tempatPertuduhan;
       if (fe.pekerjaPertuduhan !== undefined) document.getElementById("pilihPekerjaPertuduhanFE").value = fe.pekerjaPertuduhan;
       if (fe.hukumanPertuduhan !== undefined) document.getElementById("hukumanPertuduhanFE").value = fe.hukumanPertuduhan;
-      if (fe.amaunDendaPertuduhan !== undefined) document.getElementById("amaunDendaPertuduhanFE").value = fe.amaunDendaPertuduhan;
+
+      const inpDenda = document.getElementById("amaunDendaPertuduhanFE");
+      if (inpDenda) {
+        if (fe.amaunDendaPertuduhan !== undefined) inpDenda.value = fe.amaunDendaPertuduhan;
+        inpDenda.dataset.manualEdit = fe.amaunDendaManual ? "true" : "false";
+      }
+
       if (fe.jenisIzin !== undefined) document.getElementById("jenisIzinFE").value = fe.jenisIzin;
       if (fe.namaTpr !== undefined) muatkanSenaraiTprDatalist(fe.namaTpr);
       if (fe.tarikhIzin !== undefined) document.getElementById("tarikhIzinFE").value = fe.tarikhIzin;
       if (fe.daerahNegeriIzin !== undefined) document.getElementById("daerahNegeriIzinFE").value = fe.daerahNegeriIzin;
 
       segarkanPilihanPekerjaFolioE();
+      if (fe.kesalahanPertuduhan !== undefined) {
+        const selKes = document.getElementById("pilihKesalahanPertuduhanFE");
+        if (selKes && selKes.querySelector(`option[value="${fe.kesalahanPertuduhan}"]`)) {
+          selKes.value = fe.kesalahanPertuduhan;
+        }
+      }
     }
 
     function resetDataFolioE() {
