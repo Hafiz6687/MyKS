@@ -1147,19 +1147,18 @@ Portal rasmi : jtksm.mohr.gov.my
           <!-- BUTIR-BUTIR PENGADUAN -->
           <div class="form-group full-width" style="width: 100%;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; width: 100%;">
-              <label style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENGADUAN</label>
-              <button type="button" class="btn btn-outline" style="padding: 5px 12px; font-size: 12px;" onclick="kemaskiniButirPengaduanFA(true)">
-                🔄 Segerak Maklumat dari Sistem
+              <label for="butirPengaduanFA" style="font-size: 14px; font-weight: 700; color: #1e293b;">BUTIR-BUTIR PENGADUAN</label>
+              <button type="button" id="btnJanaDrafAduanFA" class="btn btn-outline" style="padding: 5px 12px; font-size: 12px;" onclick="janaDrafAduanFA()">
+                ✨ Jana Draf Aduan
               </button>
             </div>
             <textarea
               id="butirPengaduanFA"
               rows="6"
               style="width: 100%; max-width: 100%; display: block; line-height: 1.55; text-align: justify;"
+              placeholder="Taip butiran aduan di sini, atau klik butang 'Jana Draf Aduan' di atas untuk membina ayat laporan secara automatik dan kemas kini butiran aduan secara manual di ruangan tersebut sekiranya perlu."
               oninput="this.dataset.manualEdit = 'true';"
-            >Aduan kata—
-Pada 7 Oktober 2026, sebagai Ketua Pejabat Tenaga Kerja Kluang, Johor di Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ALPHA GUARD SECURITY SERVICES SDN. BHD. (No. Pendaftaran Syarikat: 199401010996 (296675-W)) yang beralamat di NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.
-Itu sahaja aduan saya.</textarea>
+            ></textarea>
 
             <div class="form-grid" style="align-items: center; margin-top: 8px;">
               <div></div>
@@ -6045,16 +6044,27 @@ Itu sahaja aduan saya.</textarea>
       segerakHukumanKeFolioE();
     }
 
-    // 7. Auto-Extract Maklumat Sistem ke BUTIR-BUTIR PENGADUAN (Folio A)
-    function kemaskiniButirPengaduanFA(paksaReset = false) {
+    // 7. Jana Draf Aduan dari Rekod Sistem ke BUTIR-BUTIR PENGADUAN (Folio A)
+    function janaDrafAduanFA() {
       const boxTeks = document.getElementById("butirPengaduanFA");
       if (!boxTeks) return;
-      if (boxTeks.dataset.manualEdit === "true" && !paksaReset) return;
-      if (paksaReset) boxTeks.dataset.manualEdit = "false";
+
+      // Tanya pengesahan jika ruang teks sudah berisi supaya kerja manual tidak terpadam tanpa sengaja
+      if (boxTeks.value.trim() !== "") {
+        const sahkan = confirm(
+          "Ruangan butiran aduan sudah mempunyai teks. Adakah anda pasti mahu menggantikannya dengan draf automatik daripada rekod sistem?"
+        );
+        if (!sahkan) return;
+      }
+
+      const tarikhAduanIso = document.getElementById("tarikhAduanPenerimaFA")?.value || "";
+      const tarikhAduanTeks = tarikhAduanIso
+        ? formatTarikhMelayuFE(tarikhAduanIso)
+        : "[Tarikh Aduan]";
 
       const jawatanVal =
         document.getElementById("jawatanPengaduFA")?.value.trim() ||
-        "Ketua Pejabat Tenaga Kerja Kluang";
+        "[Jawatan Pengadu]";
 
       const alamatKerjaGabung = [
         document.getElementById("alamatKerjaPengaduFA1")?.value.trim(),
@@ -6065,15 +6075,13 @@ Itu sahaja aduan saya.</textarea>
           document.getElementById("bandarKerjaPengaduFA")?.value.trim()
         ].filter(Boolean).join(" "),
         document.getElementById("negeriKerjaPengaduFA")?.value.trim()
-      ].filter(Boolean).join(", ") || "Pejabat Tenaga Kerja Kluang, Jalan Pejabat Kerajaan, 86000 Kluang, Johor";
+      ].filter(Boolean).join(", ") || "[Alamat Tempat Bekerja / Pejabat Pengadu]";
 
-      const namaOksVal =
-        document.getElementById("namaMajikanInput")?.value.trim().toUpperCase() ||
-        "ALPHA GUARD SECURITY SERVICES SDN. BHD.";
+      const namaOksRaw = document.getElementById("namaMajikanInput")?.value.trim() || "";
+      const namaOksVal = namaOksRaw ? namaOksRaw.toUpperCase() : "[Nama Syarikat OKS]";
 
-      const noPendOksVal =
-        document.getElementById("noDaftarOksKS")?.value.trim().toUpperCase() ||
-        "199401010996 (296675-W)";
+      const noPendOksRaw = document.getElementById("noDaftarOksKS")?.value.trim() || "";
+      const noPendOksVal = noPendOksRaw ? noPendOksRaw.toUpperCase() : "[No. Pendaftaran Syarikat]";
 
       const alamatOksGabung = [
         document.getElementById("alamatOksKS1")?.value.trim(),
@@ -6084,14 +6092,31 @@ Itu sahaja aduan saya.</textarea>
           document.getElementById("bandarOks1")?.value.trim()
         ].filter(Boolean).join(" "),
         document.getElementById("negeriOks1")?.value.trim()
-      ].filter(Boolean).join(", ").toUpperCase() ||
-        "NO. 13, BLOCK D2, PUSAT PERDAGANGAN ION MEDINI 2, PERSIARAN MEDINI SENRAL 5, BANDAR MEDINI ISKANDAR, 79250 ISKANDAR, JOHOR";
+      ].filter(Boolean).join(", ").toUpperCase() || "[Alamat Syarikat OKS]";
+
+      const senaraiKesalahanAyat = Array.isArray(senaraiKesalahanKS)
+        ? senaraiKesalahanKS
+            .map((k) => bersihkanPerihalUntukFaktaKesFE(k.perihal))
+            .filter(Boolean)
+        : [];
+      const butirKesalahanTeks =
+        senaraiKesalahanAyat.length > 0
+          ? senaraiKesalahanAyat.join(" dan ")
+          : "[nyatakan butiran kesalahan yang diadukan]";
 
       boxTeks.value =
         `Aduan kata—\n` +
-        `Pada 7 Oktober 2026, sebagai ${jawatanVal}, Johor di ${alamatKerjaGabung}, saya telah menerima maklumat daripada Pejabat Tenaga Kerja Johor Bahru melalui surat serahan pos yang mengandungi aduan berkaitan syarikat ${namaOksVal} (No. Pendaftaran Syarikat: ${noPendOksVal}) yang beralamat di ${alamatOksGabung} yang ada menjalankan kawalan keselamatan dengan menggajikan pekerja sebagai pengawal keselamatan di Taman Kluang Perdana Phase 1, Jalan 3 to Jalan 7, Taman Kluang Perdana, 86000 Kluang, Johor yang dikatakan gagal membayar kadar kerja lebih masa (OT) hari biasa kepada pekerja yang digajikan di tempat pekerjaan tersebut.\n` +
+        `Pada ${tarikhAduanTeks}, sebagai ${jawatanVal} di ${alamatKerjaGabung}, saya telah menerima maklumat daripada [Sumber Maklumat / Surat] yang mengandungi aduan berkaitan syarikat ${namaOksVal} (No. Pendaftaran Syarikat: ${noPendOksVal}) yang beralamat di ${alamatOksGabung} yang ada menjalankan aktiviti pekerjaan di [Lokasi Tempat Pekerjaan] yang dikatakan ${butirKesalahanTeks}.\n` +
         `Itu sahaja aduan saya.`;
+
+      boxTeks.dataset.manualEdit = "false";
+      boxTeks.focus();
+      tandakanStatusSimpanKS(true);
+      simpanDrafMenyeluruhKS();
     }
+
+    // Dikekalkan sebagai keserasian (no-op) supaya input medan lain tidak menimpa teks aduan secara senyap
+    function kemaskiniButirPengaduanFA() {}
 
     function cetakBorangAduanFA() {
       const noAduan = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
@@ -14749,8 +14774,8 @@ Itu sahaja aduan saya.</textarea>
 
       const elButir = document.getElementById("butirPengaduanFA");
       if (elButir) {
+        elButir.value = "";
         delete elButir.dataset.manualEdit;
-        kemaskiniButirPengaduanFA(true);
       }
 
       localStorage.removeItem(KEY_DRAF_MENYELURUH_KS);
