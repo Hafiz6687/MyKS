@@ -12829,11 +12829,15 @@ Itu sahaja aduan saya.</textarea>
     let penandaanFolioAktifCKS = "A";
 
     function binaJadualPenandaanHtml(tajukBesar, barisSenarai) {
-      const barisRowsHtml = barisSenarai
+      const senaraiPaparan = Array.isArray(barisSenarai) && barisSenarai.length > 0
+        ? barisSenarai
+        : [{ bilHtml: "<br>", tajukHtml: "<br>", kandunganHtml: "<br>" }];
+
+      const barisRowsHtml = senaraiPaparan
         .map(
           (b, idx) => `
           <tr>
-            <td style="border: 1px solid #000000; padding: 7px 8px; text-align: center; vertical-align: top;">${idx + 1}.</td>
+            <td style="border: 1px solid #000000; padding: 7px 8px; text-align: center; vertical-align: top;">${b.bilHtml !== undefined ? b.bilHtml : `${idx + 1}.`}</td>
             <td style="border: 1px solid #000000; padding: 7px 10px; text-align: left; vertical-align: top; line-height: 1.4;">${b.tajukHtml}</td>
             <td style="border: 1px solid #000000; padding: 7px 8px; text-align: center; vertical-align: top; min-height: 30px;">${b.kandunganHtml}</td>
           </tr>
@@ -12868,30 +12872,61 @@ Itu sahaja aduan saya.</textarea>
 
     function janaHtmlPenandaanFolioDariSistem(kodFolio) {
       if (kodFolio === "A") {
-        const namaPengaduRaw = document.getElementById("namaPengaduFA")?.value.trim() || "[Nama Pengadu]";
-        const noIdPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "[No. Kad Pengenalan]";
-        const teksPengadu = `Rakaman Percakapan: ${formatHurufTitleCaseKR(namaPengaduRaw)} (${noIdPengadu})`;
+        const barisA = [];
+        const namaPengaduRaw = document.getElementById("namaPengaduFA")?.value.trim() || "";
+        const noIdPengadu = document.getElementById("noIdPengaduFA")?.value.trim() || "";
+        const jawatanPengadu = document.getElementById("jawatanPengaduFA")?.value.trim() || "";
+        const namaPenerimaAduan = document.getElementById("namaPenerimaAduanFA")?.value.trim() || "";
+        const tarikhAduan = document.getElementById("tarikhAduanPenerimaFA")?.value.trim() || "";
+        const elButirPengaduan = document.getElementById("butirPengaduanFA");
+        const adaEditAduan = elButirPengaduan?.dataset.manualEdit === "true";
+        const bilQaPengadu = (rekodQaSaksi["pengadu"] || []).length;
 
-        const barisA = [
-          { tajukHtml: "Borang Pengaduan Jabatan Tenaga Kerja", kandunganHtml: "A" },
-          { tajukHtml: escapeHtmlRp(teksPengadu), kandunganHtml: "A1" }
-        ];
+        // 1. Borang Pengaduan Jabatan Tenaga Kerja (A) — hanya dipapar jika maklumat pengaduan/pengadu diisi
+        const adaMaklumatBorangAduan =
+          !!(namaPengaduRaw || noIdPengadu || jawatanPengadu || namaPenerimaAduan || tarikhAduan || adaEditAduan);
+        if (adaMaklumatBorangAduan) {
+          barisA.push({
+            tajukHtml: "Borang Pengaduan Jabatan Tenaga Kerja",
+            kandunganHtml: "A"
+          });
+        }
 
-        const namaS1Raw = document.getElementById("namaSaksiFA")?.value.trim() || "[Nama Saksi 1]";
-        const noIdS1 = document.getElementById("noIdSaksiFA")?.value.trim() || "[No. Kad Pengenalan]";
-        barisA.push({
-          tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${formatHurufTitleCaseKR(namaS1Raw)} (${noIdS1})`),
-          kandunganHtml: "A2"
-        });
+        // 2. Rakaman Percakapan Pengadu (A1) — hanya dipapar jika Pengadu atau Q&A Pengadu diisi
+        if (namaPengaduRaw || noIdPengadu || bilQaPengadu > 0) {
+          const namaP = namaPengaduRaw ? formatHurufTitleCaseKR(namaPengaduRaw) : "Pengadu";
+          const labelIdP = noIdPengadu ? ` (${noIdPengadu})` : "";
+          barisA.push({
+            tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaP}${labelIdP}`),
+            kandunganHtml: "A1"
+          });
+        }
+
+        // 3. Rakaman Percakapan Saksi 1..N (A2, A3, ...) — hanya dipapar jika Saksi berkaitan diisi
+        let kaunterSubA = 2;
+        const namaS1Raw = document.getElementById("namaSaksiFA")?.value.trim() || "";
+        const noIdS1 = document.getElementById("noIdSaksiFA")?.value.trim() || "";
+        const bilQaS1 = (rekodQaSaksi[1] || []).length;
+        if (namaS1Raw || noIdS1 || bilQaS1 > 0) {
+          const namaS1 = namaS1Raw ? formatHurufTitleCaseKR(namaS1Raw) : "Saksi 1";
+          const labelIdS1 = noIdS1 ? ` (${noIdS1})` : "";
+          barisA.push({
+            tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaS1}${labelIdS1}`),
+            kandunganHtml: `A${kaunterSubA++}`
+          });
+        }
 
         document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
-          const namaS = kad.querySelector('input[id^="namaSaksiFA_"]')?.value.trim();
-          const noIdS = kad.querySelector('input[id^="noIdSaksiFA_"]')?.value.trim();
-          if (namaS || noIdS) {
+          const inpNamaS = kad.querySelector('input[id^="namaSaksiFA_"]');
+          const idAsal = inpNamaS ? parseInt(inpNamaS.id.replace("namaSaksiFA_", ""), 10) : i + 2;
+          const namaS = inpNamaS?.value.trim() || "";
+          const noIdS = kad.querySelector('input[id^="noIdSaksiFA_"]')?.value.trim() || "";
+          const bilQaS = (rekodQaSaksi[idAsal] || []).length;
+          if (namaS || noIdS || bilQaS > 0) {
             const labelId = noIdS ? ` (${noIdS})` : "";
             barisA.push({
               tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${formatHurufTitleCaseKR(namaS || `Saksi ${i + 2}`)}${labelId}`),
-              kandunganHtml: `A${i + 3}`
+              kandunganHtml: `A${kaunterSubA++}`
             });
           }
         });
@@ -12901,18 +12936,29 @@ Itu sahaja aduan saya.</textarea>
 
       if (kodFolio === "B") {
         const barisB = [];
-        const namaW1Raw = document.getElementById("namaWakilOksFB")?.value.trim() || "[NAMA OKS / WAKIL OKS 1]";
-        barisB.push({
-          tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaW1Raw.toUpperCase()}`),
-          kandunganHtml: "B1"
-        });
+        let kaunterSubB = 1;
+
+        const namaW1Raw = document.getElementById("namaWakilOksFB")?.value.trim() || "";
+        const noIdW1 = document.getElementById("noIdWakilOksFB")?.value.trim() || "";
+        const bilQaW1 = (rekodQaSaksi["wakil_1"] || []).length;
+        if (namaW1Raw || noIdW1 || bilQaW1 > 0) {
+          const namaW1 = namaW1Raw ? namaW1Raw.toUpperCase() : "OKS / WAKIL OKS 1";
+          barisB.push({
+            tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaW1}`),
+            kandunganHtml: `B${kaunterSubB++}`
+          });
+        }
 
         document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
-          const namaW = kad.querySelector('input[id^="namaWakilOksFB_"]')?.value.trim();
-          if (namaW) {
+          const inpNamaW = kad.querySelector('input[id^="namaWakilOksFB_"]');
+          const idAsal = inpNamaW ? parseInt(inpNamaW.id.replace("namaWakilOksFB_", ""), 10) : i + 2;
+          const namaW = inpNamaW?.value.trim() || "";
+          const noIdW = kad.querySelector('input[id^="noIdWakilOksFB_"]')?.value.trim() || "";
+          const bilQaW = (rekodQaSaksi[`wakil_${idAsal}`] || []).length;
+          if (namaW || noIdW || bilQaW > 0) {
             barisB.push({
-              tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${namaW.toUpperCase()}`),
-              kandunganHtml: `B${i + 2}`
+              tajukHtml: escapeHtmlRp(`Rakaman Percakapan: ${(namaW || `OKS / WAKIL OKS ${i + 2}`).toUpperCase()}`),
+              kandunganHtml: `B${kaunterSubB++}`
             });
           }
         });
@@ -12921,32 +12967,59 @@ Itu sahaja aduan saya.</textarea>
       }
 
       if (kodFolio === "C") {
-        return binaJadualPenandaanHtml("FOLIO C", [
-          { tajukHtml: "Diari Siasatan Pegawai Penyiasat", kandunganHtml: "C1" }
-        ]);
+        const barisC = Array.isArray(senaraiButiranFolioC) && senaraiButiranFolioC.length > 0
+          ? [{ tajukHtml: "Diari Siasatan Pegawai Penyiasat", kandunganHtml: "C1" }]
+          : [];
+        return binaJadualPenandaanHtml("FOLIO C", barisC);
       }
 
       if (kodFolio === "D") {
         const dokSokongan = senaraiDokumenFolioD.filter((d) => d.sokonganKS);
         const sumberDok = dokSokongan.length > 0 ? dokSokongan : senaraiDokumenFolioD;
-        const barisD = sumberDok.length > 0
-          ? sumberDok.map((d, idx) => ({
-              tajukHtml: escapeHtmlRp(formatHurufTitleCaseKR(d.namaDokumen)),
-              kandunganHtml: `D${idx + 1}`
-            }))
-          : [{ tajukHtml: "[Tiada dokumen Sokongan KS direkodkan di Folio D]", kandunganHtml: "D1" }];
+        const barisD = sumberDok.map((d, idx) => ({
+          tajukHtml: escapeHtmlRp(formatHurufTitleCaseKR(d.namaDokumen)),
+          kandunganHtml: `D${idx + 1}`
+        }));
 
         return binaJadualPenandaanHtml("FOLIO D", barisD);
       }
 
-      // Folio X (Ruangan Kandungan dikosongkan dan boleh diedit terus oleh pengguna)
-      const jenisIzin = document.getElementById("jenisIzinFE")?.value || "dakwa";
-      const labelIzin = jenisIzin === "kompaun" ? "Izin Mengkompaun" : "Izin Mendakwa";
-      return binaJadualPenandaanHtml("FOLIO X", [
-        { tajukHtml: "Pertuduhan", kandunganHtml: "<br>" },
-        { tajukHtml: "Fakta Kes", kandunganHtml: "<br>" },
-        { tajukHtml: escapeHtmlRp(labelIzin), kandunganHtml: "<br>" }
-      ]);
+      // Folio X — hanya paparkan item yang telah dijana/disunting oleh pengguna
+      const barisX = [];
+      const elPertuduhan = document.getElementById("dokumenPertuduhanFE");
+      const teksPertuduhan = (elPertuduhan?.innerText || "").trim();
+      const adaPertuduhan =
+        !!elPertuduhan &&
+        !teksPertuduhan.includes('Klik butang "⚡ Jana Draf Pertuduhan"') &&
+        teksPertuduhan.replace(/[\s\-PP LAWAN]/g, "") !== "";
+      if (adaPertuduhan) {
+        barisX.push({ tajukHtml: "Pertuduhan", kandunganHtml: "<br>" });
+      }
+
+      const elFakta = document.getElementById("dokumenFaktaKesFE");
+      const teksFakta = (elFakta?.innerText || "").trim();
+      const adaFakta =
+        !!elFakta &&
+        !teksFakta.includes('Klik butang "⚡ Jana Draf Fakta Kes"') &&
+        teksFakta !== "FAKTA KES" &&
+        teksFakta !== "";
+      if (adaFakta) {
+        barisX.push({ tajukHtml: "Fakta Kes", kandunganHtml: "<br>" });
+      }
+
+      const elIzin = document.getElementById("dokumenIzinFE");
+      const teksIzin = (elIzin?.innerText || "").trim();
+      const adaIzin =
+        !!elIzin &&
+        !teksIzin.includes('Klik "⚡ Jana Draf Izin"') &&
+        teksIzin !== "";
+      if (adaIzin) {
+        const jenisIzin = document.getElementById("jenisIzinFE")?.value || "dakwa";
+        const labelIzin = jenisIzin === "kompaun" ? "Izin Mengkompaun" : "Izin Mendakwa";
+        barisX.push({ tajukHtml: escapeHtmlRp(labelIzin), kandunganHtml: "<br>" });
+      }
+
+      return binaJadualPenandaanHtml("FOLIO X", barisX);
     }
 
     function bukaModalPenandaanFolioCKS(kodFolio) {
