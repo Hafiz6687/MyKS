@@ -13810,64 +13810,64 @@ Portal rasmi : jtksm.mohr.gov.my
         .join("");
 
       return `
-        <table class="doc-master-table">
-          <tbody>
-            <tr>
-              <td>
-                <div style="text-align: right; font-style: italic; font-size: 9pt; color: #374151; margin-bottom: 6px;">JTK SM (Pengaduan)</div>
-                <div style="display: flex; justify-content: center; align-items: center; margin: 2px auto 8px auto;">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 100px; height: auto; display: block;" onerror="this.style.display='none'" />
-                </div>
-                <div style="text-align: center; font-size: 10.5pt; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.02em;">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
+        <div class="running-footer-aduan">
+          <div class="sig-grid-aduan">
+            <div>
+              <div class="sig-line"></div>
+              <div>Tandatangan Pengadu</div>
+              <div class="sig-subname">${escapeHtmlRp(namaPengadu)}</div>
+            </div>
+            <div>
+              <div class="sig-line"></div>
+              <div>Tandatangan Jurubahasa</div>
+            </div>
+            <div>
+              <div class="sig-line"></div>
+              <div>Tandatangan Penerima</div>
+              <div class="sig-subname">${escapeHtmlRp(namaPenerima)}</div>
+            </div>
+          </div>
+        </div>
 
-                <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
-                  <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
-                  <tr><td class="lbl-italic">No. Aduan</td><td>${escapeHtmlRp(noAduan)}</td><td class="lbl-italic">Tarikh Aduan</td><td>${escapeHtmlRp(tarikhAduan)}</td></tr>
-                  <tr><td class="lbl-italic">Tempat Pengaduan</td><td>${escapeHtmlRp(tempatPengaduan)}</td><td class="lbl-italic">Masa Aduan</td><td>${escapeHtmlRp(masaAduan)}</td></tr>
-                  <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADU</td></tr>
-                  <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPengadu)}</td></tr>
-                  <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPengadu)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPengadu)}</td></tr>
-                  <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPengadu)}</td></tr>
-                  <tr><td class="lbl-italic" style="border-bottom: none;">Alamat Rumah</td><td colspan="3" style="border-bottom: none;">${escapeHtmlRp(alamatRumahPengadu)}</td></tr>
-                </table>
+        <div style="text-align: right; font-style: italic; font-size: 9pt; color: #374151; margin-bottom: 6px;">JTK SM (Pengaduan)</div>
+        <div style="display: flex; justify-content: center; align-items: center; margin: 2px auto 8px auto;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 100px; height: auto; display: block;" onerror="this.style.display='none'" />
+        </div>
+        <div style="text-align: center; font-size: 10.5pt; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.02em;">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
 
-                <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
-                  <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 9%;"><col style="width: 31%;"></colgroup>
-                  <tr>
-                    <td class="lbl-italic" style="border-bottom: none;">No. Telefon Pejabat</td>
-                    <td style="border-bottom: none;">${escapeHtmlRp(telPengadu)}</td>
-                    <td class="lbl-italic" style="border-bottom: none;">E-mel</td>
-                    <td style="border-bottom: none;">${escapeHtmlRp(emelPengadu)}</td>
-                  </tr>
-                </table>
-
-                <table class="aduan-table" style="table-layout: fixed;">
-                  <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
-                  <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENERIMA ADUAN</td></tr>
-                  <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPenerima)}</td></tr>
-                  <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPenerima)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPenerima)}</td></tr>
-                  <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPenerima)}</td></tr>
-                  <tr><td class="lbl-italic">Alamat Rumah</td><td colspan="3">${escapeHtmlRp(alamatRumahPenerima)}</td></tr>
-                  <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADUAN</td></tr>
-                  <tr><td colspan="4" class="aduan-body-cell">${barisAduanHtml}</td></tr>
-                </table>
-
-                <div style="font-style: italic; font-size: 8.5pt; color: #374151; margin-top: 10px;">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <td style="padding-top: 28px;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; text-align: center; font-size: 8.5pt; color: #374151;">
-                  <div><div style="border-top: 1px dotted #374151; margin-bottom: 4px;"></div><div>Tandatangan Pengadu</div><div style="margin-top: 2px;">${escapeHtmlRp(namaPengadu)}</div></div>
-                  <div><div style="border-top: 1px dotted #374151; margin-bottom: 4px;"></div><div>Tandatangan Jurubahasa</div></div>
-                  <div><div style="border-top: 1px dotted #374151; margin-bottom: 4px;"></div><div>Tandatangan Penerima</div><div style="margin-top: 2px;">${escapeHtmlRp(namaPenerima)}</div></div>
-                </div>
-              </td>
-            </tr>
-          </tfoot>
+        <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
+          <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
+          <tr><td class="lbl-italic">No. Aduan</td><td>${escapeHtmlRp(noAduan)}</td><td class="lbl-italic">Tarikh Aduan</td><td>${escapeHtmlRp(tarikhAduan)}</td></tr>
+          <tr><td class="lbl-italic">Tempat Pengaduan</td><td>${escapeHtmlRp(tempatPengaduan)}</td><td class="lbl-italic">Masa Aduan</td><td>${escapeHtmlRp(masaAduan)}</td></tr>
+          <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADU</td></tr>
+          <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPengadu)}</td></tr>
+          <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPengadu)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPengadu)}</td></tr>
+          <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPengadu)}</td></tr>
+          <tr><td class="lbl-italic" style="border-bottom: none;">Alamat Rumah</td><td colspan="3" style="border-bottom: none;">${escapeHtmlRp(alamatRumahPengadu)}</td></tr>
         </table>
+
+        <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
+          <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 9%;"><col style="width: 31%;"></colgroup>
+          <tr>
+            <td class="lbl-italic" style="border-bottom: none;">No. Telefon Pejabat</td>
+            <td style="border-bottom: none;">${escapeHtmlRp(telPengadu)}</td>
+            <td class="lbl-italic" style="border-bottom: none;">E-mel</td>
+            <td style="border-bottom: none;">${escapeHtmlRp(emelPengadu)}</td>
+          </tr>
+        </table>
+
+        <table class="aduan-table" style="table-layout: fixed;">
+          <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
+          <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENERIMA ADUAN</td></tr>
+          <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPenerima)}</td></tr>
+          <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPenerima)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPenerima)}</td></tr>
+          <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPenerima)}</td></tr>
+          <tr><td class="lbl-italic">Alamat Rumah</td><td colspan="3">${escapeHtmlRp(alamatRumahPenerima)}</td></tr>
+          <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADUAN</td></tr>
+          <tr><td colspan="4" class="aduan-body-cell">${barisAduanHtml}</td></tr>
+        </table>
+
+        <div style="font-style: italic; font-size: 8.5pt; color: #374151; margin-top: 10px;">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
       `;
     }
 
@@ -14059,32 +14059,28 @@ Portal rasmi : jtksm.mohr.gov.my
         .join("");
 
       return `
+        <div class="running-footer-rp">
+          <table class="sig-table">
+            <colgroup><col style="width: 37%;" /><col style="width: 26%;" /><col style="width: 37%;" /></colgroup>
+            <tr>
+              <td><div class="sig-line"></div><div class="sig-label">Tandatangan Orang Yang Diperiksa</div><div class="sig-name">${escapeHtmlRp(profil.nama)}</div></td>
+              <td><div class="sig-line"></div><div class="sig-label">Tandatangan Jurubahasa</div></td>
+              <td><div class="sig-line"></div><div class="sig-label">Tandatangan Pegawai Yang Memeriksa</div><div class="sig-name">${escapeHtmlRp(profil.pegawaiMemeriksa)}</div></td>
+            </tr>
+          </table>
+          <div style="text-align: right; font-size: 9pt; font-weight: 700; color: #4b5563; margin-top: 6px; padding-right: 4px;">SULIT</div>
+        </div>
+
         <table class="doc-master-table">
           <thead>
             <tr>
               <td>
-                <div style="padding-bottom: 8px; font-style: italic; font-weight: 700; text-decoration: underline; color: #374151; font-size: 9.5pt;">
+                <div style="padding-top: 3mm; padding-bottom: 10px; font-style: italic; font-weight: 700; text-decoration: underline; color: #374151; font-size: 9.5pt;">
                   Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:
                 </div>
               </td>
             </tr>
           </thead>
-
-          <tfoot>
-            <tr>
-              <td style="padding-top: 12px;">
-                <table class="sig-table">
-                  <colgroup><col style="width: 37%;" /><col style="width: 26%;" /><col style="width: 37%;" /></colgroup>
-                  <tr>
-                    <td><div class="sig-line"></div><div class="sig-label">Tandatangan Orang Yang Diperiksa</div><div class="sig-name">${escapeHtmlRp(profil.nama)}</div></td>
-                    <td><div class="sig-line"></div><div class="sig-label">Tandatangan Jurubahasa</div></td>
-                    <td><div class="sig-line"></div><div class="sig-label">Tandatangan Pegawai Yang Memeriksa</div><div class="sig-name">${escapeHtmlRp(profil.pegawaiMemeriksa)}</div></td>
-                  </tr>
-                </table>
-                <div style="text-align: right; font-size: 9pt; font-weight: 700; color: #4b5563; margin-top: 4px;">SULIT</div>
-              </td>
-            </tr>
-          </tfoot>
 
           <tbody>
             <tr>
@@ -14098,10 +14094,10 @@ Portal rasmi : jtksm.mohr.gov.my
                   </div>
 
                   <table class="info-box">
-                    <tr><td style="width: 22%;">Pejabat JTK</td><td style="width: 38%;">: ${escapeHtmlRp(pejabatJtk)}</td><td style="width: 15%;">No. Aduan</td><td style="width: 25%;">: ${escapeHtmlRp(noAduan)}</td></tr>
+                    <tr><td style="width: 19%;">Pejabat JTK</td><td style="width: 39%;">: ${escapeHtmlRp(pejabatJtk)}</td><td style="width: 16%;">No. Aduan</td><td style="width: 26%;">: ${escapeHtmlRp(noAduan)}</td></tr>
                     <tr><td>Nama Orang Diperiksa</td><td>: ${escapeHtmlRp(profil.nama)}</td><td class="v-left">Jantina</td><td>: ${escapeHtmlRp(profil.jantina)}</td></tr>
-                    <tr><td>No. Kad Pengenalan</td><td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td><td class="v-left">Bangsa</td><td>: ${escapeHtmlRp(profil.bangsa)}</td></tr>
-                    <tr><td>Warganegara</td><td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td><td class="v-left">Umur</td><td>: ${escapeHtmlRp(profil.umur)}</td></tr>
+                    <tr><td>No. Kad Pengenalan</td><td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td><td class="v-left">Bangsa</td><td>: ${escapeHtmlRp(profil.bangsa)}</td></tr>
+                    <tr><td>Warganegara</td><td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td><td class="v-left">Umur</td><td>: ${escapeHtmlRp(profil.umur)}</td></tr>
                     <tr><td>Tempat Lahir</td><td colspan="3">: ${escapeHtmlRp(infoMyKad.tempatLahir)}</td></tr>
                     <tr><td>Pekerjaan</td><td colspan="3">: ${escapeHtmlRp(profil.pekerjaan)}</td></tr>
                     <tr><td>Majikan</td><td colspan="3">: ${escapeHtmlRp(profil.majikan)}</td></tr>
@@ -14111,13 +14107,13 @@ Portal rasmi : jtksm.mohr.gov.my
                     <tr><td>Alamat Bapa/Waris</td><td colspan="2">: ${escapeHtmlRp(profil.alamatWaris)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telWaris)}</td></tr>
                     <tr><td colspan="4">Pegawai Yang Memeriksa : ${escapeHtmlRp(profil.pegawaiMemeriksa)}</td></tr>
                     <tr><td colspan="4">Tempat &nbsp;&nbsp; : ${escapeHtmlRp(profil.tempatPeriksa)}</td></tr>
-                    <tr><td>Pada</td><td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; Jam : ${escapeHtmlRp(masaMulaPaparan)}</td><td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td><td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td></tr>
+                    <tr><td>Pada</td><td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam &nbsp;&nbsp;: ${escapeHtmlRp(masaMulaPaparan)}</td><td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td><td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td></tr>
                     <tr><td>Nama Jurubahasa</td><td>: ${escapeHtmlRp(profil.namaJurubahasa)}</td></tr>
-                    <tr><td>Dari Bahasa</td><td>: ${escapeHtmlRp(profil.dariBahasa)}</td><td class="v-left" colspan="2">Kepada Bahasa : ${escapeHtmlRp(profil.kepadaBahasa)}</td></tr>
+                    <tr><td>Dari Bahasa</td><td>: ${escapeHtmlRp(profil.dariBahasa)}</td><td class="v-left" colspan="2">Kepada Bahasa &nbsp;&nbsp; : ${escapeHtmlRp(profil.kepadaBahasa)}</td></tr>
                     <tr>
                       <td colspan="4" style="padding: 5px 7px;">
                         <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)}:</div>
-                        <div style="font-weight: 700; text-align: justify; margin: 5px 16px 3px 22px; line-height: 1.32;">
+                        <div style="font-weight: 700; text-align: justify; margin: 5px 18px 3px 26px; line-height: 1.32;">
                           Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
                         </div>
                       </td>
@@ -14134,7 +14130,7 @@ Portal rasmi : jtksm.mohr.gov.my
 
                 ${senaraiQaHtml}
 
-                <div style="page-break-inside: avoid; break-inside: avoid; margin-top: 8px;">
+                <div style="page-break-inside: avoid; break-inside: avoid; margin-top: 6px;">
                   <div style="text-align: center; margin: 10px 0; font-size: 9.5pt;">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</div>
                   <table class="qa-block-table">
                     <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</td></tr>
@@ -14247,40 +14243,35 @@ Portal rasmi : jtksm.mohr.gov.my
       ].filter(Boolean).map((l) => escapeHtmlRp(l)).join("<br>");
 
       return `
-        <table class="doc-master-table">
-          <tbody>
-            <tr>
-              <td>
-                <div style="text-align: center; margin-bottom: 8px;">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 82px; height: auto; display: inline-block;" onerror="this.style.display='none'" />
-                </div>
-                <div style="text-align: center; margin-bottom: 14px;">
-                  <div style="font-weight: 700; font-size: 10.5pt; text-decoration: underline;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
-                  <div style="font-weight: 700; font-size: 10.5pt; text-decoration: underline;">(KEMENTERIAN SUMBER MANUSIA)</div>
-                  <div style="font-weight: 700; font-size: 13pt; margin-top: 12px; letter-spacing: 0.03em;">BORANG BONGKAR</div>
-                </div>
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt; font-weight: 700;">
-                  <tr><td style="width: 215px; padding: 3px 0; border: none;">PEJABAT TENAGA KERJA:</td><td style="padding: 3px 0; border: none;">${escapeHtmlRp(pejabatTeks)}</td></tr>
-                  <tr><td style="padding: 3px 0; border: none;">NAMA MAJIKAN/SYARIKAT:</td><td style="padding: 3px 0; border: none;">${escapeHtmlRp(namaOksTeks)}</td></tr>
-                </table>
-                <table class="bongkar-print-table">
-                  <thead><tr><th style="width: 48px;">BIL</th><th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th><th style="width: 105px;">BILANGAN DOKUMEN</th><th style="width: 165px;">CATATAN</th></tr></thead>
-                  <tbody>${barisJadualHtml || '<tr><td colspan="4" style="text-align: center;">Tiada dokumen Sokongan KS direkodkan.</td></tr>'}</tbody>
-                </table>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <td style="padding-top: 32px;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 44px; font-size: 9pt; color: #334155;">
-                  <div><div style="font-weight: 700; margin-bottom: 34px; color: #1e293b; text-align: center;">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div><div style="border-top: 1px dotted #334155; padding-top: 5px; text-align: center; line-height: 1.4;">${butiranPenyerahHtml}</div></div>
-                  <div><div style="font-weight: 700; margin-bottom: 34px; color: #1e293b; text-align: center;">DISERAH KEPADA/ DIAMBIL OLEH:</div><div style="border-top: 1px dotted #334155; padding-top: 5px; text-align: center; line-height: 1.4;">${butiranPenerimaHtml}</div></div>
-                </div>
-                <div style="text-align: right; font-weight: 700; font-size: 9.5pt; color: #000000; margin-top: 14px;">SULIT</div>
-              </td>
-            </tr>
-          </tfoot>
+        <div class="running-footer-bongkar">
+          <div class="sig-grid-bongkar">
+            <div>
+              <div class="sig-heading">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div>
+              <div class="sig-details">${butiranPenyerahHtml}</div>
+            </div>
+            <div>
+              <div class="sig-heading">DISERAH KEPADA/ DIAMBIL OLEH:</div>
+              <div class="sig-details">${butiranPenerimaHtml}</div>
+            </div>
+          </div>
+          <div class="sulit-bottom">SULIT</div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 8px;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 82px; height: auto; display: inline-block;" onerror="this.style.display='none'" />
+        </div>
+        <div style="text-align: center; margin-bottom: 14px;">
+          <div style="font-weight: 700; font-size: 10.5pt; text-decoration: underline;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
+          <div style="font-weight: 700; font-size: 10.5pt; text-decoration: underline;">(KEMENTERIAN SUMBER MANUSIA)</div>
+          <div style="font-weight: 700; font-size: 13pt; margin-top: 12px; letter-spacing: 0.03em;">BORANG BONGKAR</div>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt; font-weight: 700;">
+          <tr><td style="width: 215px; padding: 3px 0; border: none;">PEJABAT TENAGA KERJA:</td><td style="padding: 3px 0; border: none;">${escapeHtmlRp(pejabatTeks)}</td></tr>
+          <tr><td style="padding: 3px 0; border: none;">NAMA MAJIKAN/SYARIKAT:</td><td style="padding: 3px 0; border: none;">${escapeHtmlRp(namaOksTeks)}</td></tr>
+        </table>
+        <table class="bongkar-print-table">
+          <thead><tr><th style="width: 48px;">BIL</th><th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th><th style="width: 105px;">BILANGAN DOKUMEN</th><th style="width: 165px;">CATATAN</th></tr></thead>
+          <tbody>${barisJadualHtml || '<tr><td colspan="4" style="text-align: center;">Tiada dokumen Sokongan KS direkodkan.</td></tr>'}</tbody>
         </table>
       `;
     }
@@ -14354,10 +14345,43 @@ Portal rasmi : jtksm.mohr.gov.my
             @page krPage { size: A4 portrait; margin: 20mm 22mm; }
             @page am6Page { size: A4 portrait; margin: 15mm 15mm 15mm 20mm; }
             @page penandaanPage { size: A4 portrait; margin: 22mm 20mm; }
-            @page aduanPage { size: A4 portrait; margin: 15mm 25mm; }
-            @page rpPage { size: A4 portrait; margin: 15mm 25mm; }
+            @page aduanPage {
+              size: A4 portrait;
+              margin: 15mm 25mm 34mm 25mm;
+              @bottom-center {
+                content: element(aduanFooter);
+                width: 100%;
+                vertical-align: top;
+              }
+            }
+            @page rpPage {
+              size: A4 portrait;
+              margin: 15mm 25mm 34mm 25mm;
+              @top-left {
+                content: "SULIT";
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 9pt;
+                font-weight: 700;
+                color: #4b5563;
+                vertical-align: bottom;
+                padding-bottom: 3mm;
+              }
+              @bottom-center {
+                content: element(rpFooter);
+                width: 100%;
+                vertical-align: top;
+              }
+            }
             @page diariPage { size: A4 portrait; margin: 18mm 20mm; }
-            @page bongkarPage { size: A4 portrait; margin: 15mm 18mm 14mm 18mm; }
+            @page bongkarPage {
+              size: A4 portrait;
+              margin: 15mm 18mm 46mm 18mm;
+              @bottom-center {
+                content: element(bongkarFooter);
+                width: 100%;
+                vertical-align: top;
+              }
+            }
             @page folioXPage { size: A4 portrait; margin: 22mm 25mm; }
             @page baPage { size: A4 portrait; margin: 16mm 18mm; }
 
@@ -14379,7 +14403,7 @@ Portal rasmi : jtksm.mohr.gov.my
               break-after: page;
             }
 
-            /* 1. MUKA DEPAN KS */
+            /* 1. MUKA DEPAN KS (TIADA PAGE FOOTER) */
             .sec-md {
               page: mdPage;
               font-family: "Times New Roman", Times, serif;
@@ -14390,7 +14414,7 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-md table.md-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
             .sec-md table.md-table tr { page-break-inside: avoid; break-inside: avoid; }
 
-            /* 2. KETERANGAN RINGKAS */
+            /* 2. KETERANGAN RINGKAS (TIADA PAGE FOOTER) */
             .sec-kr {
               page: krPage;
               font-family: Arial, Helvetica, sans-serif;
@@ -14404,7 +14428,7 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-kr .fakta-para:last-child { margin-bottom: 0; }
             .sec-kr .sig-wrap { page-break-inside: avoid; break-inside: avoid; }
 
-            /* 3. KERTAS MINIT AM 6 (OC & TPR) */
+            /* 3. KERTAS MINIT AM 6 — OC & TPR (TIADA PAGE FOOTER) */
             .sec-am6 {
               page: am6Page;
               font-family: Arial, Helvetica, sans-serif;
@@ -14413,7 +14437,7 @@ Portal rasmi : jtksm.mohr.gov.my
             }
             .sec-am6 .am6-sheet { width: 100%; }
 
-            /* 4. DOKUMEN PENANDAAN FOLIO */
+            /* 4. DOKUMEN PENANDAAN FOLIO (TIADA PAGE FOOTER) */
             .sec-penandaan {
               page: penandaanPage;
               font-family: Arial, Helvetica, sans-serif;
@@ -14425,21 +14449,28 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-penandaan table.penandaan-table td { border: 1px solid #000000; }
             .sec-penandaan table.penandaan-table tr { page-break-inside: avoid; break-inside: avoid; }
 
-            /* JADUAL INDUK DOKUMEN BERBILANG HALAMAN (ADUAN, RP, BONGKAR) */
-            table.doc-master-table { width: 100%; border-collapse: collapse; border: none; }
-            table.doc-master-table > thead { display: table-header-group; }
-            table.doc-master-table > tfoot { display: table-footer-group; }
-            table.doc-master-table > thead > tr > td,
-            table.doc-master-table > tbody > tr > td,
-            table.doc-master-table > tfoot > tr > td { border: none; padding: 0; vertical-align: top; }
-
-            /* 5. BORANG PENGADUAN */
+            /* 5. BORANG PENGADUAN (RUNNING PAGE FOOTER DI BAWAH HALAMAN A4) */
             .sec-aduan {
               page: aduanPage;
               font-family: Arial, Helvetica, sans-serif;
               font-size: 9.5pt;
               line-height: 1.38;
             }
+            .running-footer-aduan {
+              position: running(aduanFooter);
+              width: 100%;
+              padding-top: 6px;
+            }
+            .sig-grid-aduan {
+              display: grid;
+              grid-template-columns: 1fr 1fr 1fr;
+              gap: 28px;
+              text-align: center;
+              font-size: 8.5pt;
+              color: #374151;
+            }
+            .sig-grid-aduan .sig-line { border-top: 1px dotted #374151; margin-top: 18px; margin-bottom: 4px; height: 1px; }
+            .sig-grid-aduan .sig-subname { margin-top: 2px; line-height: 1.25; }
             .sec-aduan table.aduan-table { width: 100%; border-collapse: collapse; border: 1px solid #000000; font-size: 9.5pt; }
             .sec-aduan table.aduan-table td { border: 1px solid #000000; padding: 4.5px 7px; vertical-align: middle; }
             .sec-aduan .lbl-italic { font-style: italic; }
@@ -14448,14 +14479,28 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-aduan .aduan-para { text-align: justify; line-height: 1.75; margin-bottom: 6px; }
             .sec-aduan .aduan-para:last-child { margin-bottom: 0; }
 
-            /* 6. RAKAMAN PERCAKAPAN (RP) */
+            /* 6. RAKAMAN PERCAKAPAN — RP (RUNNING PAGE FOOTER DI BAWAH HALAMAN A4) */
             .sec-rp {
               page: rpPage;
               font-family: Arial, Helvetica, sans-serif;
               font-size: 9.5pt;
               line-height: 1.35;
             }
-            .sec-rp .page1-cover { position: relative; z-index: 5; background: #ffffff; margin-top: -26px; padding-top: 2px; }
+            .running-footer-rp {
+              position: running(rpFooter);
+              width: 100%;
+              padding-top: 4px;
+            }
+            .running-footer-rp table.sig-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; color: #374151; }
+            .running-footer-rp table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
+            .running-footer-rp .sig-line { border-top: 1px dotted #374151; margin-top: 18px; margin-bottom: 4px; height: 1px; }
+            .running-footer-rp .sig-label { white-space: nowrap; }
+            .running-footer-rp .sig-name { margin-top: 2px; line-height: 1.25; }
+            .sec-rp table.doc-master-table { width: 100%; border-collapse: collapse; border: none; }
+            .sec-rp table.doc-master-table > thead { display: table-header-group; }
+            .sec-rp table.doc-master-table > thead > tr > td,
+            .sec-rp table.doc-master-table > tbody > tr > td { border: none; padding: 0; vertical-align: top; }
+            .sec-rp .page1-cover { position: relative; z-index: 5; background: #ffffff; margin-top: -28px; padding-top: 4px; }
             .sec-rp table.info-box { width: 100%; border-collapse: collapse; border: 1px solid #000000; margin-bottom: 10px; font-size: 9pt; page-break-inside: avoid; break-inside: avoid; }
             .sec-rp table.info-box td { border-top: 1px solid #000000; border-bottom: 1px solid #000000; padding: 3.5px 6px; vertical-align: top; }
             .sec-rp .v-left { border-left: 1px solid #000000; }
@@ -14464,13 +14509,8 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-rp .qa-prefix { width: 24px; }
             .sec-rp .qa-colon { width: 14px; }
             .sec-rp .qa-text { text-align: justify; }
-            .sec-rp table.sig-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; color: #374151; }
-            .sec-rp table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
-            .sec-rp .sig-line { border-top: 1px dotted #374151; margin-top: 22px; margin-bottom: 4px; height: 1px; }
-            .sec-rp .sig-label { white-space: nowrap; }
-            .sec-rp .sig-name { margin-top: 2px; line-height: 1.25; }
 
-            /* 7. DIARI SIASATAN (FOLIO C) */
+            /* 7. DIARI SIASATAN — FOLIO C (TIADA PAGE FOOTER) */
             .sec-diari {
               page: diariPage;
               font-family: Arial, Helvetica, sans-serif;
@@ -14482,20 +14522,35 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-diari table.diari-print-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
             .sec-diari table.diari-print-table tr { page-break-inside: avoid; break-inside: avoid; }
 
-            /* 8. BORANG BONGKAR (FOLIO D) */
+            /* 8. BORANG BONGKAR — FOLIO D (RUNNING PAGE FOOTER DI BAWAH HALAMAN A4) */
             .sec-bongkar {
               page: bongkarPage;
               font-family: Arial, Helvetica, sans-serif;
               font-size: 10pt;
               line-height: 1.38;
             }
+            .running-footer-bongkar {
+              position: running(bongkarFooter);
+              width: 100%;
+              padding-top: 6px;
+            }
+            .sig-grid-bongkar {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 44px;
+              font-size: 9pt;
+              color: #334155;
+            }
+            .sig-grid-bongkar .sig-heading { font-weight: 700; margin-bottom: 28px; color: #1e293b; text-align: center; }
+            .sig-grid-bongkar .sig-details { border-top: 1px dotted #334155; padding-top: 5px; text-align: center; line-height: 1.4; }
+            .running-footer-bongkar .sulit-bottom { text-align: right; font-weight: 700; font-size: 9.5pt; color: #000000; margin-top: 10px; }
             .sec-bongkar table.bongkar-print-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
             .sec-bongkar table.bongkar-print-table thead { display: table-header-group; }
             .sec-bongkar table.bongkar-print-table tr { page-break-inside: avoid; break-inside: avoid; }
             .sec-bongkar table.bongkar-print-table th { border: 1px solid #000000; padding: 7px 8px; font-weight: 700; text-align: center; background: #ffffff; color: #000000; }
             .sec-bongkar table.bongkar-print-table td { border: 1px solid #000000; padding: 7px 9px; vertical-align: middle; color: #000000; }
 
-            /* 9. FOLIO X (FAKTA KES, PERTUDUHAN, IZIN) */
+            /* 9. FOLIO X — FAKTA KES, PERTUDUHAN, IZIN (TIADA PAGE FOOTER) */
             .sec-folio-x {
               page: folioXPage;
               font-family: Arial, Helvetica, sans-serif;
@@ -14504,7 +14559,7 @@ Portal rasmi : jtksm.mohr.gov.my
             }
             .sec-folio-x p { text-align: justify; orphans: 3; widows: 3; }
 
-            /* 10. BUTIRAN AKHIR KS */
+            /* 10. BUTIRAN AKHIR KS (TIADA PAGE FOOTER) */
             .sec-ba {
               page: baPage;
               font-family: Arial, Helvetica, sans-serif;
