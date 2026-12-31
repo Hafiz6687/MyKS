@@ -1346,29 +1346,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <div class="equal-4col">
-              <div class="form-group">
-                <label>Tarikh</label>
-                <input
-                  type="text"
-                  id="tarikhPeriksaSaksiFA"
-                  placeholder="Tarikh"
-                  onfocus="this.type='date'"
-                  onblur="if(!this.value) this.type='text'"
-                />
-              </div>
-
-              <div class="form-group">
-                <label>Masa Mula</label>
-                <input
-                  type="text"
-                  id="masaPeriksaSaksiFA"
-                  placeholder="Masa"
-                  onfocus="this.type='time'"
-                  onblur="if(!this.value) this.type='text'"
-                />
-              </div>
-
+            <div class="nested-2col">
               <div class="form-group">
                 <label>Bahasa</label>
                 <input
@@ -1700,29 +1678,7 @@ Itu sahaja aduan saya.</textarea>
               </div>
             </div>
 
-            <div class="equal-4col">
-              <div class="form-group">
-                <label>Tarikh</label>
-                <input
-                  type="text"
-                  id="tarikhPeriksaWakilOksFB"
-                  placeholder="Tarikh"
-                  onfocus="this.type='date'"
-                  onblur="if(!this.value) this.type='text'"
-                />
-              </div>
-
-              <div class="form-group">
-                <label>Masa Mula</label>
-                <input
-                  type="text"
-                  id="masaPeriksaWakilOksFB"
-                  placeholder="Masa"
-                  onfocus="this.type='time'"
-                  onblur="if(!this.value) this.type='text'"
-                />
-              </div>
-
+            <div class="nested-2col">
               <div class="form-group">
                 <label>Bahasa</label>
                 <input
@@ -6880,6 +6836,8 @@ Itu sahaja aduan saya.</textarea>
         });
 
         Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
+        Object.keys(rekodTarikhRpSaksi).forEach((k) => delete rekodTarikhRpSaksi[k]);
+        Object.keys(rekodMasaRpMulaSaksi).forEach((k) => delete rekodMasaRpMulaSaksi[k]);
         Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
         Object.keys(rekodJurubahasaSaksi).forEach((k) => delete rekodJurubahasaSaksi[k]);
         Object.keys(rekodWarisSaksi).forEach((k) => delete rekodWarisSaksi[k]);
@@ -6887,6 +6845,8 @@ Itu sahaja aduan saya.</textarea>
 
         const rm = ks.rekodModal || {};
         Object.assign(rekodQaSaksi, JSON.parse(JSON.stringify(rm.qa || {})));
+        Object.assign(rekodTarikhRpSaksi, JSON.parse(JSON.stringify(rm.tarikhRp || {})));
+        Object.assign(rekodMasaRpMulaSaksi, JSON.parse(JSON.stringify(rm.masaRpMula || {})));
         Object.assign(rekodMasaRpSelesaiSaksi, JSON.parse(JSON.stringify(rm.masaRpSelesai || {})));
         Object.assign(rekodJurubahasaSaksi, JSON.parse(JSON.stringify(rm.jurubahasa || {})));
         Object.assign(rekodWarisSaksi, JSON.parse(JSON.stringify(rm.waris || {})));
@@ -7122,29 +7082,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <div class="equal-4col">
-            <div class="form-group">
-              <label>Tarikh</label>
-              <input
-                type="text"
-                id="tarikhPeriksaSaksiFA_${idx}"
-                placeholder="Tarikh"
-                onfocus="this.type='date'"
-                onblur="if(!this.value) this.type='text'"
-              />
-            </div>
-
-            <div class="form-group">
-              <label>Masa Mula</label>
-              <input
-                type="text"
-                id="masaPeriksaSaksiFA_${idx}"
-                placeholder="Masa"
-                onfocus="this.type='time'"
-                onblur="if(!this.value) this.type='text'"
-              />
-            </div>
-
+          <div class="nested-2col">
             <div class="form-group">
               <label>Bahasa</label>
               <input
@@ -7480,6 +7418,8 @@ Itu sahaja aduan saya.</textarea>
 
     // 12. Kawalan Modal Pop-up Q&A Siasatan Saksi
     const rekodQaSaksi = {};
+    const rekodTarikhRpSaksi = {};
+    const rekodMasaRpMulaSaksi = {};
     const rekodMasaRpSelesaiSaksi = {};
     let saksiQaAktif = 1;
 
@@ -7546,35 +7486,28 @@ Itu sahaja aduan saya.</textarea>
         tambahBarisQaModal(item.soalan, item.jawapan, false);
       });
 
-      let idTarikhKad = "";
-      let idMasaMulaKad = "";
-      if (idxSaksi === "pengadu") {
-        idTarikhKad = "tarikhAduanPenerimaFA";
-        idMasaMulaKad = "masaAduanPenerimaFA";
-      } else if (typeof idxSaksi === "string" && idxSaksi.startsWith("wakil_")) {
-        const wIdx = idxSaksi.replace("wakil_", "");
-        idTarikhKad = wIdx === "1" ? "tarikhPeriksaWakilOksFB" : `tarikhPeriksaWakilOksFB_${wIdx}`;
-        idMasaMulaKad = wIdx === "1" ? "masaPeriksaWakilOksFB" : `masaPeriksaWakilOksFB_${wIdx}`;
-      } else {
-        idTarikhKad = idxSaksi === 1 ? "tarikhPeriksaSaksiFA" : `tarikhPeriksaSaksiFA_${idxSaksi}`;
-        idMasaMulaKad = idxSaksi === 1 ? "masaPeriksaSaksiFA" : `masaPeriksaSaksiFA_${idxSaksi}`;
-      }
-
       const tarikhHariIniIso = ambilTarikhSemasaIsoModalRp();
+      const tarikhTersimpanVal =
+        idxSaksi === "pengadu"
+          ? (document.getElementById("tarikhAduanPenerimaFA")?.value || rekodTarikhRpSaksi[idxSaksi] || tarikhHariIniIso)
+          : (rekodTarikhRpSaksi[idxSaksi] || tarikhHariIniIso);
 
       const inpTarikhModal = document.getElementById("inputTarikhRpModal");
       if (inpTarikhModal) {
-        const tarikhKadVal = document.getElementById(idTarikhKad)?.value || tarikhHariIniIso;
         inpTarikhModal.type = "date";
-        inpTarikhModal.value = tarikhKadVal;
+        inpTarikhModal.value = tarikhTersimpanVal;
       }
+
+      const masaMulaTersimpanVal =
+        idxSaksi === "pengadu"
+          ? (document.getElementById("masaAduanPenerimaFA")?.value || rekodMasaRpMulaSaksi[idxSaksi] || "")
+          : (rekodMasaRpMulaSaksi[idxSaksi] || "");
 
       const inpMasaMulaModal = document.getElementById("inputMasaRpMulaModal");
       if (inpMasaMulaModal) {
-        const masaMulaKadVal = document.getElementById(idMasaMulaKad)?.value || "";
-        inpMasaMulaModal.type = masaMulaKadVal ? "time" : "text";
-        inpMasaMulaModal.value = masaMulaKadVal;
-        inpMasaMulaModal.dataset.manualEdit = masaMulaKadVal ? "true" : "false";
+        inpMasaMulaModal.type = masaMulaTersimpanVal ? "time" : "text";
+        inpMasaMulaModal.value = masaMulaTersimpanVal;
+        inpMasaMulaModal.dataset.manualEdit = masaMulaTersimpanVal ? "true" : "false";
         inpMasaMulaModal.oninput = function () {
           this.dataset.manualEdit = this.value ? "true" : "false";
         };
@@ -7775,34 +7708,30 @@ Itu sahaja aduan saya.</textarea>
 
       rekodQaSaksi[saksiQaAktif] = dataDisimpan;
 
-      let idTarikhKad = "";
-      let idMasaMulaKad = "";
-      if (saksiQaAktif === "pengadu") {
-        idTarikhKad = "tarikhAduanPenerimaFA";
-        idMasaMulaKad = "masaAduanPenerimaFA";
-      } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
-        const wIdx = saksiQaAktif.replace("wakil_", "");
-        idTarikhKad = wIdx === "1" ? "tarikhPeriksaWakilOksFB" : `tarikhPeriksaWakilOksFB_${wIdx}`;
-        idMasaMulaKad = wIdx === "1" ? "masaPeriksaWakilOksFB" : `masaPeriksaWakilOksFB_${wIdx}`;
-      } else {
-        idTarikhKad = saksiQaAktif === 1 ? "tarikhPeriksaSaksiFA" : `tarikhPeriksaSaksiFA_${saksiQaAktif}`;
-        idMasaMulaKad = saksiQaAktif === 1 ? "masaPeriksaSaksiFA" : `masaPeriksaSaksiFA_${saksiQaAktif}`;
-      }
-
       const inpTarikhModal = document.getElementById("inputTarikhRpModal");
-      const elTarikhKad = document.getElementById(idTarikhKad);
-      if (inpTarikhModal && elTarikhKad) {
+      if (inpTarikhModal) {
         const valT = inpTarikhModal.value.trim();
-        elTarikhKad.type = valT ? "date" : "text";
-        elTarikhKad.value = valT;
+        rekodTarikhRpSaksi[saksiQaAktif] = valT;
+        if (saksiQaAktif === "pengadu") {
+          const elTarikhPengadu = document.getElementById("tarikhAduanPenerimaFA");
+          if (elTarikhPengadu) {
+            elTarikhPengadu.type = valT ? "date" : "text";
+            elTarikhPengadu.value = valT;
+          }
+        }
       }
 
       const inpMasaMulaModal = document.getElementById("inputMasaRpMulaModal");
-      const elMasaMulaKad = document.getElementById(idMasaMulaKad);
-      if (inpMasaMulaModal && elMasaMulaKad) {
+      if (inpMasaMulaModal) {
         const valM = inpMasaMulaModal.value.trim();
-        elMasaMulaKad.type = valM ? "time" : "text";
-        elMasaMulaKad.value = valM;
+        rekodMasaRpMulaSaksi[saksiQaAktif] = valM;
+        if (saksiQaAktif === "pengadu") {
+          const elMasaPengadu = document.getElementById("masaAduanPenerimaFA");
+          if (elMasaPengadu) {
+            elMasaPengadu.type = valM ? "time" : "text";
+            elMasaPengadu.value = valM;
+          }
+        }
       }
 
       const inpMasaSelesai = document.getElementById("inputMasaRpSelesaiModal");
@@ -7965,24 +7894,11 @@ Itu sahaja aduan saya.</textarea>
         }
       } else {
         if (saksiQaAktif === "pengadu") {
-          tarikhModalIso = document.getElementById("tarikhAduanPenerimaFA")?.value.trim() || "";
-          masaMulaModal = document.getElementById("masaAduanPenerimaFA")?.value.trim() || "";
-        } else if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
-          const wIdx = saksiQaAktif.replace("wakil_", "");
-          tarikhModalIso = (wIdx === "1"
-            ? document.getElementById("tarikhPeriksaWakilOksFB")?.value.trim()
-            : document.getElementById(`tarikhPeriksaWakilOksFB_${wIdx}`)?.value.trim()) || "";
-          masaMulaModal = (wIdx === "1"
-            ? document.getElementById("masaPeriksaWakilOksFB")?.value.trim()
-            : document.getElementById(`masaPeriksaWakilOksFB_${wIdx}`)?.value.trim()) || "";
+          tarikhModalIso = document.getElementById("tarikhAduanPenerimaFA")?.value.trim() || rekodTarikhRpSaksi["pengadu"] || "";
+          masaMulaModal = document.getElementById("masaAduanPenerimaFA")?.value.trim() || rekodMasaRpMulaSaksi["pengadu"] || "";
         } else {
-          const sIdx = Number(saksiQaAktif) || 1;
-          tarikhModalIso = (sIdx === 1
-            ? document.getElementById("tarikhPeriksaSaksiFA")?.value.trim()
-            : document.getElementById(`tarikhPeriksaSaksiFA_${sIdx}`)?.value.trim()) || "";
-          masaMulaModal = (sIdx === 1
-            ? document.getElementById("masaPeriksaSaksiFA")?.value.trim()
-            : document.getElementById(`masaPeriksaSaksiFA_${sIdx}`)?.value.trim()) || "";
+          tarikhModalIso = rekodTarikhRpSaksi[saksiQaAktif] || "";
+          masaMulaModal = rekodMasaRpMulaSaksi[saksiQaAktif] || "";
         }
         const rekSelesai = rekodMasaRpSelesaiSaksi[saksiQaAktif];
         masaSelesaiModal =
@@ -9403,15 +9319,7 @@ Itu sahaja aduan saya.</textarea>
             </div>
           </div>
 
-          <div class="equal-4col">
-            <div class="form-group">
-              <label>Tarikh</label>
-              <input type="text" id="tarikhPeriksaWakilOksFB_${idx}" placeholder="Tarikh" onfocus="this.type='date'" onblur="if(!this.value) this.type='text'" />
-            </div>
-            <div class="form-group">
-              <label>Masa Mula</label>
-              <input type="text" id="masaPeriksaWakilOksFB_${idx}" placeholder="Masa" onfocus="this.type='time'" onblur="if(!this.value) this.type='text'" />
-            </div>
+          <div class="nested-2col">
             <div class="form-group">
               <label>Bahasa</label>
               <input type="text" id="bahasaWakilOksFB_${idx}" value="Bahasa Malaysia" />
@@ -10056,21 +9964,22 @@ Itu sahaja aduan saya.</textarea>
 
       const senaraiSaksi = [];
       const namaS1 = document.getElementById("namaSaksiFA")?.value.trim();
-      if (namaS1 || document.getElementById("tarikhPeriksaSaksiFA")?.value) {
+      if (namaS1 || rekodTarikhRpSaksi[1]) {
         senaraiSaksi.push({
           idx: 1,
           nama: (namaS1 || "[NAMA SAKSI 1]").toUpperCase(),
           noId: document.getElementById("noIdSaksiFA")?.value.trim() || "",
           jawatan: document.getElementById("jawatanSaksiFA")?.value.trim() || "",
-          tarikh: document.getElementById("tarikhPeriksaSaksiFA")?.value || "",
-          masaMula: document.getElementById("masaPeriksaSaksiFA")?.value || "",
+          tarikh: rekodTarikhRpSaksi[1] || "",
+          masaMula: rekodMasaRpMulaSaksi[1] || "",
           masaSelesai: ambilMasaSelesaiTeks(1)
         });
       }
       document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
-        const idx = i + 2;
-        const n = kad.querySelector('input[id^="namaSaksiFA_"]')?.value.trim();
-        const t = kad.querySelector('input[id^="tarikhPeriksaSaksiFA_"]')?.value || "";
+        const inpNamaS = kad.querySelector('input[id^="namaSaksiFA_"]');
+        const idx = inpNamaS ? parseInt(inpNamaS.id.replace("namaSaksiFA_", ""), 10) : i + 2;
+        const n = inpNamaS?.value.trim();
+        const t = rekodTarikhRpSaksi[idx] || "";
         if (n || t) {
           senaraiSaksi.push({
             idx,
@@ -10078,7 +9987,7 @@ Itu sahaja aduan saya.</textarea>
             noId: kad.querySelector('input[id^="noIdSaksiFA_"]')?.value.trim() || "",
             jawatan: kad.querySelector('input[id^="jawatanSaksiFA_"]')?.value.trim() || "",
             tarikh: t,
-            masaMula: kad.querySelector('input[id^="masaPeriksaSaksiFA_"]')?.value || "",
+            masaMula: rekodMasaRpMulaSaksi[idx] || "",
             masaSelesai: ambilMasaSelesaiTeks(idx)
           });
         }
@@ -10086,21 +9995,22 @@ Itu sahaja aduan saya.</textarea>
 
       const senaraiWakil = [];
       const namaW1 = document.getElementById("namaWakilOksFB")?.value.trim();
-      if (namaW1 || document.getElementById("tarikhPeriksaWakilOksFB")?.value) {
+      if (namaW1 || rekodTarikhRpSaksi["wakil_1"]) {
         senaraiWakil.push({
           idx: 1,
           nama: (namaW1 || "[NAMA WAKIL OKS 1]").toUpperCase(),
           noId: document.getElementById("noIdWakilOksFB")?.value.trim() || "",
           jawatan: document.getElementById("jawatanWakilOksFB")?.value.trim() || "",
-          tarikh: document.getElementById("tarikhPeriksaWakilOksFB")?.value || "",
-          masaMula: document.getElementById("masaPeriksaWakilOksFB")?.value || "",
+          tarikh: rekodTarikhRpSaksi["wakil_1"] || "",
+          masaMula: rekodMasaRpMulaSaksi["wakil_1"] || "",
           masaSelesai: ambilMasaSelesaiTeks("wakil_1")
         });
       }
       document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
-        const idx = i + 2;
-        const n = kad.querySelector('input[id^="namaWakilOksFB_"]')?.value.trim();
-        const t = kad.querySelector('input[id^="tarikhPeriksaWakilOksFB_"]')?.value || "";
+        const inpNamaW = kad.querySelector('input[id^="namaWakilOksFB_"]');
+        const idx = inpNamaW ? parseInt(inpNamaW.id.replace("namaWakilOksFB_", ""), 10) : i + 2;
+        const n = inpNamaW?.value.trim();
+        const t = rekodTarikhRpSaksi[`wakil_${idx}`] || "";
         if (n || t) {
           senaraiWakil.push({
             idx,
@@ -10108,7 +10018,7 @@ Itu sahaja aduan saya.</textarea>
             noId: kad.querySelector('input[id^="noIdWakilOksFB_"]')?.value.trim() || "",
             jawatan: kad.querySelector('input[id^="jawatanWakilOksFB_"]')?.value.trim() || "",
             tarikh: t,
-            masaMula: kad.querySelector('input[id^="masaPeriksaWakilOksFB_"]')?.value || "",
+            masaMula: rekodMasaRpMulaSaksi[`wakil_${idx}`] || "",
             masaSelesai: ambilMasaSelesaiTeks(`wakil_${idx}`)
           });
         }
@@ -10909,7 +10819,7 @@ Itu sahaja aduan saya.</textarea>
         }
       }
 
-      const tarikhRpOks = document.getElementById("tarikhPeriksaWakilOksFB")?.value.trim() || "";
+      const tarikhRpOks = (rekodTarikhRpSaksi["wakil_1"] || "").trim();
       const tempatRpOks = document.getElementById("tempatPeriksaWakilOksFB")?.value.trim() || "";
 
       const inpTarikh = document.getElementById("tarikhPertuduhanFE");
@@ -13341,6 +13251,8 @@ Itu sahaja aduan saya.</textarea>
         tabAktif: tabSemasaKS,
         rekodModal: {
           qa: JSON.parse(JSON.stringify(rekodQaSaksi)),
+          tarikhRp: JSON.parse(JSON.stringify(rekodTarikhRpSaksi)),
+          masaRpMula: JSON.parse(JSON.stringify(rekodMasaRpMulaSaksi)),
           masaRpSelesai: JSON.parse(JSON.stringify(rekodMasaRpSelesaiSaksi)),
           jurubahasa: JSON.parse(JSON.stringify(rekodJurubahasaSaksi)),
           waris: JSON.parse(JSON.stringify(rekodWarisSaksi)),
@@ -13784,6 +13696,8 @@ Itu sahaja aduan saya.</textarea>
       }
 
       Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
+      Object.keys(rekodTarikhRpSaksi).forEach((k) => delete rekodTarikhRpSaksi[k]);
+      Object.keys(rekodMasaRpMulaSaksi).forEach((k) => delete rekodMasaRpMulaSaksi[k]);
       Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
       Object.keys(rekodJurubahasaSaksi).forEach((k) => delete rekodJurubahasaSaksi[k]);
       Object.keys(rekodWarisSaksi).forEach((k) => delete rekodWarisSaksi[k]);
@@ -13791,6 +13705,8 @@ Itu sahaja aduan saya.</textarea>
 
       const rm = ks.rekodModal || {};
       Object.assign(rekodQaSaksi, JSON.parse(JSON.stringify(rm.qa || {})));
+      Object.assign(rekodTarikhRpSaksi, JSON.parse(JSON.stringify(rm.tarikhRp || {})));
+      Object.assign(rekodMasaRpMulaSaksi, JSON.parse(JSON.stringify(rm.masaRpMula || {})));
       Object.assign(rekodMasaRpSelesaiSaksi, JSON.parse(JSON.stringify(rm.masaRpSelesai || {})));
       Object.assign(rekodJurubahasaSaksi, JSON.parse(JSON.stringify(rm.jurubahasa || {})));
       Object.assign(rekodWarisSaksi, JSON.parse(JSON.stringify(rm.waris || {})));
@@ -13954,6 +13870,8 @@ Itu sahaja aduan saya.</textarea>
       kaunterWakilOksFB = 1;
 
       Object.keys(rekodQaSaksi).forEach((k) => delete rekodQaSaksi[k]);
+      Object.keys(rekodTarikhRpSaksi).forEach((k) => delete rekodTarikhRpSaksi[k]);
+      Object.keys(rekodMasaRpMulaSaksi).forEach((k) => delete rekodMasaRpMulaSaksi[k]);
       Object.keys(rekodMasaRpSelesaiSaksi).forEach((k) => delete rekodMasaRpSelesaiSaksi[k]);
       Object.keys(rekodJurubahasaSaksi).forEach((k) => delete rekodJurubahasaSaksi[k]);
       Object.keys(rekodWarisSaksi).forEach((k) => delete rekodWarisSaksi[k]);
