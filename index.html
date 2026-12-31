@@ -2944,6 +2944,21 @@ Portal rasmi : jtksm.mohr.gov.my
       }
       if (namaTab === "folio-e") {
         segarkanPilihanPekerjaFolioE();
+
+        const boxFk = document.getElementById("dokumenFaktaKesFE");
+        if (boxFk && boxFk.innerText.includes('Klik butang "⚡ Jana Draf Fakta Kes"')) {
+          janaDrafFaktaKesFE();
+        }
+
+        const boxPt = document.getElementById("dokumenPertuduhanFE");
+        if (boxPt && boxPt.innerText.includes('Klik butang "⚡ Jana Draf Pertuduhan"')) {
+          janaDrafPertuduhanFE(false);
+        }
+
+        const boxIz = document.getElementById("dokumenIzinFE");
+        if (boxIz && boxIz.innerText.includes('Klik "⚡ Jana Draf Izin"')) {
+          janaDrafIzinFE();
+        }
       }
       if (namaTab === "folio-x") {
         segarkanPaparanCetakKS();
@@ -3190,6 +3205,12 @@ Portal rasmi : jtksm.mohr.gov.my
         seksyen: "Peraturan 12(1) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
         perihal: "Gagal memberikan penyata bertulis mengenai amaun bayaran faedah penamatan atau pemberhentian kerja sementara dan cara pengiraannya.",
         kataKunci: "penyata bertulis faedah penamatan lay off peraturan 12"
+      },
+      {
+        kategori: "Kontrak & Penamatan",
+        seksyen: "Peraturan 12(3) & Peraturan 12(4) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+        perihal: "Gagal mematuhi notis bertulis pekerja dalam tempoh 14 hari untuk memberikan kenyataan bertulis amaun dan cara pengiraan faedah penamatan atau pemberhentian kerja sementara.",
+        kataKunci: "notis 14 hari penyata bertulis faedah penamatan peraturan 12(3) 12(4)"
       },
 
       // ==================== 2. UPAH & POTONGAN GAJI ====================
@@ -3844,6 +3865,24 @@ Portal rasmi : jtksm.mohr.gov.my
         seksyen: "Seksyen 69F(2) Akta Kerja 1955",
         perihal: "Gagal mematuhi perintah Ketua Pengarah Tenaga Kerja berhubung pertikaian diskriminasi dalam pekerjaan.",
         kataKunci: "ingkar perintah diskriminasi dalam pekerjaan seksyen 69F(2)"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Seksyen 80 & Seksyen 101 Akta Kerja 1955",
+        perihal: "Gagal hadir pada masa dan tempat yang ditentukan dalam saman Ketua Pengarah atau enggan menjawab dengan benar soalan yang dikemukakan semasa siasatan/pemeriksaan (Kesalahan di bawah Bab X Kanun Keseksaan [Akta 574]).",
+        kataKunci: "saman gagal hadir tidak hadir siasatan bab x kanun keseksaan seksyen 80 seksyen 101"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Peraturan 3 & Peraturan 4 Peraturan-Peraturan Kerja (Mengambil Bekerja Wanita) (Konduktor Wanita) 1958",
+        perihal: "Mengambil bekerja konduktor wanita kenderaan perkhidmatan awam di antara pukul 1.00 pagi hingga 5.00 pagi atau tanpa tempoh rehat bebas kerja selama 11 jam berturut-turut (Denda sehingga RM500 dan RM50 sehari).",
+        kataKunci: "konduktor wanita bas perkhidmatan awam malam rehat 11 jam peraturan 1958"
+      },
+      {
+        kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
+        seksyen: "Peraturan 2 & Peraturan 3 Peraturan-Peraturan Kerja (Mengambil Bekerja Wanita) (Pekerja-Pekerja Syif) 1970",
+        perihal: "Mengambil bekerja pekerja perempuan dalam kerja syif di antara pukul 10.00 malam hingga 5.00 pagi tanpa kelulusan Menteri atau tanpa tempoh rehat bebas kerja selama 11 jam berturut-turut (Denda sehingga RM500 dan RM50 sehari).",
+        kataKunci: "pekerja wanita perempuan syif malam 10 malam 5 pagi rehat 11 jam peraturan 1970"
       },
       {
         kategori: "Gangguan Seksual, Buruh Paksa & Pemeriksaan",
@@ -5338,7 +5377,21 @@ Portal rasmi : jtksm.mohr.gov.my
     function tentukanHukumanDanDendaAuto(seksyenTeks) {
       const s = (seksyenTeks || "").trim();
 
-      // ==================== 1. AKTA KERJA 1955 [AKTA 265] & PERATURAN ====================
+      // ==================== 1. LAPISAN PERTAMA: PERATURAN SUBSIDIARI AKTA KERJA 1955 (MESTI DISEMAK SEBELUM AKTA IBU) ====================
+      if (/Peraturan.*Konduktor Wanita.*1958/i.test(s)) {
+        return {
+          hukuman: "peraturan 5 Peraturan-Peraturan Kerja (Mengambil Bekerja Wanita) (Konduktor Wanita) 1958",
+          denda: "lima ratus ringgit (RM500.00) dan denda tambahan lima puluh ringgit (RM50.00) sehari bagi kesalahan berterusan"
+        };
+      }
+
+      if (/Peraturan.*Pekerja-Pekerja Syif.*1970/i.test(s)) {
+        return {
+          hukuman: "peraturan 4 Peraturan-Peraturan Kerja (Mengambil Bekerja Wanita) (Pekerja-Pekerja Syif) 1970",
+          denda: "lima ratus ringgit (RM500.00) dan denda tambahan lima puluh ringgit (RM50.00) sehari bagi kesalahan berterusan"
+        };
+      }
+
       if (/Peraturan.*Pekerja Separa Masa.*2010/i.test(s)) {
         const per = s.match(/Peraturan\s+(\d+(?:\(\d+\))?)/i)?.[1] || "berkaitan";
         const penaltiMap = {
@@ -5375,6 +5428,12 @@ Portal rasmi : jtksm.mohr.gov.my
             denda: "lima puluh ribu ringgit (RM50,000.00)"
           };
         }
+        if (/Peraturan\s+12\(3\)|Peraturan\s+12\(4\)/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A Akta Kerja 1955 yang dibaca bersama subperaturan 12(4) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
         if (/Peraturan\s+12/i.test(s)) {
           return {
             hukuman: "seksyen 99A Akta Kerja 1955 yang dibaca bersama subperaturan 12(2) Peraturan-Peraturan Kerja (Faedah-Faedah Penamatan dan Pemberhentian Kerja Sementara) 1980",
@@ -5401,12 +5460,19 @@ Portal rasmi : jtksm.mohr.gov.my
             denda: "lima puluh ribu ringgit (RM50,000.00)"
           };
         }
+        if (/Peraturan\s+9\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 99A yang dibaca bersama perenggan 97(c) Akta Kerja 1955",
+            denda: "lima puluh ribu ringgit (RM50,000.00)"
+          };
+        }
         return {
           hukuman: "seksyen 99A yang dibaca bersama perenggan 97(a) Akta Kerja 1955",
           denda: "lima puluh ribu ringgit (RM50,000.00)"
         };
       }
 
+      // ==================== 1B. AKTA IBU: AKTA KERJA 1955 [AKTA 265] ====================
       if (/Akta Kerja 1955/i.test(s)) {
         if (/Seksyen\s+19|Seksyen\s+20|Seksyen\s+21|Seksyen\s+91\(a\)/i.test(s)) {
           return {
@@ -5544,6 +5610,12 @@ Portal rasmi : jtksm.mohr.gov.my
           return {
             hukuman: "subseksyen 69F(2) Akta Kerja 1955",
             denda: "lima puluh ribu ringgit (RM50,000.00) dan denda harian RM1,000.00 sehari"
+          };
+        }
+        if (/Seksyen\s+80\b|Seksyen\s+101\b/i.test(s)) {
+          return {
+            hukuman: "seksyen 101 Akta Kerja 1955 yang dibaca bersama Bab X Kanun Keseksaan [Akta 574] (seksyen 174 / 179)",
+            denda: "lima ratus ringgit (RM500.00) atau penjara tidak melebihi satu (1) bulan atau kedua-duanya (atau RM1,000.00 / enam (6) bulan bagi prosiding di hadapan Mahkamah)"
           };
         }
         if (/Seksyen\s+81B|Seksyen\s+81D|Seksyen\s+81F/i.test(s)) {
