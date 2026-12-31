@@ -13810,64 +13810,68 @@ Portal rasmi : jtksm.mohr.gov.my
         .join("");
 
       return `
-        <div class="running-footer-aduan">
-          <div class="sig-grid-aduan">
-            <div>
-              <div class="sig-line"></div>
-              <div>Tandatangan Pengadu</div>
-              <div class="sig-subname">${escapeHtmlRp(namaPengadu)}</div>
+        <div class="a4-flex-page" style="padding: 15mm 25mm;">
+          <div>
+            <div style="text-align: right; font-style: italic; font-size: 9pt; color: #374151; margin-bottom: 6px;">JTK SM (Pengaduan)</div>
+            <div style="display: flex; justify-content: center; align-items: center; margin: 2px auto 8px auto;">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 100px; height: auto; display: block;" onerror="this.style.display='none'" />
             </div>
-            <div>
-              <div class="sig-line"></div>
-              <div>Tandatangan Jurubahasa</div>
-            </div>
-            <div>
-              <div class="sig-line"></div>
-              <div>Tandatangan Penerima</div>
-              <div class="sig-subname">${escapeHtmlRp(namaPenerima)}</div>
+            <div style="text-align: center; font-size: 10.5pt; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.02em;">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
+
+            <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
+              <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
+              <tr><td class="lbl-italic">No. Aduan</td><td>${escapeHtmlRp(noAduan)}</td><td class="lbl-italic">Tarikh Aduan</td><td>${escapeHtmlRp(tarikhAduan)}</td></tr>
+              <tr><td class="lbl-italic">Tempat Pengaduan</td><td>${escapeHtmlRp(tempatPengaduan)}</td><td class="lbl-italic">Masa Aduan</td><td>${escapeHtmlRp(masaAduan)}</td></tr>
+              <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADU</td></tr>
+              <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPengadu)}</td></tr>
+              <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPengadu)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPengadu)}</td></tr>
+              <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPengadu)}</td></tr>
+              <tr><td class="lbl-italic" style="border-bottom: none;">Alamat Rumah</td><td colspan="3" style="border-bottom: none;">${escapeHtmlRp(alamatRumahPengadu)}</td></tr>
+            </table>
+
+            <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
+              <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 9%;"><col style="width: 31%;"></colgroup>
+              <tr>
+                <td class="lbl-italic" style="border-bottom: none;">No. Telefon Pejabat</td>
+                <td style="border-bottom: none;">${escapeHtmlRp(telPengadu)}</td>
+                <td class="lbl-italic" style="border-bottom: none;">E-mel</td>
+                <td style="border-bottom: none;">${escapeHtmlRp(emelPengadu)}</td>
+              </tr>
+            </table>
+
+            <table class="aduan-table" style="table-layout: fixed;">
+              <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
+              <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENERIMA ADUAN</td></tr>
+              <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPenerima)}</td></tr>
+              <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPenerima)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPenerima)}</td></tr>
+              <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPenerima)}</td></tr>
+              <tr><td class="lbl-italic">Alamat Rumah</td><td colspan="3">${escapeHtmlRp(alamatRumahPenerima)}</td></tr>
+              <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADUAN</td></tr>
+              <tr><td colspan="4" class="aduan-body-cell">${barisAduanHtml}</td></tr>
+            </table>
+
+            <div style="font-style: italic; font-size: 8.5pt; color: #374151; margin-top: 10px;">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
+          </div>
+
+          <div style="padding-top: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; text-align: center; font-size: 8.5pt; color: #374151;">
+              <div>
+                <div style="border-top: 1px dotted #374151; margin-bottom: 4px; height: 1px;"></div>
+                <div>Tandatangan Pengadu</div>
+                <div style="margin-top: 2px; line-height: 1.25;">${escapeHtmlRp(namaPengadu)}</div>
+              </div>
+              <div>
+                <div style="border-top: 1px dotted #374151; margin-bottom: 4px; height: 1px;"></div>
+                <div>Tandatangan Jurubahasa</div>
+              </div>
+              <div>
+                <div style="border-top: 1px dotted #374151; margin-bottom: 4px; height: 1px;"></div>
+                <div>Tandatangan Penerima</div>
+                <div style="margin-top: 2px; line-height: 1.25;">${escapeHtmlRp(namaPenerima)}</div>
+              </div>
             </div>
           </div>
         </div>
-
-        <div style="text-align: right; font-style: italic; font-size: 9pt; color: #374151; margin-bottom: 6px;">JTK SM (Pengaduan)</div>
-        <div style="display: flex; justify-content: center; align-items: center; margin: 2px auto 8px auto;">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 100px; height: auto; display: block;" onerror="this.style.display='none'" />
-        </div>
-        <div style="text-align: center; font-size: 10.5pt; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.02em;">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
-
-        <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
-          <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
-          <tr><td class="lbl-italic">No. Aduan</td><td>${escapeHtmlRp(noAduan)}</td><td class="lbl-italic">Tarikh Aduan</td><td>${escapeHtmlRp(tarikhAduan)}</td></tr>
-          <tr><td class="lbl-italic">Tempat Pengaduan</td><td>${escapeHtmlRp(tempatPengaduan)}</td><td class="lbl-italic">Masa Aduan</td><td>${escapeHtmlRp(masaAduan)}</td></tr>
-          <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADU</td></tr>
-          <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPengadu)}</td></tr>
-          <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPengadu)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPengadu)}</td></tr>
-          <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPengadu)}</td></tr>
-          <tr><td class="lbl-italic" style="border-bottom: none;">Alamat Rumah</td><td colspan="3" style="border-bottom: none;">${escapeHtmlRp(alamatRumahPengadu)}</td></tr>
-        </table>
-
-        <table class="aduan-table" style="table-layout: fixed; border-bottom: none;">
-          <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 9%;"><col style="width: 31%;"></colgroup>
-          <tr>
-            <td class="lbl-italic" style="border-bottom: none;">No. Telefon Pejabat</td>
-            <td style="border-bottom: none;">${escapeHtmlRp(telPengadu)}</td>
-            <td class="lbl-italic" style="border-bottom: none;">E-mel</td>
-            <td style="border-bottom: none;">${escapeHtmlRp(emelPengadu)}</td>
-          </tr>
-        </table>
-
-        <table class="aduan-table" style="table-layout: fixed;">
-          <colgroup><col style="width: 21%;"><col style="width: 39%;"><col style="width: 22%;"><col style="width: 18%;"></colgroup>
-          <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENERIMA ADUAN</td></tr>
-          <tr><td class="lbl-italic">Nama</td><td colspan="3">${escapeHtmlRp(namaPenerima)}</td></tr>
-          <tr><td class="lbl-italic">Jawatan</td><td>${escapeHtmlRp(jawatanPenerima)}</td><td class="lbl-italic">No. Kad Pengenalan</td><td>${escapeHtmlRp(noIdPenerima)}</td></tr>
-          <tr><td class="lbl-italic">Alamat Pejabat</td><td colspan="3">${escapeHtmlRp(alamatPejabatPenerima)}</td></tr>
-          <tr><td class="lbl-italic">Alamat Rumah</td><td colspan="3">${escapeHtmlRp(alamatRumahPenerima)}</td></tr>
-          <tr><td colspan="4" class="sec-header">BUTIR-BUTIR PENGADUAN</td></tr>
-          <tr><td colspan="4" class="aduan-body-cell">${barisAduanHtml}</td></tr>
-        </table>
-
-        <div style="font-style: italic; font-size: 8.5pt; color: #374151; margin-top: 10px;">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
       `;
     }
 
@@ -14045,21 +14049,8 @@ Portal rasmi : jtksm.mohr.gov.my
       const rujukanSeksyenRpTeks = ambilSenaraiPeruntukanRpDipilih().map((p) => p.rujukanAmaran).join(" dan ");
       const tajukHeaderRpHtml = ambilSenaraiPeruntukanRpDipilih().map((p) => `<div style="font-size: 8.5pt; font-weight: 700;">${escapeHtmlRp(p.tajukHeader)}</div>`).join("");
 
-      const senaraiQaHtml = senaraiQaModal
-        .map((item) => {
-          const sHtml = escapeHtmlRp(item.soalan).replace(/\n/g, "<br>");
-          const jHtml = escapeHtmlRp(item.jawapan).replace(/\n/g, "<br>");
-          return `
-            <table class="qa-block-table">
-              <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">${sHtml}</td></tr>
-              <tr><td class="qa-prefix">J</td><td class="qa-colon">:</td><td class="qa-text">${jHtml}</td></tr>
-            </table>
-          `;
-        })
-        .join("");
-
-      return `
-        <div class="running-footer-rp">
+      const footerRpHtml = `
+        <div class="rp-page-footer">
           <table class="sig-table">
             <colgroup><col style="width: 37%;" /><col style="width: 26%;" /><col style="width: 37%;" /></colgroup>
             <tr>
@@ -14070,86 +14061,141 @@ Portal rasmi : jtksm.mohr.gov.my
           </table>
           <div style="text-align: right; font-size: 9pt; font-weight: 700; color: #4b5563; margin-top: 6px; padding-right: 4px;">SULIT</div>
         </div>
-
-        <table class="doc-master-table">
-          <thead>
-            <tr>
-              <td>
-                <div style="padding-top: 3mm; padding-bottom: 10px; font-style: italic; font-weight: 700; text-decoration: underline; color: #374151; font-size: 9.5pt;">
-                  Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:
-                </div>
-              </td>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td>
-                <div class="page1-cover">
-                  <div style="text-align: center; margin-bottom: 8px;">
-                    <div style="font-size: 10pt; font-weight: 700;">KEMENTERIAN SUMBER MANUSIA</div>
-                    <div style="font-size: 9.5pt; font-weight: 700;">JABATAN TENAGA KERJA SEMENANJUNG</div>
-                    <div style="font-size: 11pt; font-weight: 700; margin-top: 1px;">PERNYATAAN DALAM PEMERIKSAAN</div>
-                    ${tajukHeaderRpHtml}
-                  </div>
-
-                  <table class="info-box">
-                    <tr><td style="width: 19%;">Pejabat JTK</td><td style="width: 39%;">: ${escapeHtmlRp(pejabatJtk)}</td><td style="width: 16%;">No. Aduan</td><td style="width: 26%;">: ${escapeHtmlRp(noAduan)}</td></tr>
-                    <tr><td>Nama Orang Diperiksa</td><td>: ${escapeHtmlRp(profil.nama)}</td><td class="v-left">Jantina</td><td>: ${escapeHtmlRp(profil.jantina)}</td></tr>
-                    <tr><td>No. Kad Pengenalan</td><td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td><td class="v-left">Bangsa</td><td>: ${escapeHtmlRp(profil.bangsa)}</td></tr>
-                    <tr><td>Warganegara</td><td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td><td class="v-left">Umur</td><td>: ${escapeHtmlRp(profil.umur)}</td></tr>
-                    <tr><td>Tempat Lahir</td><td colspan="3">: ${escapeHtmlRp(infoMyKad.tempatLahir)}</td></tr>
-                    <tr><td>Pekerjaan</td><td colspan="3">: ${escapeHtmlRp(profil.pekerjaan)}</td></tr>
-                    <tr><td>Majikan</td><td colspan="3">: ${escapeHtmlRp(profil.majikan)}</td></tr>
-                    <tr><td>Alamat Majikan</td><td colspan="2">: ${escapeHtmlRp(profil.alamatMajikan)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telMajikan)}</td></tr>
-                    <tr><td>Alamat Kediaman</td><td colspan="2">: ${escapeHtmlRp(profil.alamatKediaman)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telKediaman)}</td></tr>
-                    <tr><td>Nama Bapa/Waris</td><td colspan="3">: ${escapeHtmlRp(profil.namaWaris)}</td></tr>
-                    <tr><td>Alamat Bapa/Waris</td><td colspan="2">: ${escapeHtmlRp(profil.alamatWaris)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telWaris)}</td></tr>
-                    <tr><td colspan="4">Pegawai Yang Memeriksa : ${escapeHtmlRp(profil.pegawaiMemeriksa)}</td></tr>
-                    <tr><td colspan="4">Tempat &nbsp;&nbsp; : ${escapeHtmlRp(profil.tempatPeriksa)}</td></tr>
-                    <tr><td>Pada</td><td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam &nbsp;&nbsp;: ${escapeHtmlRp(masaMulaPaparan)}</td><td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td><td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td></tr>
-                    <tr><td>Nama Jurubahasa</td><td>: ${escapeHtmlRp(profil.namaJurubahasa)}</td></tr>
-                    <tr><td>Dari Bahasa</td><td>: ${escapeHtmlRp(profil.dariBahasa)}</td><td class="v-left" colspan="2">Kepada Bahasa &nbsp;&nbsp; : ${escapeHtmlRp(profil.kepadaBahasa)}</td></tr>
-                    <tr>
-                      <td colspan="4" style="padding: 5px 7px;">
-                        <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)}:</div>
-                        <div style="font-weight: 700; text-align: justify; margin: 5px 18px 3px 26px; line-height: 1.32;">
-                          Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-
-                  <table class="qa-block-table">
-                    <tr><td style="width: 68px;">Soalan</td><td style="width: 14px;">:</td><td class="qa-text">Adakah kamu faham peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)} yang telah dibacakan kepada kamu?</td></tr>
-                    <tr><td>Jawapan</td><td>:</td><td>Ya</td></tr>
-                  </table>
-
-                  <div style="margin: 8px 0 10px 0; font-size: 9.5pt; page-break-after: avoid; break-after: avoid;">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
-                </div>
-
-                ${senaraiQaHtml}
-
-                <div style="page-break-inside: avoid; break-inside: avoid; margin-top: 6px;">
-                  <div style="text-align: center; margin: 10px 0; font-size: 9.5pt;">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</div>
-                  <table class="qa-block-table">
-                    <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</td></tr>
-                    <tr><td class="qa-prefix">J</td><td class="qa-colon">:</td><td>Tidak</td></tr>
-                  </table>
-                  <table class="qa-block-table">
-                    <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">Adakah pernyataan kamu di atas benar dan betul kes ini?</td></tr>
-                    <tr><td class="qa-prefix">J</td><td class="qa-colon">:</td><td>Ya</td></tr>
-                  </table>
-                  <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-right: 40px; font-size: 9.5pt;">
-                    <div>Rakaman percakapan ditamatkan pada : ${escapeHtmlRp(tarikhPaparan)}</div>
-                    <div>Jam: ${escapeHtmlRp(masaSelesaiPaparan)}</div>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
       `;
+
+      // Pecahkan Q&A ke halaman-halaman A4 automatik supaya setiap halaman RP mempunyai Header SULIT & Footer Tandatangan di kaki halaman
+      const halamanQaList = [];
+      let kumpulanSemasa = [];
+      let anggaranTinggi = 0;
+      const hadMuka1 = 155; // ruang baki Q&A pada muka surat 1
+      const hadMukaSeterusnya = 680; // ruang Q&A pada muka surat 2 dan seterusnya
+
+      senaraiQaModal.forEach((item) => {
+        const barisS = Math.max(1, Math.ceil((item.soalan || "").length / 72));
+        const barisJ = Math.max(1, Math.ceil((item.jawapan || "").length / 72));
+        const tinggiItem = (barisS + barisJ) * 15 + 14;
+        const hadAktif = halamanQaList.length === 0 ? hadMuka1 : hadMukaSeterusnya;
+
+        if (anggaranTinggi + tinggiItem > hadAktif && kumpulanSemasa.length > 0) {
+          halamanQaList.push(kumpulanSemasa);
+          kumpulanSemasa = [];
+          anggaranTinggi = 0;
+        }
+        kumpulanSemasa.push(item);
+        anggaranTinggi += tinggiItem;
+      });
+      if (kumpulanSemasa.length > 0 || halamanQaList.length === 0) {
+        halamanQaList.push(kumpulanSemasa);
+      }
+
+      const jumlahHalamanRp = halamanQaList.length;
+      const binaBlokQaHtml = (senarai) =>
+        senarai
+          .map((item) => {
+            const sHtml = escapeHtmlRp(item.soalan).replace(/\n/g, "<br>");
+            const jHtml = escapeHtmlRp(item.jawapan).replace(/\n/g, "<br>");
+            return `
+              <table class="qa-block-table">
+                <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">${sHtml}</td></tr>
+                <tr><td class="qa-prefix">J</td><td class="qa-colon">:</td><td class="qa-text">${jHtml}</td></tr>
+              </table>
+            `;
+          })
+          .join("");
+
+      const blokPenutupRp = `
+        <div style="margin-top: 6px;">
+          <div style="text-align: center; margin: 10px 0; font-size: 9.5pt;">(Rakaman pernyataan telah dibacakan semula kepada saksi dan diakui benar dan betul)</div>
+          <table class="qa-block-table">
+            <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">Adakah kamu ingin menambah atau meminda keterangan kamu di atas?</td></tr>
+            <tr><td class="qa-prefix">J</td><td class="qa-colon">:</td><td>Tidak</td></tr>
+          </table>
+          <table class="qa-block-table">
+            <tr><td class="qa-prefix">S</td><td class="qa-colon">:</td><td class="qa-text">Adakah pernyataan kamu di atas benar dan betul kes ini?</td></tr>
+            <tr><td class="qa-prefix">J</td><td class="qa-colon">:</td><td>Ya</td></tr>
+          </table>
+          <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-right: 40px; font-size: 9.5pt;">
+            <div>Rakaman percakapan ditamatkan pada : ${escapeHtmlRp(tarikhPaparan)}</div>
+            <div>Jam: ${escapeHtmlRp(masaSelesaiPaparan)}</div>
+          </div>
+        </div>
+      `;
+
+      return halamanQaList
+        .map((senaraiHalaman, idxHal) => {
+          const noMuka = idxHal + 1;
+          const isPertama = idxHal === 0;
+          const isTerakhir = idxHal === jumlahHalamanRp - 1;
+
+          const topHeaderBar = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 9pt;">
+              <span style="font-weight: 700; color: #4b5563;">SULIT</span>
+              <span style="color: #374151;">${noMuka} &nbsp;/Muka &nbsp;${jumlahHalamanRp}</span>
+            </div>
+          `;
+
+          const kandunganAtas = isPertama
+            ? `
+              <div style="text-align: center; margin-bottom: 8px;">
+                <div style="font-size: 10pt; font-weight: 700;">KEMENTERIAN SUMBER MANUSIA</div>
+                <div style="font-size: 9.5pt; font-weight: 700;">JABATAN TENAGA KERJA SEMENANJUNG</div>
+                <div style="font-size: 11pt; font-weight: 700; margin-top: 1px;">PERNYATAAN DALAM PEMERIKSAAN</div>
+                ${tajukHeaderRpHtml}
+              </div>
+
+              <table class="info-box">
+                <tr><td style="width: 19%;">Pejabat JTK</td><td style="width: 39%;">: ${escapeHtmlRp(pejabatJtk)}</td><td style="width: 16%;">No. Aduan</td><td style="width: 26%;">: ${escapeHtmlRp(noAduan)}</td></tr>
+                <tr><td>Nama Orang Diperiksa</td><td>: ${escapeHtmlRp(profil.nama)}</td><td class="v-left">Jantina</td><td>: ${escapeHtmlRp(profil.jantina)}</td></tr>
+                <tr><td>No. Kad Pengenalan</td><td>: ${escapeHtmlRp(noKpPaparan)} &nbsp;&nbsp;&nbsp;&nbsp; No. Pasport : ${escapeHtmlRp(noPasportPaparan)}</td><td class="v-left">Bangsa</td><td>: ${escapeHtmlRp(profil.bangsa)}</td></tr>
+                <tr><td>Warganegara</td><td>: ${escapeHtmlRp(profil.warganegara)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tarikh Lahir : ${escapeHtmlRp(infoMyKad.tarikhLahir)}</td><td class="v-left">Umur</td><td>: ${escapeHtmlRp(profil.umur)}</td></tr>
+                <tr><td>Tempat Lahir</td><td colspan="3">: ${escapeHtmlRp(infoMyKad.tempatLahir)}</td></tr>
+                <tr><td>Pekerjaan</td><td colspan="3">: ${escapeHtmlRp(profil.pekerjaan)}</td></tr>
+                <tr><td>Majikan</td><td colspan="3">: ${escapeHtmlRp(profil.majikan)}</td></tr>
+                <tr><td>Alamat Majikan</td><td colspan="2">: ${escapeHtmlRp(profil.alamatMajikan)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telMajikan)}</td></tr>
+                <tr><td>Alamat Kediaman</td><td colspan="2">: ${escapeHtmlRp(profil.alamatKediaman)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telKediaman)}</td></tr>
+                <tr><td>Nama Bapa/Waris</td><td colspan="3">: ${escapeHtmlRp(profil.namaWaris)}</td></tr>
+                <tr><td>Alamat Bapa/Waris</td><td colspan="2">: ${escapeHtmlRp(profil.alamatWaris)}</td><td class="v-left">No. Tel : ${escapeHtmlRp(profil.telWaris)}</td></tr>
+                <tr><td colspan="4">Pegawai Yang Memeriksa : ${escapeHtmlRp(profil.pegawaiMemeriksa)}</td></tr>
+                <tr><td colspan="4">Tempat &nbsp;&nbsp; : ${escapeHtmlRp(profil.tempatPeriksa)}</td></tr>
+                <tr><td>Pada</td><td>: ${escapeHtmlRp(tarikhPaparan)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jam &nbsp;&nbsp;: ${escapeHtmlRp(masaMulaPaparan)}</td><td rowspan="2" style="vertical-align: middle;">Bahasa Yang<br>Digunakan :</td><td rowspan="2" style="vertical-align: middle;">${escapeHtmlRp(profil.bahasa)}</td></tr>
+                <tr><td>Nama Jurubahasa</td><td>: ${escapeHtmlRp(profil.namaJurubahasa)}</td></tr>
+                <tr><td>Dari Bahasa</td><td>: ${escapeHtmlRp(profil.dariBahasa)}</td><td class="v-left" colspan="2">Kepada Bahasa &nbsp;&nbsp; : ${escapeHtmlRp(profil.kepadaBahasa)}</td></tr>
+                <tr>
+                  <td colspan="4" style="padding: 5px 7px;">
+                    <div>Sebelum pernyataan direkodkan saya telah membacakan kepada orang yang diperiksa kehendak peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)}:</div>
+                    <div style="font-weight: 700; text-align: justify; margin: 5px 18px 3px 26px; line-height: 1.32;">
+                      Semasa pemeriksaan terhadap kamu dijalankan, kamu dikehendaki menjawab semua soalan yang dikemukakan kepada kamu, dengan syarat kamu bolehlah menolak daripada memberi jawapan sekiranya jawapan itu berkecenderungan mendedahkan kamu dengan sesuatu tuduhan jenayah atau penalti atau perlucuthakan, dan kamu dikehendaki menjawab dengan benar sama ada atau tidak keterangan tersebut dibuat seluruhnya atau sebahagiannya dalam menjawab soalan-soalan yang dikemukakan kepada kamu.
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <table class="qa-block-table">
+                <tr><td style="width: 68px;">Soalan</td><td style="width: 14px;">:</td><td class="qa-text">Adakah kamu faham peruntukan ${escapeHtmlRp(rujukanSeksyenRpTeks)} yang telah dibacakan kepada kamu?</td></tr>
+                <tr><td>Jawapan</td><td>:</td><td>Ya</td></tr>
+              </table>
+
+              <div style="margin: 8px 0 10px 0; font-size: 9.5pt;">Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:</div>
+            `
+            : `
+              <div style="padding-bottom: 10px; font-style: italic; font-weight: 700; text-decoration: underline; color: #374151; font-size: 9.5pt;">
+                Sebagai menjawab kepada soalan-soalan saya, saksi menyatakan seperti berikut:
+              </div>
+            `;
+
+          return `
+            <div class="a4-flex-page" style="padding: 12mm 25mm 12mm 25mm;">
+              <div>
+                ${topHeaderBar}
+                ${kandunganAtas}
+                ${binaBlokQaHtml(senaraiHalaman)}
+                ${isTerakhir ? blokPenutupRp : ""}
+              </div>
+              ${footerRpHtml}
+            </div>
+          `;
+        })
+        .join("");
     }
 
     function binaHtmlDiariSiasatanUntukGabungan() {
@@ -14187,18 +14233,20 @@ Portal rasmi : jtksm.mohr.gov.my
         .join("");
 
       return `
-        <div style="text-align: center; margin-bottom: 14px;">
-          <div style="font-size: 12pt; font-weight: 700; text-decoration: underline; margin-bottom: 4px;">BUTIR-BUTIR SIASATAN (FOLIO C)</div>
-          <div>${escapeHtmlRp(pejabat)}</div>
+        <div style="padding: 18mm 20mm;">
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div style="font-size: 12pt; font-weight: 700; text-decoration: underline; margin-bottom: 4px;">BUTIR-BUTIR SIASATAN (FOLIO C)</div>
+            <div>${escapeHtmlRp(pejabat)}</div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9.5pt; font-weight: 700;">
+            <tr><td style="width: 185px; padding: 2px 0; border: none;">NO. KERTAS SIASATAN</td><td style="padding: 2px 0; border: none;">: ${escapeHtmlRp(noKs)}</td></tr>
+            <tr><td style="padding: 2px 0; border: none;">ORANG KENA SAMAN (OKS)</td><td style="padding: 2px 0; border: none;">: ${escapeHtmlRp(namaOks)}</td></tr>
+          </table>
+          <table class="diari-print-table">
+            <thead><tr><th style="width: 15%;">Tarikh</th><th style="width: 16%;">Masa</th><th style="width: 69%;">Butir-butir Siasatan</th></tr></thead>
+            <tbody>${barisHtml || '<tr><td colspan="3" style="text-align: center;">Tiada butir-butir siasatan direkodkan.</td></tr>'}</tbody>
+          </table>
         </div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9.5pt; font-weight: 700;">
-          <tr><td style="width: 185px; padding: 2px 0; border: none;">NO. KERTAS SIASATAN</td><td style="padding: 2px 0; border: none;">: ${escapeHtmlRp(noKs)}</td></tr>
-          <tr><td style="padding: 2px 0; border: none;">ORANG KENA SAMAN (OKS)</td><td style="padding: 2px 0; border: none;">: ${escapeHtmlRp(namaOks)}</td></tr>
-        </table>
-        <table class="diari-print-table">
-          <thead><tr><th style="width: 15%;">Tarikh</th><th style="width: 16%;">Masa</th><th style="width: 69%;">Butir-butir Siasatan</th></tr></thead>
-          <tbody>${barisHtml || '<tr><td colspan="3" style="text-align: center;">Tiada butir-butir siasatan direkodkan.</td></tr>'}</tbody>
-        </table>
       `;
     }
 
