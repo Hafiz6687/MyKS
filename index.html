@@ -2387,17 +2387,25 @@ Itu sahaja aduan saya.</textarea>
 
                 <div class="form-group">
                   <label>Nama Timbalan Pendakwa Raya (TPR)</label>
-                  <input
-                    type="text"
-                    id="namaTprFE"
-                    list="senaraiTprTersimpanFE"
-                    placeholder="Cth: DZUL ISWARI BIN MOHD JAAFAR"
-                    oninput="simpanDataFolioE()"
-                    onblur="simpanNamaTprKeSejarah(this.value)"
-                  />
-                  <datalist id="senaraiTprTersimpanFE">
-                    <option value="DZUL ISWARI BIN MOHD JAAFAR"></option>
-                  </datalist>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <select
+                      id="namaTprFE"
+                      style="flex: 1;"
+                      onchange="simpanDataFolioE(); if(document.getElementById('dokumenIzinFE')?.innerText.includes('Timbalan Pendakwa Raya')) janaDrafIzinFE();"
+                    >
+                      <option value="DZUL ISWARI BIN MOHD JAAFAR">DZUL ISWARI BIN MOHD JAAFAR</option>
+                      <option value="SUHANTHEINI A/P MANIAM">SUHANTHEINI A/P MANIAM</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-outline"
+                      style="padding: 8px 10px; height: 38px; flex-shrink: 0;"
+                      onclick="bukaModalUrusTprFE()"
+                      title="Edit / kemas kini senarai nama Timbalan Pendakwa Raya (TPR)"
+                    >
+                      ✏️
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -11125,26 +11133,178 @@ Itu sahaja aduan saya.</textarea>
       simpanDataFolioE();
     }
 
+    const SENARAI_TPR_DEFAULT = [
+      "DZUL ISWARI BIN MOHD JAAFAR",
+      "SUHANTHEINI A/P MANIAM"
+    ];
+
+    function ambilSenaraiTprTersimpan() {
+      try {
+        const raw = localStorage.getItem("myKS_senaraiTpr");
+        if (!raw) return [...SENARAI_TPR_DEFAULT];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Pastikan kedua-dua nama rasmi semasa wujud jika pengguna belum pernah ubah suai secara manual
+          if (parsed.length === 1 && parsed[0] === "DZUL ISWARI BIN MOHD JAAFAR") {
+            localStorage.setItem("myKS_senaraiTpr", JSON.stringify(SENARAI_TPR_DEFAULT));
+            return [...SENARAI_TPR_DEFAULT];
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return [...SENARAI_TPR_DEFAULT];
+    }
+
     function simpanNamaTprKeSejarah(namaTpr) {
       const bersih = (namaTpr || "").trim().toUpperCase();
       if (!bersih) return;
-      try {
-        const list = JSON.parse(localStorage.getItem("myKS_senaraiTpr") || '["DZUL ISWARI BIN MOHD JAAFAR"]');
-        if (!list.includes(bersih)) {
-          list.push(bersih);
-          localStorage.setItem("myKS_senaraiTpr", JSON.stringify(list));
-          muatkanSenaraiTprDatalist();
-        }
-      } catch (e) {}
+      const list = ambilSenaraiTprTersimpan();
+      if (!list.includes(bersih)) {
+        list.push(bersih);
+        localStorage.setItem("myKS_senaraiTpr", JSON.stringify(list));
+        muatkanSenaraiTprDatalist(bersih);
+      }
     }
 
-    function muatkanSenaraiTprDatalist() {
-      const dl = document.getElementById("senaraiTprTersimpanFE");
-      if (!dl) return;
-      try {
-        const list = JSON.parse(localStorage.getItem("myKS_senaraiTpr") || '["DZUL ISWARI BIN MOHD JAAFAR"]');
-        dl.innerHTML = list.map((n) => `<option value="${n}"></option>`).join("");
-      } catch (e) {}
+    function muatkanSenaraiTprDatalist(nilaiDipilih = null) {
+      const sel = document.getElementById("namaTprFE");
+      if (!sel) return;
+      const pilihanSemasa = nilaiDipilih !== null ? nilaiDipilih : sel.value;
+      const list = ambilSenaraiTprTersimpan();
+
+      sel.innerHTML = list
+        .map((n) => `<option value="${escapeHtmlRp(n)}">${escapeHtmlRp(n)}</option>`)
+        .join("");
+
+      if (pilihanSemasa) {
+        if (!list.includes(pilihanSemasa)) {
+          const optExtra = document.createElement("option");
+          optExtra.value = pilihanSemasa;
+          optExtra.textContent = pilihanSemasa;
+          sel.appendChild(optExtra);
+        }
+        sel.value = pilihanSemasa;
+      } else if (list.length > 0) {
+        sel.value = list[0];
+      }
+    }
+
+    function bukaModalUrusTprFE() {
+      renderSenaraiEditTprModal();
+      document.getElementById("modalUrusTprFE").style.display = "flex";
+    }
+
+    function tutupModalUrusTprFE() {
+      document.getElementById("modalUrusTprFE").style.display = "none";
+    }
+
+    function renderSenaraiEditTprModal() {
+      const bekas = document.getElementById("senaraiEditTprModalFE");
+      if (!bekas) return;
+      const list = ambilSenaraiTprTersimpan();
+
+      bekas.innerHTML = list
+        .map(
+          (nama, idx) => `
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span style="font-size: 12.5px; font-weight: 700; color: #475569; width: 22px;">${idx + 1}.</span>
+            <input
+              type="text"
+              class="input-edit-tpr-item"
+              value="${escapeHtmlRp(nama)}"
+              placeholder="NAMA PENUH TIMBALAN PENDAKWA RAYA"
+              style="flex: 1; text-transform: uppercase;"
+              oninput="this.value = this.value.toUpperCase()"
+            />
+            <button
+              type="button"
+              class="btn-sm-del"
+              style="padding: 8px 10px;"
+              onclick="padamBarisEditTprModal(this)"
+              title="Padam nama TPR ini"
+            >🗑️</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function tambahBarisEditTprModal() {
+      const bekas = document.getElementById("senaraiEditTprModalFE");
+      if (!bekas) return;
+      const bil = bekas.querySelectorAll(".input-edit-tpr-item").length + 1;
+      const div = document.createElement("div");
+      div.style.cssText = "display: flex; gap: 8px; align-items: center;";
+      div.innerHTML = `
+        <span style="font-size: 12.5px; font-weight: 700; color: #475569; width: 22px;">${bil}.</span>
+        <input
+          type="text"
+          class="input-edit-tpr-item"
+          value=""
+          placeholder="NAMA PENUH TIMBALAN PENDAKWA RAYA BAHARU"
+          style="flex: 1; text-transform: uppercase;"
+          oninput="this.value = this.value.toUpperCase()"
+        />
+        <button
+          type="button"
+          class="btn-sm-del"
+          style="padding: 8px 10px;"
+          onclick="padamBarisEditTprModal(this)"
+          title="Padam nama TPR ini"
+        >🗑️</button>
+      `;
+      bekas.appendChild(div);
+      div.querySelector("input")?.focus();
+    }
+
+    function padamBarisEditTprModal(btnEl) {
+      const bekas = document.getElementById("senaraiEditTprModalFE");
+      if (!bekas) return;
+      if (bekas.querySelectorAll(".input-edit-tpr-item").length <= 1) {
+        alert("Sekurang-kurangnya satu (1) nama Timbalan Pendakwa Raya perlu dikekalkan.");
+        return;
+      }
+      btnEl.parentElement?.remove();
+      bekas.querySelectorAll("span").forEach((sp, i) => {
+        sp.textContent = `${i + 1}.`;
+      });
+    }
+
+    function setSemulaSenaraiTprDefault() {
+      localStorage.setItem("myKS_senaraiTpr", JSON.stringify(SENARAI_TPR_DEFAULT));
+      renderSenaraiEditTprModal();
+      muatkanSenaraiTprDatalist(SENARAI_TPR_DEFAULT[0]);
+      simpanDataFolioE();
+    }
+
+    function simpanSenaraiTprDariModal() {
+      const inputs = Array.from(document.querySelectorAll("#senaraiEditTprModalFE .input-edit-tpr-item"));
+      const senaraiBaharu = [];
+      inputs.forEach((inp) => {
+        const val = inp.value.trim().toUpperCase();
+        if (val && !senaraiBaharu.includes(val)) {
+          senaraiBaharu.push(val);
+        }
+      });
+
+      if (senaraiBaharu.length === 0) {
+        alert("Sila masukkan sekurang-kurangnya satu nama Timbalan Pendakwa Raya (TPR).");
+        return;
+      }
+
+      const sel = document.getElementById("namaTprFE");
+      const pilihanLama = sel ? sel.value : "";
+
+      localStorage.setItem("myKS_senaraiTpr", JSON.stringify(senaraiBaharu));
+      const pilihanBaharu = senaraiBaharu.includes(pilihanLama) ? pilihanLama : senaraiBaharu[0];
+      muatkanSenaraiTprDatalist(pilihanBaharu);
+      simpanDataFolioE();
+
+      if (document.getElementById("dokumenIzinFE")?.innerText.includes("Timbalan Pendakwa Raya")) {
+        janaDrafIzinFE();
+      }
+
+      tutupModalUrusTprFE();
     }
 
     function janaDrafIzinFE() {
@@ -11291,7 +11451,7 @@ Itu sahaja aduan saya.</textarea>
       if (fe.hukumanPertuduhan !== undefined) document.getElementById("hukumanPertuduhanFE").value = fe.hukumanPertuduhan;
       if (fe.amaunDendaPertuduhan !== undefined) document.getElementById("amaunDendaPertuduhanFE").value = fe.amaunDendaPertuduhan;
       if (fe.jenisIzin !== undefined) document.getElementById("jenisIzinFE").value = fe.jenisIzin;
-      if (fe.namaTpr !== undefined) document.getElementById("namaTprFE").value = fe.namaTpr;
+      if (fe.namaTpr !== undefined) muatkanSenaraiTprDatalist(fe.namaTpr);
       if (fe.tarikhIzin !== undefined) document.getElementById("tarikhIzinFE").value = fe.tarikhIzin;
       if (fe.daerahNegeriIzin !== undefined) document.getElementById("daerahNegeriIzinFE").value = fe.daerahNegeriIzin;
     }
@@ -14429,6 +14589,37 @@ Itu sahaja aduan saya.</textarea>
           style="max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 32px 36px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color: #000000; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);"
           title="Klik pada mana-mana teks atau nombor bulatan untuk menyunting Kertas Minit secara terus"
         ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL URUS & EDIT SENARAI NAMA TIMBALAN PENDAKWA RAYA (TPR) -->
+  <div id="modalUrusTprFE" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 1145; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 540px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;">
+        <div style="font-size: 16px; font-weight: 700; color: #0f172a;">
+          ⚖️ Urus Senarai Timbalan Pendakwa Raya (TPR)
+        </div>
+        <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;" onclick="setSemulaSenaraiTprDefault()" title="Kembalikan kepada senarai lalai">
+          🔄 Reset Lalai
+        </button>
+      </div>
+
+      <p style="font-size: 12.5px; color: #475569; line-height: 1.45; margin-bottom: 14px;">
+        Sunting nama sedia ada sekiranya berlaku pertukaran pegawai TPR, atau klik <strong>+ Tambah TPR</strong> untuk menambah nama baharu ke dalam pilihan dropdown.
+      </p>
+
+      <div id="senaraiEditTprModalFE" style="display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; margin-bottom: 14px;"></div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+        <button type="button" class="btn btn-outline" onclick="tambahBarisEditTprModal()">
+          + Tambah TPR
+        </button>
+
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="tutupModalUrusTprFE()">Batal</button>
+          <button type="button" class="btn btn-primary" onclick="simpanSenaraiTprDariModal()">✔ Simpan Senarai TPR</button>
+        </div>
       </div>
     </div>
   </div>
