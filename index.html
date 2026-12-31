@@ -2238,7 +2238,7 @@ Portal rasmi : jtksm.mohr.gov.my
               <div class="nested-2col">
                 <div class="form-group">
                   <label>Tarikh Kesalahan</label>
-                  <input type="date" id="tarikhPertuduhanFE" oninput="this.dataset.autoFolioB='false'; simpanDataFolioE();" />
+                  <input type="date" id="tarikhPertuduhanFE" onchange="this.dataset.manualEdit='true'; simpanDataFolioE();" oninput="this.dataset.manualEdit='true'; simpanDataFolioE();" />
                 </div>
 
                 <div class="form-group">
@@ -7810,6 +7810,10 @@ Portal rasmi : jtksm.mohr.gov.my
             : labelAsal;
       }
 
+      if (typeof saksiQaAktif === "string" && saksiQaAktif.startsWith("wakil_")) {
+        segarkanPilihanPekerjaFolioE();
+        simpanDataFolioE();
+      }
       simpanDrafMenyeluruhKS();
       document.getElementById("modalQaSiasatanSaksi").style.display = "none";
     }
@@ -11148,11 +11152,39 @@ Portal rasmi : jtksm.mohr.gov.my
         }
       }
 
-      const tarikhRpOks = (rekodTarikhRpSaksi["wakil_1"] || "").trim();
+      // Cari tarikh RP OKS / Wakil OKS daripada rekod RP Folio B (wakil_1, wakil_2, ...) atau sandaran Diari Folio C
+      let tarikhRpOks = "";
+      for (let i = 1; i <= kaunterWakilOksFB; i++) {
+        const t = (rekodTarikhRpSaksi[`wakil_${i}`] || "").trim();
+        if (t) {
+          tarikhRpOks = t;
+          break;
+        }
+      }
+      if (!tarikhRpOks) {
+        const kunciWakilLain = Object.keys(rekodTarikhRpSaksi).find(
+          (k) => k.startsWith("wakil_") && (rekodTarikhRpSaksi[k] || "").trim()
+        );
+        if (kunciWakilLain) {
+          tarikhRpOks = rekodTarikhRpSaksi[kunciWakilLain].trim();
+        }
+      }
+      if (!tarikhRpOks && Array.isArray(senaraiButiranFolioC)) {
+        const entriRpWakilFC = senaraiButiranFolioC.find(
+          (item) =>
+            item.tarikh &&
+            Array.isArray(item.peneranganList) &&
+            item.peneranganList.some((p) => /merekod percakapan wakil majikan/i.test(p))
+        );
+        if (entriRpWakilFC) {
+          tarikhRpOks = entriRpWakilFC.tarikh.trim();
+        }
+      }
+
       const tempatRpOks = document.getElementById("tempatPeriksaWakilOksFB")?.value.trim() || "";
 
       const inpTarikh = document.getElementById("tarikhPertuduhanFE");
-      if (inpTarikh && tarikhRpOks && (!inpTarikh.value || inpTarikh.dataset.autoFolioB === "true")) {
+      if (inpTarikh && tarikhRpOks && inpTarikh.dataset.manualEdit !== "true") {
         inpTarikh.value = tarikhRpOks;
         inpTarikh.dataset.autoFolioB = "true";
       }
@@ -11735,11 +11767,13 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     function bacaDataFolioESemasa() {
+      const inpTarikh = document.getElementById("tarikhPertuduhanFE");
       return {
         faktaKesHtml: document.getElementById("dokumenFaktaKesFE")?.innerHTML || "",
         pertuduhanHtml: document.getElementById("dokumenPertuduhanFE")?.innerHTML || "",
         izinHtml: document.getElementById("dokumenIzinFE")?.innerHTML || "",
-        tarikhPertuduhan: document.getElementById("tarikhPertuduhanFE")?.value || "",
+        tarikhPertuduhan: inpTarikh?.value || "",
+        tarikhPertuduhanManual: inpTarikh?.dataset.manualEdit === "true",
         tempatPertuduhan: document.getElementById("tempatPertuduhanFE")?.value || "",
         pekerjaPertuduhan: document.getElementById("pilihPekerjaPertuduhanFE")?.value || "0",
         hukumanPertuduhan: document.getElementById("hukumanPertuduhanFE")?.value || "",
@@ -11753,11 +11787,16 @@ Portal rasmi : jtksm.mohr.gov.my
 
     function tulisDataFolioE(fe) {
       if (!fe) return;
-      segarkanPilihanPekerjaFolioE();
       if (fe.faktaKesHtml) document.getElementById("dokumenFaktaKesFE").innerHTML = fe.faktaKesHtml;
       if (fe.pertuduhanHtml) document.getElementById("dokumenPertuduhanFE").innerHTML = fe.pertuduhanHtml;
       if (fe.izinHtml) document.getElementById("dokumenIzinFE").innerHTML = fe.izinHtml;
-      if (fe.tarikhPertuduhan !== undefined) document.getElementById("tarikhPertuduhanFE").value = fe.tarikhPertuduhan;
+
+      const inpTarikh = document.getElementById("tarikhPertuduhanFE");
+      if (inpTarikh) {
+        if (fe.tarikhPertuduhan !== undefined) inpTarikh.value = fe.tarikhPertuduhan;
+        inpTarikh.dataset.manualEdit = fe.tarikhPertuduhanManual ? "true" : "false";
+      }
+
       if (fe.tempatPertuduhan !== undefined) document.getElementById("tempatPertuduhanFE").value = fe.tempatPertuduhan;
       if (fe.pekerjaPertuduhan !== undefined) document.getElementById("pilihPekerjaPertuduhanFE").value = fe.pekerjaPertuduhan;
       if (fe.hukumanPertuduhan !== undefined) document.getElementById("hukumanPertuduhanFE").value = fe.hukumanPertuduhan;
@@ -11766,10 +11805,18 @@ Portal rasmi : jtksm.mohr.gov.my
       if (fe.namaTpr !== undefined) muatkanSenaraiTprDatalist(fe.namaTpr);
       if (fe.tarikhIzin !== undefined) document.getElementById("tarikhIzinFE").value = fe.tarikhIzin;
       if (fe.daerahNegeriIzin !== undefined) document.getElementById("daerahNegeriIzinFE").value = fe.daerahNegeriIzin;
+
+      segarkanPilihanPekerjaFolioE();
     }
 
     function resetDataFolioE() {
       localStorage.removeItem("myKS_dataFolioE");
+      const inpTarikh = document.getElementById("tarikhPertuduhanFE");
+      if (inpTarikh) {
+        inpTarikh.value = "";
+        delete inpTarikh.dataset.manualEdit;
+        delete inpTarikh.dataset.autoFolioB;
+      }
       const boxFk = document.getElementById("dokumenFaktaKesFE");
       if (boxFk) {
         boxFk.innerHTML = '<div style="text-align: center; font-weight: 700; font-size: 15px; text-decoration: underline; margin-bottom: 22px;">FAKTA KES</div><p style="text-align: justify; margin-bottom: 16px;">Klik butang <strong>"⚡ Jana Draf Fakta Kes"</strong> di atas untuk menjana draf fakta kes secara automatik daripada rekod sistem, atau taip terus di ruangan ini.</p>';
@@ -11794,7 +11841,11 @@ Portal rasmi : jtksm.mohr.gov.my
       muatkanSenaraiTprDatalist();
       try {
         const raw = localStorage.getItem("myKS_dataFolioE");
-        if (raw) tulisDataFolioE(JSON.parse(raw));
+        if (raw) {
+          tulisDataFolioE(JSON.parse(raw));
+        } else {
+          segarkanPilihanPekerjaFolioE();
+        }
       } catch (e) {}
     }
 
