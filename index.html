@@ -10755,7 +10755,7 @@ Portal rasmi : jtksm.mohr.gov.my
           <style>
             @page {
               size: A4 portrait;
-              margin: 15mm 18mm 14mm 18mm;
+              margin: 15mm 18mm 15mm 18mm;
             }
             * {
               box-sizing: border-box;
@@ -10768,17 +10768,6 @@ Portal rasmi : jtksm.mohr.gov.my
               color: #000000;
               background: #ffffff;
               line-height: 1.38;
-            }
-            table.master-bongkar-wrapper {
-              width: 100%;
-              border-collapse: collapse;
-              border: none;
-            }
-            table.master-bongkar-wrapper > tbody > tr > td,
-            table.master-bongkar-wrapper > tfoot > tr > td {
-              border: none;
-              padding: 0;
-              vertical-align: top;
             }
             .crest-box {
               text-align: center;
@@ -10842,18 +10831,10 @@ Portal rasmi : jtksm.mohr.gov.my
               vertical-align: middle;
               color: #000000;
             }
-
-            /* PAGE FOOTER TANDATANGAN & SULIT PADA SETIAP HALAMAN CETAKAN */
-            .footer-spacer {
-              height: 44mm;
-            }
-            .page-footer-fixed {
-              position: fixed;
-              bottom: 0;
-              left: 0;
-              right: 0;
-              background: #ffffff;
-              padding-top: 8px;
+            .bongkar-closing-block {
+              margin-top: 28px;
+              page-break-inside: avoid;
+              break-inside: avoid;
             }
             .sig-grid {
               display: grid;
@@ -10864,7 +10845,7 @@ Portal rasmi : jtksm.mohr.gov.my
             }
             .sig-heading {
               font-weight: 700;
-              margin-bottom: 34px;
+              margin-bottom: 38px;
               color: #1e293b;
               text-align: center;
             }
@@ -10874,17 +10855,49 @@ Portal rasmi : jtksm.mohr.gov.my
               text-align: center;
               line-height: 1.4;
             }
-            .sulit-bottom {
-              text-align: right;
-              font-weight: 700;
-              font-size: 9.5pt;
-              color: #000000;
-              margin-top: 14px;
-            }
           </style>
         </head>
         <body>
-          <div class="page-footer-fixed">
+          <div class="crest-box">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+              alt="Jata Negara Malaysia"
+              onerror="this.style.display='none'"
+            />
+          </div>
+
+          <div class="header-center">
+            <div class="org-line">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
+            <div class="org-line">(KEMENTERIAN SUMBER MANUSIA)</div>
+            <div class="doc-title">BORANG BONGKAR</div>
+          </div>
+
+          <table class="meta-table">
+            <tr>
+              <td style="width: 215px;">PEJABAT TENAGA KERJA:</td>
+              <td>${escapeHtmlRp(pejabatTeks)}</td>
+            </tr>
+            <tr>
+              <td>NAMA MAJIKAN/SYARIKAT:</td>
+              <td>${escapeHtmlRp(namaOksTeks)}</td>
+            </tr>
+          </table>
+
+          <table class="bongkar-print-table">
+            <thead>
+              <tr>
+                <th style="width: 48px;">BIL</th>
+                <th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th>
+                <th style="width: 105px;">BILANGAN DOKUMEN</th>
+                <th style="width: 165px;">CATATAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${barisJadualHtml}
+            </tbody>
+          </table>
+
+          <div class="bongkar-closing-block">
             <div class="sig-grid">
               <div>
                 <div class="sig-heading">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div>
@@ -10895,60 +10908,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 <div class="sig-details">${butiranPenerimaHtml}</div>
               </div>
             </div>
-            <div class="sulit-bottom">SULIT</div>
           </div>
-
-          <table class="master-bongkar-wrapper">
-            <tbody>
-              <tr>
-                <td>
-                  <div class="crest-box">
-                    <img
-                      src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
-                      alt="Jata Negara Malaysia"
-                      onerror="this.style.display='none'"
-                    />
-                  </div>
-
-                  <div class="header-center">
-                    <div class="org-line">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
-                    <div class="org-line">(KEMENTERIAN SUMBER MANUSIA)</div>
-                    <div class="doc-title">BORANG BONGKAR</div>
-                  </div>
-
-                  <table class="meta-table">
-                    <tr>
-                      <td style="width: 215px;">PEJABAT TENAGA KERJA:</td>
-                      <td>${escapeHtmlRp(pejabatTeks)}</td>
-                    </tr>
-                    <tr>
-                      <td>NAMA MAJIKAN/SYARIKAT:</td>
-                      <td>${escapeHtmlRp(namaOksTeks)}</td>
-                    </tr>
-                  </table>
-
-                  <table class="bongkar-print-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 48px;">BIL</th>
-                        <th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th>
-                        <th style="width: 105px;">BILANGAN DOKUMEN</th>
-                        <th style="width: 165px;">CATATAN</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${barisJadualHtml}
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td><div class="footer-spacer"></div></td>
-              </tr>
-            </tfoot>
-          </table>
 
           <script>
             window.onload = function() { window.print(); };
@@ -14291,20 +14251,6 @@ Portal rasmi : jtksm.mohr.gov.my
       ].filter(Boolean).map((l) => escapeHtmlRp(l)).join("<br>");
 
       return `
-        <div class="running-footer-bongkar">
-          <div class="sig-grid-bongkar">
-            <div>
-              <div class="sig-heading">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div>
-              <div class="sig-details">${butiranPenyerahHtml}</div>
-            </div>
-            <div>
-              <div class="sig-heading">DISERAH KEPADA/ DIAMBIL OLEH:</div>
-              <div class="sig-details">${butiranPenerimaHtml}</div>
-            </div>
-          </div>
-          <div class="sulit-bottom">SULIT</div>
-        </div>
-
         <div style="text-align: center; margin-bottom: 8px;">
           <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 82px; height: auto; display: inline-block;" onerror="this.style.display='none'" />
         </div>
@@ -14321,6 +14267,19 @@ Portal rasmi : jtksm.mohr.gov.my
           <thead><tr><th style="width: 48px;">BIL</th><th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th><th style="width: 105px;">BILANGAN DOKUMEN</th><th style="width: 165px;">CATATAN</th></tr></thead>
           <tbody>${barisJadualHtml || '<tr><td colspan="4" style="text-align: center;">Tiada dokumen Sokongan KS direkodkan.</td></tr>'}</tbody>
         </table>
+
+        <div class="bongkar-closing-block">
+          <div class="sig-grid-bongkar">
+            <div>
+              <div class="sig-heading">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div>
+              <div class="sig-details">${butiranPenyerahHtml}</div>
+            </div>
+            <div>
+              <div class="sig-heading">DISERAH KEPADA/ DIAMBIL OLEH:</div>
+              <div class="sig-details">${butiranPenerimaHtml}</div>
+            </div>
+          </div>
+        </div>
       `;
     }
 
@@ -14421,15 +14380,7 @@ Portal rasmi : jtksm.mohr.gov.my
               }
             }
             @page diariPage { size: A4 portrait; margin: 18mm 20mm; }
-            @page bongkarPage {
-              size: A4 portrait;
-              margin: 15mm 18mm 46mm 18mm;
-              @bottom-center {
-                content: element(bongkarFooter);
-                width: 100%;
-                vertical-align: top;
-              }
-            }
+            @page bongkarPage { size: A4 portrait; margin: 15mm 18mm; }
             @page folioXPage { size: A4 portrait; margin: 22mm 25mm; }
             @page baPage { size: A4 portrait; margin: 16mm 18mm; }
 
@@ -14570,17 +14521,17 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-diari table.diari-print-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
             .sec-diari table.diari-print-table tr { page-break-inside: avoid; break-inside: avoid; }
 
-            /* 8. BORANG BONGKAR — FOLIO D (RUNNING PAGE FOOTER DI BAWAH HALAMAN A4) */
+            /* 8. BORANG BONGKAR — FOLIO D (TIADA PAGE FOOTER) */
             .sec-bongkar {
               page: bongkarPage;
               font-family: Arial, Helvetica, sans-serif;
               font-size: 10pt;
               line-height: 1.38;
             }
-            .running-footer-bongkar {
-              position: running(bongkarFooter);
-              width: 100%;
-              padding-top: 6px;
+            .sec-bongkar .bongkar-closing-block {
+              margin-top: 28px;
+              page-break-inside: avoid;
+              break-inside: avoid;
             }
             .sig-grid-bongkar {
               display: grid;
@@ -14589,9 +14540,8 @@ Portal rasmi : jtksm.mohr.gov.my
               font-size: 9pt;
               color: #334155;
             }
-            .sig-grid-bongkar .sig-heading { font-weight: 700; margin-bottom: 28px; color: #1e293b; text-align: center; }
+            .sig-grid-bongkar .sig-heading { font-weight: 700; margin-bottom: 38px; color: #1e293b; text-align: center; }
             .sig-grid-bongkar .sig-details { border-top: 1px dotted #334155; padding-top: 5px; text-align: center; line-height: 1.4; }
-            .running-footer-bongkar .sulit-bottom { text-align: right; font-weight: 700; font-size: 9.5pt; color: #000000; margin-top: 10px; }
             .sec-bongkar table.bongkar-print-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
             .sec-bongkar table.bongkar-print-table thead { display: table-header-group; }
             .sec-bongkar table.bongkar-print-table tr { page-break-inside: avoid; break-inside: avoid; }
@@ -16403,7 +16353,7 @@ Portal rasmi : jtksm.mohr.gov.my
       <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <div style="font-size: 15.5px; font-weight: 700;">Pratonton Borang Bongkar (Folio D — Dokumen Sokongan KS)</div>
-          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik "Cetak" untuk paparan rasmi A4 berserta Page Footer tandatangan &amp; SULIT</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik "Cetak" untuk paparan cetakan / simpan PDF rasmi A4</div>
         </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" class="btn btn-primary" style="padding: 6px 14px;" onclick="cetakBorangBongkarFD()">🖨️ Cetak</button>
@@ -16460,8 +16410,6 @@ Portal rasmi : jtksm.mohr.gov.my
             <div style="border-top: 1px dotted #334155; padding-top: 6px; text-align: center; line-height: 1.45;" id="cetakTandatanganPenerimaFD"></div>
           </div>
         </div>
-
-        <div style="text-align: right; font-weight: 700; font-size: 12px; margin-top: 28px;">SULIT</div>
       </div>
     </div>
   </div>
