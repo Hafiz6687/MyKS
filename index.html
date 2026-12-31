@@ -7560,10 +7560,12 @@ Itu sahaja aduan saya.</textarea>
         idMasaMulaKad = idxSaksi === 1 ? "masaPeriksaSaksiFA" : `masaPeriksaSaksiFA_${idxSaksi}`;
       }
 
+      const tarikhHariIniIso = ambilTarikhSemasaIsoModalRp();
+
       const inpTarikhModal = document.getElementById("inputTarikhRpModal");
       if (inpTarikhModal) {
-        const tarikhKadVal = document.getElementById(idTarikhKad)?.value || "";
-        inpTarikhModal.type = tarikhKadVal ? "date" : "text";
+        const tarikhKadVal = document.getElementById(idTarikhKad)?.value || tarikhHariIniIso;
+        inpTarikhModal.type = "date";
         inpTarikhModal.value = tarikhKadVal;
       }
 
@@ -7572,13 +7574,30 @@ Itu sahaja aduan saya.</textarea>
         const masaMulaKadVal = document.getElementById(idMasaMulaKad)?.value || "";
         inpMasaMulaModal.type = masaMulaKadVal ? "time" : "text";
         inpMasaMulaModal.value = masaMulaKadVal;
+        inpMasaMulaModal.dataset.manualEdit = masaMulaKadVal ? "true" : "false";
+        inpMasaMulaModal.oninput = function () {
+          this.dataset.manualEdit = this.value ? "true" : "false";
+        };
       }
 
       const inpMasaSelesai = document.getElementById("inputMasaRpSelesaiModal");
       if (inpMasaSelesai) {
-        const masaTersimpan = rekodMasaRpSelesaiSaksi[idxSaksi] || "";
+        const rekodSelesai = rekodMasaRpSelesaiSaksi[idxSaksi];
+        const masaTersimpan =
+          typeof rekodSelesai === "object" && rekodSelesai !== null
+            ? (rekodSelesai.masa || "")
+            : (rekodSelesai || "");
+        const isManualSelesai =
+          typeof rekodSelesai === "object" && rekodSelesai !== null
+            ? !!rekodSelesai.manual
+            : false;
+
         inpMasaSelesai.type = masaTersimpan ? "time" : "text";
         inpMasaSelesai.value = masaTersimpan;
+        inpMasaSelesai.dataset.manualEdit = isManualSelesai ? "true" : "false";
+        inpMasaSelesai.oninput = function () {
+          this.dataset.manualEdit = this.value ? "true" : "false";
+        };
       }
 
       kemaskiniLabelNomborQa();
@@ -7587,6 +7606,33 @@ Itu sahaja aduan saya.</textarea>
       setTimeout(() => {
         bekas.querySelectorAll("textarea").forEach(autoMeluasTextarea);
       }, 30);
+    }
+
+    function ambilTarikhSemasaIsoModalRp() {
+      const kini = new Date();
+      const yyyy = kini.getFullYear();
+      const mm = String(kini.getMonth() + 1).padStart(2, "0");
+      const dd = String(kini.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function ambilMasaSemasa24ModalRp() {
+      const kini = new Date();
+      const hh = String(kini.getHours()).padStart(2, "0");
+      const min = String(kini.getMinutes()).padStart(2, "0");
+      return `${hh}:${min}`;
+    }
+
+    function pantauMulaTaipSoalan1Rp(taEl) {
+      if (!taEl || !taEl.value.trim()) return;
+      const semuaSoalan = document.querySelectorAll("#senaraiItemQaModal .qa-input-soalan");
+      if (semuaSoalan[0] !== taEl) return;
+
+      const inpMasaMula = document.getElementById("inputMasaRpMulaModal");
+      if (inpMasaMula && !inpMasaMula.value && inpMasaMula.dataset.manualEdit !== "true") {
+        inpMasaMula.type = "time";
+        inpMasaMula.value = ambilMasaSemasa24ModalRp();
+      }
     }
 
     function segerakPegawaiPemeriksaDariQaModal(teksNama) {
@@ -7640,7 +7686,7 @@ Itu sahaja aduan saya.</textarea>
             rows="1"
             placeholder="Taipkan soalan pegawai penyiasat di sini..."
             style="resize: none; overflow: hidden; height: 38px; min-height: 38px; line-height: 1.45; background: #ffffff;"
-            oninput="autoMeluasTextarea(this)"
+            oninput="autoMeluasTextarea(this); pantauMulaTaipSoalan1Rp(this);"
           ></textarea>
         </div>
 
@@ -7761,7 +7807,16 @@ Itu sahaja aduan saya.</textarea>
 
       const inpMasaSelesai = document.getElementById("inputMasaRpSelesaiModal");
       if (inpMasaSelesai) {
-        rekodMasaRpSelesaiSaksi[saksiQaAktif] = inpMasaSelesai.value.trim();
+        const isManual = inpMasaSelesai.dataset.manualEdit === "true";
+        let masaAkhir = inpMasaSelesai.value.trim();
+        if (!isManual && dataDisimpan.length > 0) {
+          masaAkhir = ambilMasaSemasa24ModalRp();
+          inpMasaSelesai.type = "time";
+          inpMasaSelesai.value = masaAkhir;
+        }
+        rekodMasaRpSelesaiSaksi[saksiQaAktif] = masaAkhir
+          ? { masa: masaAkhir, manual: isManual }
+          : "";
       }
 
       const btnTrigger =
@@ -7897,7 +7952,17 @@ Itu sahaja aduan saya.</textarea>
       if (dariModal) {
         tarikhModalIso = document.getElementById("inputTarikhRpModal")?.value.trim() || "";
         masaMulaModal = document.getElementById("inputMasaRpMulaModal")?.value.trim() || "";
-        masaSelesaiModal = document.getElementById("inputMasaRpSelesaiModal")?.value.trim() || "";
+        const inpSelesaiCetak = document.getElementById("inputMasaRpSelesaiModal");
+        const isManualCetak = inpSelesaiCetak?.dataset.manualEdit === "true";
+        masaSelesaiModal = inpSelesaiCetak?.value.trim() || "";
+
+        if (inpSelesaiCetak && !isManualCetak && senaraiQaModal.length > 0) {
+          masaSelesaiModal = ambilMasaSemasa24ModalRp();
+          inpSelesaiCetak.type = "time";
+          inpSelesaiCetak.value = masaSelesaiModal;
+          rekodMasaRpSelesaiSaksi[saksiQaAktif] = { masa: masaSelesaiModal, manual: false };
+          simpanDrafMenyeluruhKS();
+        }
       } else {
         if (saksiQaAktif === "pengadu") {
           tarikhModalIso = document.getElementById("tarikhAduanPenerimaFA")?.value.trim() || "";
@@ -7919,7 +7984,11 @@ Itu sahaja aduan saya.</textarea>
             ? document.getElementById("masaPeriksaSaksiFA")?.value.trim()
             : document.getElementById(`masaPeriksaSaksiFA_${sIdx}`)?.value.trim()) || "";
         }
-        masaSelesaiModal = rekodMasaRpSelesaiSaksi[saksiQaAktif] || "";
+        const rekSelesai = rekodMasaRpSelesaiSaksi[saksiQaAktif];
+        masaSelesaiModal =
+          typeof rekSelesai === "object" && rekSelesai !== null
+            ? (rekSelesai.masa || "")
+            : (rekSelesai || "");
       }
 
       const tarikhPaparan = tarikhModalIso ? formatTarikhPaparanFC(tarikhModalIso) : "-";
@@ -9979,7 +10048,11 @@ Itu sahaja aduan saya.</textarea>
       ].filter(Boolean).join(", ") || `${pejabatTitle}, Johor`;
       const tarikhAduan = document.getElementById("tarikhAduanPenerimaFA")?.value || "";
       const masaAduan = document.getElementById("masaAduanPenerimaFA")?.value || "";
-      const masaSelesaiPengadu = rekodMasaRpSelesaiSaksi["pengadu"] || "";
+      const ambilMasaSelesaiTeks = (k) => {
+        const v = rekodMasaRpSelesaiSaksi[k];
+        return typeof v === "object" && v !== null ? (v.masa || "") : (v || "");
+      };
+      const masaSelesaiPengadu = ambilMasaSelesaiTeks("pengadu");
 
       const senaraiSaksi = [];
       const namaS1 = document.getElementById("namaSaksiFA")?.value.trim();
@@ -9991,7 +10064,7 @@ Itu sahaja aduan saya.</textarea>
           jawatan: document.getElementById("jawatanSaksiFA")?.value.trim() || "",
           tarikh: document.getElementById("tarikhPeriksaSaksiFA")?.value || "",
           masaMula: document.getElementById("masaPeriksaSaksiFA")?.value || "",
-          masaSelesai: rekodMasaRpSelesaiSaksi[1] || ""
+          masaSelesai: ambilMasaSelesaiTeks(1)
         });
       }
       document.querySelectorAll("#senaraiSaksiTambahanFA .kad-saksi-tambahan").forEach((kad, i) => {
@@ -10006,7 +10079,7 @@ Itu sahaja aduan saya.</textarea>
             jawatan: kad.querySelector('input[id^="jawatanSaksiFA_"]')?.value.trim() || "",
             tarikh: t,
             masaMula: kad.querySelector('input[id^="masaPeriksaSaksiFA_"]')?.value || "",
-            masaSelesai: rekodMasaRpSelesaiSaksi[idx] || ""
+            masaSelesai: ambilMasaSelesaiTeks(idx)
           });
         }
       });
@@ -10021,7 +10094,7 @@ Itu sahaja aduan saya.</textarea>
           jawatan: document.getElementById("jawatanWakilOksFB")?.value.trim() || "",
           tarikh: document.getElementById("tarikhPeriksaWakilOksFB")?.value || "",
           masaMula: document.getElementById("masaPeriksaWakilOksFB")?.value || "",
-          masaSelesai: rekodMasaRpSelesaiSaksi["wakil_1"] || ""
+          masaSelesai: ambilMasaSelesaiTeks("wakil_1")
         });
       }
       document.querySelectorAll("#senaraiWakilOksTambahanFB .kad-wakil-oks-tambahan").forEach((kad, i) => {
@@ -10036,7 +10109,7 @@ Itu sahaja aduan saya.</textarea>
             jawatan: kad.querySelector('input[id^="jawatanWakilOksFB_"]')?.value.trim() || "",
             tarikh: t,
             masaMula: kad.querySelector('input[id^="masaPeriksaWakilOksFB_"]')?.value || "",
-            masaSelesai: rekodMasaRpSelesaiSaksi[`wakil_${idx}`] || ""
+            masaSelesai: ambilMasaSelesaiTeks(`wakil_${idx}`)
           });
         }
       });
