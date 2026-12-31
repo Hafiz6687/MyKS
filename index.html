@@ -630,35 +630,6 @@
         size: A4 portrait;
         margin: 18mm 15mm;
       }
-      body * {
-        visibility: hidden;
-      }
-      #kawasanCetakBorangBongkar,
-      #kawasanCetakBorangBongkar * {
-        visibility: visible;
-      }
-      #kawasanCetakBorangBongkar {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: auto;
-        overflow: visible !important;
-        background: #ffffff;
-        padding: 0;
-        z-index: 9999;
-      }
-      .bongkar-table thead {
-        display: table-header-group;
-      }
-      .bongkar-table tr {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      #kawasanCetakBorangBongkar > div:nth-last-child(2) {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
     }
 
     @media (max-width: 1150px) {
@@ -10696,6 +10667,286 @@ Itu sahaja aduan saya.</textarea>
       document.getElementById("modalPratontonBongkar").style.display = "none";
     }
 
+    function cetakBorangBongkarFD() {
+      const dokumenSokongan = senaraiDokumenFolioD.filter((d) => d.sokonganKS);
+      if (dokumenSokongan.length === 0) {
+        alert("Sila tandakan (✓) sekurang-kurangnya satu dokumen pada ruangan 'Sokongan KS' terlebih dahulu.");
+        return;
+      }
+
+      const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
+      const infoPejabatLines = (document.getElementById("infoPejabatSidebar")?.innerText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const pejabatTeks = (infoPejabatLines[0] || "PEJABAT TENAGA KERJA KLUANG").toUpperCase();
+      const namaOksTeks = (document.getElementById("namaMajikanInput")?.value.trim() || "-").toUpperCase();
+
+      const barisJadualHtml = dokumenSokongan
+        .map(
+          (d, i) => `
+          <tr>
+            <td style="text-align: center;">${i + 1}.</td>
+            <td style="text-align: left;">${escapeHtmlRp(d.namaDokumen)}</td>
+            <td style="text-align: center;">${escapeHtmlRp(d.bilangan)}</td>
+            <td style="text-align: center;">${escapeHtmlRp(d.catatan || "-")}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const tarikhSerahTerima = formatTarikhPaparanFC(document.getElementById("tarikhTerimaBongkarFD")?.value || "");
+      const masaSerahTerima = formatMasaPaparanFC(document.getElementById("masaTerimaBongkarFD")?.value || "");
+
+      const namaPenyerah = document.getElementById("namaPenyerahBongkarFD")?.value.trim() || "-";
+      const jawatanPenyerah = document.getElementById("jawatanPenyerahBongkarFD")?.value.trim() || "";
+      const idPenyerah = document.getElementById("idPenyerahBongkarFD")?.value.trim() || "";
+      const butiranPenyerahHtml = [
+        namaPenyerah,
+        jawatanPenyerah,
+        idPenyerah,
+        tarikhSerahTerima !== "-" ? tarikhSerahTerima : "",
+        masaSerahTerima !== "-" ? masaSerahTerima : ""
+      ]
+        .filter(Boolean)
+        .map((line) => escapeHtmlRp(line))
+        .join("<br>");
+
+      const namaPenerima =
+        document.getElementById("namaPenerimaBongkarFD")?.value.trim() ||
+        document.getElementById("namaPegawaiSidebar")?.textContent.trim() ||
+        "-";
+      const jawatanPenerima = document.getElementById("jawatanPenerimaBongkarFD")?.value.trim() || "";
+      const idPenerima = document.getElementById("idPenerimaBongkarFD")?.value.trim() || "";
+      const butiranPenerimaHtml = [
+        namaPenerima,
+        jawatanPenerima,
+        idPenerima,
+        tarikhSerahTerima !== "-" ? tarikhSerahTerima : "",
+        masaSerahTerima !== "-" ? masaSerahTerima : ""
+      ]
+        .filter(Boolean)
+        .map((line) => escapeHtmlRp(line))
+        .join("<br>");
+
+      const tetingkapCetak = window.open("", "_blank", "width=880,height=1050");
+      if (!tetingkapCetak) {
+        alert("Sila benarkan pop-up pelayar untuk mencetak Borang Bongkar.");
+        return;
+      }
+
+      tetingkapCetak.document.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Borang Bongkar — ${escapeHtmlRp(noKs)}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 15mm 18mm 14mm 18mm;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10pt;
+              color: #000000;
+              background: #ffffff;
+              line-height: 1.38;
+            }
+            table.master-bongkar-wrapper {
+              width: 100%;
+              border-collapse: collapse;
+              border: none;
+            }
+            table.master-bongkar-wrapper > tbody > tr > td,
+            table.master-bongkar-wrapper > tfoot > tr > td {
+              border: none;
+              padding: 0;
+              vertical-align: top;
+            }
+            .crest-box {
+              text-align: center;
+              margin-bottom: 8px;
+            }
+            .crest-box img {
+              width: 82px;
+              height: auto;
+              display: inline-block;
+            }
+            .header-center {
+              text-align: center;
+              margin-bottom: 14px;
+            }
+            .header-center .org-line {
+              font-weight: 700;
+              font-size: 10.5pt;
+              text-decoration: underline;
+            }
+            .header-center .doc-title {
+              font-weight: 700;
+              font-size: 13pt;
+              margin-top: 12px;
+              letter-spacing: 0.03em;
+            }
+            table.meta-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 14px;
+              font-size: 10pt;
+            }
+            table.meta-table td {
+              border: none;
+              padding: 3px 0;
+              font-weight: 700;
+              vertical-align: top;
+            }
+            table.bongkar-print-table {
+              width: 100%;
+              border-collapse: collapse;
+              font-size: 10pt;
+            }
+            table.bongkar-print-table thead {
+              display: table-header-group;
+            }
+            table.bongkar-print-table tr {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+            table.bongkar-print-table th {
+              border: 1px solid #000000;
+              padding: 7px 8px;
+              font-weight: 700;
+              text-align: center;
+              background: #ffffff;
+              color: #000000;
+            }
+            table.bongkar-print-table td {
+              border: 1px solid #000000;
+              padding: 7px 9px;
+              vertical-align: middle;
+              color: #000000;
+            }
+
+            /* PAGE FOOTER TANDATANGAN & SULIT PADA SETIAP HALAMAN CETAKAN */
+            .footer-spacer {
+              height: 44mm;
+            }
+            .page-footer-fixed {
+              position: fixed;
+              bottom: 0;
+              left: 0;
+              right: 0;
+              background: #ffffff;
+              padding-top: 8px;
+            }
+            .sig-grid {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 44px;
+              font-size: 9pt;
+              color: #334155;
+            }
+            .sig-heading {
+              font-weight: 700;
+              margin-bottom: 34px;
+              color: #1e293b;
+            }
+            .sig-details {
+              border-top: 1px dotted #334155;
+              padding-top: 5px;
+              text-align: center;
+              line-height: 1.4;
+            }
+            .sulit-bottom {
+              text-align: right;
+              font-weight: 700;
+              font-size: 9.5pt;
+              color: #000000;
+              margin-top: 14px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="page-footer-fixed">
+            <div class="sig-grid">
+              <div>
+                <div class="sig-heading">DISERAHKAN OLEH/ DIAMBIL DARIPADA:</div>
+                <div class="sig-details">${butiranPenyerahHtml}</div>
+              </div>
+              <div>
+                <div class="sig-heading">DISERAH KEPADA/ DIAMBIL OLEH:</div>
+                <div class="sig-details">${butiranPenerimaHtml}</div>
+              </div>
+            </div>
+            <div class="sulit-bottom">SULIT</div>
+          </div>
+
+          <table class="master-bongkar-wrapper">
+            <tbody>
+              <tr>
+                <td>
+                  <div class="crest-box">
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+                      alt="Jata Negara Malaysia"
+                      onerror="this.style.display='none'"
+                    />
+                  </div>
+
+                  <div class="header-center">
+                    <div class="org-line">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
+                    <div class="org-line">(KEMENTERIAN SUMBER MANUSIA)</div>
+                    <div class="doc-title">BORANG BONGKAR</div>
+                  </div>
+
+                  <table class="meta-table">
+                    <tr>
+                      <td style="width: 215px;">PEJABAT TENAGA KERJA:</td>
+                      <td>${escapeHtmlRp(pejabatTeks)}</td>
+                    </tr>
+                    <tr>
+                      <td>NAMA MAJIKAN/SYARIKAT:</td>
+                      <td>${escapeHtmlRp(namaOksTeks)}</td>
+                    </tr>
+                  </table>
+
+                  <table class="bongkar-print-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 48px;">BIL</th>
+                        <th>BARANG / DOKUMEN YANG DIAMBIL MILIK</th>
+                        <th style="width: 105px;">BILANGAN DOKUMEN</th>
+                        <th style="width: 165px;">CATATAN</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${barisJadualHtml}
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td><div class="footer-spacer"></div></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      tetingkapCetak.document.close();
+    }
+
     function simpanDataFolioD() {
       localStorage.setItem("myKS_senaraiDokumenFolioD", JSON.stringify(senaraiDokumenFolioD));
     }
@@ -14861,19 +15112,30 @@ Itu sahaja aduan saya.</textarea>
     </div>
   </div>
 
-  <!-- MODAL PRATONTON & CETAK BORANG BONGKAR (SEPERTI LAMPIRAN 2) -->
+  <!-- MODAL PRATONTON & CETAK BORANG BONGKAR (FOLIO D) -->
   <div id="modalPratontonBongkar" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1130; align-items: center; justify-content: center; padding: 16px;">
     <div style="background: #ffffff; width: 95%; max-width: 860px; max-height: 92vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
       <div style="padding: 14px 20px; background: #1e293b; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div style="font-size: 15.5px; font-weight: 700;">Pratonton Borang Bongkar (Folio D — Dokumen Sokongan KS)</div>
+        <div>
+          <div style="font-size: 15.5px; font-weight: 700;">Pratonton Borang Bongkar (Folio D — Dokumen Sokongan KS)</div>
+          <div style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Klik "Cetak" untuk paparan rasmi A4 berserta Page Footer tandatangan &amp; SULIT</div>
+        </div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-primary" style="padding: 6px 14px;" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-primary" style="padding: 6px 14px;" onclick="cetakBorangBongkarFD()">🖨️ Cetak</button>
           <button type="button" class="btn btn-outline" style="padding: 6px 14px;" onclick="tutupModalPratontonBongkar()">Tutup</button>
         </div>
       </div>
 
-      <div id="kawasanCetakBorangBongkar" style="flex: 1; overflow-y: auto; padding: 28px 36px; background: #ffffff; color: #000000; font-family: Arial, sans-serif;">
+      <div id="kawasanCetakBorangBongkar" style="flex: 1; overflow-y: auto; padding: 28px 36px; background: #ffffff; color: #000000; font-family: Arial, Helvetica, sans-serif;">
         <div style="text-align: center; margin-bottom: 14px;">
+          <div style="margin-bottom: 8px;">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg"
+              alt="Jata Negara Malaysia"
+              style="width: 82px; height: auto; display: inline-block;"
+              onerror="this.style.display='none'"
+            />
+          </div>
           <div style="font-weight: 700; font-size: 13px; text-decoration: underline;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
           <div style="font-weight: 700; font-size: 12.5px; text-decoration: underline;">(KEMENTERIAN SUMBER MANUSIA)</div>
           <div style="font-weight: 700; font-size: 16px; margin-top: 12px; letter-spacing: 0.04em;">BORANG BONGKAR</div>
