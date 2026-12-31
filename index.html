@@ -13816,7 +13816,7 @@ Portal rasmi : jtksm.mohr.gov.my
               <td>
                 <div style="text-align: right; font-style: italic; font-size: 9pt; color: #374151; margin-bottom: 6px;">JTK SM (Pengaduan)</div>
                 <div style="display: flex; justify-content: center; align-items: center; margin: 2px auto 8px auto;">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 92px; height: auto; display: block;" onerror="this.style.display='none'" />
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata Negara Malaysia" style="width: 100px; height: auto; display: block;" onerror="this.style.display='none'" />
                 </div>
                 <div style="text-align: center; font-size: 10.5pt; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.02em;">BORANG PENGADUAN JABATAN TENAGA KERJA</div>
 
@@ -13852,13 +13852,13 @@ Portal rasmi : jtksm.mohr.gov.my
                   <tr><td colspan="4" class="aduan-body-cell">${barisAduanHtml}</td></tr>
                 </table>
 
-                <div style="font-style: italic; font-size: 8.5pt; color: #374151; margin-top: 8px;">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
+                <div style="font-style: italic; font-size: 8.5pt; color: #374151; margin-top: 10px;">*Sila gunakan Lampiran sekiranya ruang tidak mencukupi</div>
               </td>
             </tr>
           </tbody>
           <tfoot>
             <tr>
-              <td style="padding-top: 26px;">
+              <td style="padding-top: 28px;">
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; text-align: center; font-size: 8.5pt; color: #374151;">
                   <div><div style="border-top: 1px dotted #374151; margin-bottom: 4px;"></div><div>Tandatangan Pengadu</div><div style="margin-top: 2px;">${escapeHtmlRp(namaPengadu)}</div></div>
                   <div><div style="border-top: 1px dotted #374151; margin-bottom: 4px;"></div><div>Tandatangan Jurubahasa</div></div>
@@ -14315,25 +14315,25 @@ Portal rasmi : jtksm.mohr.gov.my
       const butiranAkhirHtml = htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem();
 
       const seksyenGabungan = [
-        `<section class="ks-doc-section font-serif-doc">${mukaDepanHtml}</section>`,
-        `<section class="ks-doc-section">${ketRingkasHtml}</section>`,
-        `<section class="ks-doc-section">${tempOc.innerHTML}</section>`,
-        `<section class="ks-doc-section">${tempTpr.innerHTML}</section>`,
-        `<section class="ks-doc-section">${ambilPenandaanHtml("A")}</section>`,
-        `<section class="ks-doc-section">${binaHtmlBorangAduanUntukGabungan()}</section>`,
-        `<section class="ks-doc-section">${binaHtmlRpUntukGabungan("pengadu")}</section>`,
-        ...senaraiSaksi.map((s) => `<section class="ks-doc-section">${binaHtmlRpUntukGabungan(s.idTarget)}</section>`),
-        `<section class="ks-doc-section">${ambilPenandaanHtml("B")}</section>`,
-        ...senaraiWakil.map((w) => `<section class="ks-doc-section">${binaHtmlRpUntukGabungan(w.idTarget)}</section>`),
-        `<section class="ks-doc-section">${ambilPenandaanHtml("C")}</section>`,
-        `<section class="ks-doc-section">${binaHtmlDiariSiasatanUntukGabungan()}</section>`,
-        `<section class="ks-doc-section">${ambilPenandaanHtml("D")}</section>`,
-        `<section class="ks-doc-section">${binaHtmlBorangBongkarUntukGabungan()}</section>`,
-        `<section class="ks-doc-section">${ambilPenandaanHtml("X")}</section>`,
-        `<section class="ks-doc-section font-folio-x">${faktaKesHtml}</section>`,
-        `<section class="ks-doc-section font-folio-x">${pertuduhanHtml}</section>`,
-        `<section class="ks-doc-section font-folio-x">${izinHtml}</section>`,
-        `<section class="ks-doc-section" style="page-break-after: auto; break-after: auto;">${butiranAkhirHtml}</section>`
+        `<section class="ks-doc-section sec-md">${mukaDepanHtml}</section>`,
+        `<section class="ks-doc-section sec-kr">${ketRingkasHtml}</section>`,
+        `<section class="ks-doc-section sec-am6">${tempOc.innerHTML}</section>`,
+        `<section class="ks-doc-section sec-am6">${tempTpr.innerHTML}</section>`,
+        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("A")}</section>`,
+        `<section class="ks-doc-section sec-aduan">${binaHtmlBorangAduanUntukGabungan()}</section>`,
+        `<section class="ks-doc-section sec-rp">${binaHtmlRpUntukGabungan("pengadu")}</section>`,
+        ...senaraiSaksi.map((s) => `<section class="ks-doc-section sec-rp">${binaHtmlRpUntukGabungan(s.idTarget)}</section>`),
+        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("B")}</section>`,
+        ...senaraiWakil.map((w) => `<section class="ks-doc-section sec-rp">${binaHtmlRpUntukGabungan(w.idTarget)}</section>`),
+        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("C")}</section>`,
+        `<section class="ks-doc-section sec-diari">${binaHtmlDiariSiasatanUntukGabungan()}</section>`,
+        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("D")}</section>`,
+        `<section class="ks-doc-section sec-bongkar">${binaHtmlBorangBongkarUntukGabungan()}</section>`,
+        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("X")}</section>`,
+        `<section class="ks-doc-section sec-folio-x">${faktaKesHtml}</section>`,
+        `<section class="ks-doc-section sec-folio-x">${pertuduhanHtml}</section>`,
+        `<section class="ks-doc-section sec-folio-x">${izinHtml}</section>`,
+        `<section class="ks-doc-section sec-ba" style="page-break-after: auto; break-after: auto;">${butiranAkhirHtml}</section>`
       ];
 
       const tetingkapCetak = window.open("", "_blank", "width=920,height=1050");
@@ -14349,10 +14349,18 @@ Portal rasmi : jtksm.mohr.gov.my
           <meta charset="UTF-8" />
           <title>Kertas Siasatan Lengkap — ${escapeHtmlRp(noKs)}</title>
           <style>
-            @page {
-              size: A4 portrait;
-              margin: 16mm 18mm;
-            }
+            @page { size: A4 portrait; margin: 15mm 18mm; }
+            @page mdPage { size: A4 portrait; margin: 14mm 16mm; }
+            @page krPage { size: A4 portrait; margin: 20mm 22mm; }
+            @page am6Page { size: A4 portrait; margin: 15mm 15mm 15mm 20mm; }
+            @page penandaanPage { size: A4 portrait; margin: 22mm 20mm; }
+            @page aduanPage { size: A4 portrait; margin: 15mm 25mm; }
+            @page rpPage { size: A4 portrait; margin: 15mm 25mm; }
+            @page diariPage { size: A4 portrait; margin: 18mm 20mm; }
+            @page bongkarPage { size: A4 portrait; margin: 15mm 18mm 14mm 18mm; }
+            @page folioXPage { size: A4 portrait; margin: 22mm 25mm; }
+            @page baPage { size: A4 portrait; margin: 16mm 18mm; }
+
             * {
               box-sizing: border-box;
               margin: 0;
@@ -14362,147 +14370,149 @@ Portal rasmi : jtksm.mohr.gov.my
             }
             body {
               font-family: Arial, Helvetica, sans-serif;
-              font-size: 10pt;
               color: #000000;
               background: #ffffff;
-              line-height: 1.42;
             }
             .ks-doc-section {
               width: 100%;
               page-break-after: always;
               break-after: page;
             }
-            .font-serif-doc {
-              font-family: "Times New Roman", Times, serif;
-            }
-            .font-folio-x {
-              font-size: 11.5pt;
-              line-height: 1.75;
-            }
-            .font-folio-x p {
-              text-align: justify;
-              orphans: 3;
-              widows: 3;
-            }
 
-            /* JADUAL INDUK DOKUMEN BERBILANG HALAMAN (RP, ADUAN, BONGKAR) */
-            table.doc-master-table {
-              width: 100%;
-              border-collapse: collapse;
-              border: none;
+            /* 1. MUKA DEPAN KS */
+            .sec-md {
+              page: mdPage;
+              font-family: "Times New Roman", Times, serif;
+              font-size: 10.5pt;
+              line-height: 1.38;
             }
-            table.doc-master-table > thead {
-              display: table-header-group;
+            .sec-md .md-sheet { width: 100%; }
+            .sec-md table.md-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .sec-md table.md-table tr { page-break-inside: avoid; break-inside: avoid; }
+
+            /* 2. KETERANGAN RINGKAS */
+            .sec-kr {
+              page: krPage;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10.5pt;
+              line-height: 1.45;
             }
-            table.doc-master-table > tfoot {
-              display: table-footer-group;
+            .sec-kr .sec-title { font-size: 11pt !important; font-weight: 700; text-transform: uppercase; text-decoration: underline; margin-bottom: 18px; }
+            .sec-kr table.kr-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .sec-kr table.kr-table td { border: none; vertical-align: top; }
+            .sec-kr .fakta-para { text-align: justify; margin-bottom: 10px; }
+            .sec-kr .fakta-para:last-child { margin-bottom: 0; }
+            .sec-kr .sig-wrap { page-break-inside: avoid; break-inside: avoid; }
+
+            /* 3. KERTAS MINIT AM 6 (OC & TPR) */
+            .sec-am6 {
+              page: am6Page;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10.5pt;
+              line-height: 1.5;
             }
+            .sec-am6 .am6-sheet { width: 100%; }
+
+            /* 4. DOKUMEN PENANDAAN FOLIO */
+            .sec-penandaan {
+              page: penandaanPage;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 11pt;
+              line-height: 1.4;
+            }
+            .sec-penandaan table.penandaan-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .sec-penandaan table.penandaan-table th,
+            .sec-penandaan table.penandaan-table td { border: 1px solid #000000; }
+            .sec-penandaan table.penandaan-table tr { page-break-inside: avoid; break-inside: avoid; }
+
+            /* JADUAL INDUK DOKUMEN BERBILANG HALAMAN (ADUAN, RP, BONGKAR) */
+            table.doc-master-table { width: 100%; border-collapse: collapse; border: none; }
+            table.doc-master-table > thead { display: table-header-group; }
+            table.doc-master-table > tfoot { display: table-footer-group; }
             table.doc-master-table > thead > tr > td,
             table.doc-master-table > tbody > tr > td,
-            table.doc-master-table > tfoot > tr > td {
-              border: none;
-              padding: 0;
-              vertical-align: top;
-            }
-            .page1-cover {
-              position: relative;
-              z-index: 5;
-              background: #ffffff;
-              margin-top: -26px;
-              padding-top: 2px;
-            }
+            table.doc-master-table > tfoot > tr > td { border: none; padding: 0; vertical-align: top; }
 
-            /* BORANG ADUAN */
-            table.aduan-table {
-              width: 100%;
-              border-collapse: collapse;
-              border: 1px solid #000000;
+            /* 5. BORANG PENGADUAN */
+            .sec-aduan {
+              page: aduanPage;
+              font-family: Arial, Helvetica, sans-serif;
               font-size: 9.5pt;
+              line-height: 1.38;
             }
-            table.aduan-table td {
-              border: 1px solid #000000;
-              padding: 4.5px 7px;
-              vertical-align: middle;
-            }
-            .lbl-italic { font-style: italic; }
-            .sec-header { font-weight: 700; text-transform: uppercase; padding: 5px 7px !important; }
-            .aduan-body-cell { padding: 9px 9px 14px 9px !important; vertical-align: top !important; }
-            .aduan-para { text-align: justify; line-height: 1.7; margin-bottom: 6px; }
+            .sec-aduan table.aduan-table { width: 100%; border-collapse: collapse; border: 1px solid #000000; font-size: 9.5pt; }
+            .sec-aduan table.aduan-table td { border: 1px solid #000000; padding: 4.5px 7px; vertical-align: middle; }
+            .sec-aduan .lbl-italic { font-style: italic; }
+            .sec-aduan .sec-header { font-weight: 700; text-transform: uppercase; padding: 5px 7px !important; }
+            .sec-aduan .aduan-body-cell { padding: 9px 9px 14px 9px !important; vertical-align: top !important; }
+            .sec-aduan .aduan-para { text-align: justify; line-height: 1.75; margin-bottom: 6px; }
+            .sec-aduan .aduan-para:last-child { margin-bottom: 0; }
 
-            /* RAKAMAN PERCAKAPAN (RP) */
-            table.info-box {
-              width: 100%;
-              border-collapse: collapse;
-              border: 1px solid #000000;
-              margin-bottom: 10px;
-              font-size: 9pt;
-              page-break-inside: avoid;
-              break-inside: avoid;
-            }
-            table.info-box td {
-              border-top: 1px solid #000000;
-              border-bottom: 1px solid #000000;
-              padding: 3.5px 6px;
-              vertical-align: top;
-            }
-            .v-left { border-left: 1px solid #000000; }
-            .qa-block-table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-bottom: 8px;
+            /* 6. RAKAMAN PERCAKAPAN (RP) */
+            .sec-rp {
+              page: rpPage;
+              font-family: Arial, Helvetica, sans-serif;
               font-size: 9.5pt;
-              page-break-inside: avoid;
-              break-inside: avoid;
+              line-height: 1.35;
             }
-            .qa-block-table td { padding: 1.5px 2px; vertical-align: top; border: none; }
-            .qa-prefix { width: 24px; }
-            .qa-colon { width: 14px; }
-            .qa-text { text-align: justify; }
-            table.sig-table {
-              width: 100%;
-              border-collapse: collapse;
-              table-layout: fixed;
-              font-size: 8pt;
-              color: #374151;
-            }
-            table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
-            .sig-line { border-top: 1px dotted #374151; margin-top: 22px; margin-bottom: 4px; height: 1px; }
-            .sig-label { white-space: nowrap; }
-            .sig-name { margin-top: 2px; line-height: 1.25; }
+            .sec-rp .page1-cover { position: relative; z-index: 5; background: #ffffff; margin-top: -26px; padding-top: 2px; }
+            .sec-rp table.info-box { width: 100%; border-collapse: collapse; border: 1px solid #000000; margin-bottom: 10px; font-size: 9pt; page-break-inside: avoid; break-inside: avoid; }
+            .sec-rp table.info-box td { border-top: 1px solid #000000; border-bottom: 1px solid #000000; padding: 3.5px 6px; vertical-align: top; }
+            .sec-rp .v-left { border-left: 1px solid #000000; }
+            .sec-rp .qa-block-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5pt; page-break-inside: avoid; break-inside: avoid; }
+            .sec-rp .qa-block-table td { padding: 1.5px 2px; vertical-align: top; border: none; }
+            .sec-rp .qa-prefix { width: 24px; }
+            .sec-rp .qa-colon { width: 14px; }
+            .sec-rp .qa-text { text-align: justify; }
+            .sec-rp table.sig-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; color: #374151; }
+            .sec-rp table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
+            .sec-rp .sig-line { border-top: 1px dotted #374151; margin-top: 22px; margin-bottom: 4px; height: 1px; }
+            .sec-rp .sig-label { white-space: nowrap; }
+            .sec-rp .sig-name { margin-top: 2px; line-height: 1.25; }
 
-            /* DIARI SIASATAN, BONGKAR & PENANDAAN */
-            table.diari-print-table,
-            table.bongkar-print-table,
-            table.penandaan-table {
-              width: 100%;
-              border-collapse: collapse;
+            /* 7. DIARI SIASATAN (FOLIO C) */
+            .sec-diari {
+              page: diariPage;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10pt;
             }
-            table.diari-print-table th, table.diari-print-table td,
-            table.bongkar-print-table th, table.bongkar-print-table td,
-            table.penandaan-table th, table.penandaan-table td {
-              border: 1px solid #000000;
-              padding: 7px 9px;
-              vertical-align: top;
+            .sec-diari table.diari-print-table { width: 100%; border-collapse: collapse; }
+            .sec-diari table.diari-print-table th,
+            .sec-diari table.diari-print-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: top; }
+            .sec-diari table.diari-print-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
+            .sec-diari table.diari-print-table tr { page-break-inside: avoid; break-inside: avoid; }
+
+            /* 8. BORANG BONGKAR (FOLIO D) */
+            .sec-bongkar {
+              page: bongkarPage;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10pt;
+              line-height: 1.38;
             }
-            table.diari-print-table th,
-            table.bongkar-print-table th,
-            table.penandaan-table th {
-              background: #f8fafc;
-              text-align: center;
-              font-weight: 700;
+            .sec-bongkar table.bongkar-print-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+            .sec-bongkar table.bongkar-print-table thead { display: table-header-group; }
+            .sec-bongkar table.bongkar-print-table tr { page-break-inside: avoid; break-inside: avoid; }
+            .sec-bongkar table.bongkar-print-table th { border: 1px solid #000000; padding: 7px 8px; font-weight: 700; text-align: center; background: #ffffff; color: #000000; }
+            .sec-bongkar table.bongkar-print-table td { border: 1px solid #000000; padding: 7px 9px; vertical-align: middle; color: #000000; }
+
+            /* 9. FOLIO X (FAKTA KES, PERTUDUHAN, IZIN) */
+            .sec-folio-x {
+              page: folioXPage;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 12pt;
+              line-height: 1.75;
             }
-            table.diari-print-table tr,
-            table.bongkar-print-table tr,
-            table.penandaan-table tr,
-            table.md-table tr,
-            table.ba-table tr {
-              page-break-inside: avoid;
-              break-inside: avoid;
+            .sec-folio-x p { text-align: justify; orphans: 3; widows: 3; }
+
+            /* 10. BUTIRAN AKHIR KS */
+            .sec-ba {
+              page: baPage;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 10pt;
+              line-height: 1.4;
             }
-            .fakta-para {
-              text-align: justify;
-              margin-bottom: 10px;
-            }
+            .sec-ba table.ba-table { width: 100%; border-collapse: collapse; font-size: 10pt !important; }
+            .sec-ba table.ba-table tr { page-break-inside: avoid; break-inside: avoid; }
           </style>
         </head>
         <body>
