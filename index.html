@@ -748,12 +748,21 @@ Portal rasmi : jtksm.mohr.gov.my
 
     <!-- Header Kertas Siasatan & OKS -->
     <header class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-      <div>
+      <div id="headerPendaftaranKSBlock">
         <h1 class="page-title">
           KERTAS SIASATAN: (<span class="ks-number header-editable" contenteditable="true" id="noKsHeader" title="Klik untuk sunting No. Kertas Siasatan">KKS/10103/2027/0001</span>)
         </h1>
         <div class="page-subtitle">
           OKS: <strong id="oksDisplay">-</strong>
+        </div>
+      </div>
+
+      <div id="headerSenaraiKSBlock" style="display: none;">
+        <h1 class="page-title">
+          SENARAI KERTAS SIASATAN DIDAFTARKAN
+        </h1>
+        <div class="page-subtitle">
+          Jumlah Rekod: <strong id="jumlahRekodSenaraiKSDisplay">0 Kertas Siasatan</strong>
         </div>
       </div>
 
@@ -2629,7 +2638,7 @@ Portal rasmi : jtksm.mohr.gov.my
     <div id="view-senarai-ks" style="display: none;">
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Senarai Kertas Siasatan Didaftarkan</h2>
+          <h2 class="card-title">Senarai Kertas Siasatan Dalam Tindakan</h2>
         </div>
         <table>
           <thead>
@@ -2808,13 +2817,21 @@ Portal rasmi : jtksm.mohr.gov.my
       document.querySelectorAll(".menu-btn").forEach((b) => b.classList.remove("active"));
       btnDipilih.classList.add("active");
 
+      const headerPendaftaranBlock = document.getElementById("headerPendaftaranKSBlock");
+      const headerSenaraiBlock = document.getElementById("headerSenaraiKSBlock");
+
       if (mod === "senarai-ks") {
         viewPendaftaran.style.display = "none";
         viewSenarai.style.display = "block";
+        if (headerPendaftaranBlock) headerPendaftaranBlock.style.display = "none";
+        if (headerSenaraiBlock) headerSenaraiBlock.style.display = "block";
         if (btnDaftar) btnDaftar.style.display = "none";
+        renderSenaraiKertasSiasatan();
       } else {
         viewSenarai.style.display = "none";
         viewPendaftaran.style.display = "block";
+        if (headerSenaraiBlock) headerSenaraiBlock.style.display = "none";
+        if (headerPendaftaranBlock) headerPendaftaranBlock.style.display = "block";
         if (!sedangBukaDariSenaraiKS) {
           kosongkanBorangPendaftaranKS();
         }
@@ -2825,7 +2842,6 @@ Portal rasmi : jtksm.mohr.gov.my
         }
       }
     }
-
     // 3. Kawalan Tab & Penjejak Auto-Sync Hybrid (Butiran KS, Folio A, Folio B, Folio C, Folio D, Folio E, Folio X)
     let tabSemasaKS = "butiran-ks";
     let adaPerubahanBelumSimpanKS = false;
@@ -14228,6 +14244,11 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     function renderSenaraiKertasSiasatan() {
+      const elJumlahHeader = document.getElementById("jumlahRekodSenaraiKSDisplay");
+      if (elJumlahHeader) {
+        elJumlahHeader.textContent = `${senaraiKertasSiasatan.length} Kertas Siasatan`;
+      }
+
       const tbody = document.getElementById("tbodySenaraiKS");
       if (!tbody) return;
 
