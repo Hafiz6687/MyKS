@@ -2639,15 +2639,24 @@ Portal rasmi : jtksm.mohr.gov.my
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">Senarai Kertas Siasatan Dalam Tindakan</h2>
+          <span class="helper-text">Klik pada tajuk lajur jadual untuk menyusun rekod (menaik / menurun)</span>
         </div>
         <table>
           <thead>
             <tr>
-              <th style="width: 15%;">No. Kertas Siasatan</th>
-              <th style="width: 21%;">Nama Majikan / OKS</th>
-              <th style="width: 38%;">Kesalahan</th>
-              <th style="width: 13%;">Tarikh Daftar</th>
-              <th style="width: 13%; text-align: center;">Tindakan</th>
+              <th style="width: 15%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('noKS')" title="Klik untuk susun mengikut No. Kertas Siasatan">
+                No. Kertas Siasatan <span id="sortIcon_noKS" style="font-size: 11px; color: #64748b;">⇅</span>
+              </th>
+              <th style="width: 20%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('namaOks')" title="Klik untuk susun mengikut Nama Majikan / OKS">
+                Nama Majikan / OKS <span id="sortIcon_namaOks" style="font-size: 11px; color: #64748b;">⇅</span>
+              </th>
+              <th style="width: 36%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('kesalahan')" title="Klik untuk susun mengikut Kesalahan">
+                Kesalahan <span id="sortIcon_kesalahan" style="font-size: 11px; color: #64748b;">⇅</span>
+              </th>
+              <th style="width: 13%; cursor: pointer; user-select: none;" onclick="isihSenaraiKertasSiasatan('tarikhDaftar')" title="Klik untuk susun mengikut Tarikh Daftar">
+                Tarikh Daftar <span id="sortIcon_tarikhDaftar" style="font-size: 11px; color: #64748b;">⇅</span>
+              </th>
+              <th style="width: 16%; text-align: center;">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tbodySenaraiKS">
@@ -14243,11 +14252,36 @@ Portal rasmi : jtksm.mohr.gov.my
       renderSenaraiKertasSiasatan();
     }
 
+    let medanIsihSenaraiKS = "";
+    let arahIsihSenaraiKS = "asc";
+
+    function isihSenaraiKertasSiasatan(medan) {
+      if (medanIsihSenaraiKS === medan) {
+        arahIsihSenaraiKS = arahIsihSenaraiKS === "asc" ? "desc" : "asc";
+      } else {
+        medanIsihSenaraiKS = medan;
+        arahIsihSenaraiKS = "asc";
+      }
+      renderSenaraiKertasSiasatan();
+    }
+
     function renderSenaraiKertasSiasatan() {
       const elJumlahHeader = document.getElementById("jumlahRekodSenaraiKSDisplay");
       if (elJumlahHeader) {
         elJumlahHeader.textContent = `${senaraiKertasSiasatan.length} Kertas Siasatan`;
       }
+
+      ["noKS", "namaOks", "kesalahan", "tarikhDaftar"].forEach((k) => {
+        const iconEl = document.getElementById(`sortIcon_${k}`);
+        if (!iconEl) return;
+        if (medanIsihSenaraiKS === k) {
+          iconEl.textContent = arahIsihSenaraiKS === "asc" ? "▲" : "▼";
+          iconEl.style.color = "#2563eb";
+        } else {
+          iconEl.textContent = "⇅";
+          iconEl.style.color = "#64748b";
+        }
+      });
 
       const tbody = document.getElementById("tbodySenaraiKS");
       if (!tbody) return;
@@ -14263,8 +14297,34 @@ Portal rasmi : jtksm.mohr.gov.my
         return;
       }
 
-      tbody.innerHTML = senaraiKertasSiasatan
-        .map((ks, i) => {
+      const senaraiPaparan = senaraiKertasSiasatan.map((ks, idxAsal) => ({ ks, idxAsal }));
+
+      if (medanIsihSenaraiKS) {
+        const pekali = arahIsihSenaraiKS === "asc" ? 1 : -1;
+        senaraiPaparan.sort((a, b) => {
+          let valA = "";
+          let valB = "";
+
+          if (medanIsihSenaraiKS === "noKS") {
+            valA = (a.ks.noKS || "").toUpperCase();
+            valB = (b.ks.noKS || "").toUpperCase();
+          } else if (medanIsihSenaraiKS === "namaOks") {
+            valA = (a.ks.namaOks || "").toUpperCase();
+            valB = (b.ks.namaOks || "").toUpperCase();
+          } else if (medanIsihSenaraiKS === "kesalahan") {
+            valA = (Array.isArray(a.ks.kesalahan) ? a.ks.kesalahan.map((k) => k?.seksyen).filter(Boolean).join(" ; ") : "").toUpperCase();
+            valB = (Array.isArray(b.ks.kesalahan) ? b.ks.kesalahan.map((k) => k?.seksyen).filter(Boolean).join(" ; ") : "").toUpperCase();
+          } else if (medanIsihSenaraiKS === "tarikhDaftar") {
+            valA = `${a.ks.tarikhDaftar || ""} ${a.ks.masaDaftar || ""}`;
+            valB = `${b.ks.tarikhDaftar || ""} ${b.ks.masaDaftar || ""}`;
+          }
+
+          return valA.localeCompare(valB, "ms", { numeric: true }) * pekali;
+        });
+      }
+
+      tbody.innerHTML = senaraiPaparan
+        .map(({ ks, idxAsal }) => {
           const senaraiKes = Array.isArray(ks.kesalahan)
             ? ks.kesalahan.map((k) => k?.seksyen).filter(Boolean)
             : [];
@@ -14276,23 +14336,87 @@ Portal rasmi : jtksm.mohr.gov.my
 
           return `
           <tr>
-            <td style="font-weight: 700; color: #2563eb;">${ks.noKS}</td>
-            <td style="font-weight: 600;">${ks.namaOks}</td>
-            <td style="line-height: 1.45;">${teksKesalahan}</td>
+            <td style="font-weight: 700; color: #2563eb;">${escapeHtmlRp(ks.noKS)}</td>
+            <td style="font-weight: 600;">${escapeHtmlRp(ks.namaOks)}</td>
+            <td style="line-height: 1.45;">${escapeHtmlRp(teksKesalahan)}</td>
             <td>
               <div>${formatTarikhPaparanFC(ks.tarikhDaftar)}</div>
               ${masaKecil}
             </td>
             <td style="text-align: center;">
-              <div style="display: inline-flex; gap: 6px;">
-                <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;" onclick="bukaKertasSiasatan(${i})">Buka</button>
-                <button type="button" class="btn-sm-del" onclick="padamKertasSiasatan(${i})">🗑️</button>
+              <div style="display: inline-flex; gap: 6px; align-items: center;">
+                <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;" onclick="bukaKertasSiasatan(${idxAsal})">Buka</button>
+                <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; color: #0f766e; border-color: #99f6e4; background-color: #f0fdfa;" onclick="bukaModalSalinKertasSiasatan(${idxAsal})" title="Salin rekod ini ke No. Kertas Siasatan baharu">Salin</button>
+                <button type="button" class="btn-sm-del" onclick="padamKertasSiasatan(${idxAsal})" title="Padam Rekod">🗑️</button>
               </div>
             </td>
           </tr>
         `;
         })
         .join("");
+    }
+
+    let indeksSalinKSAktif = null;
+
+    function bukaModalSalinKertasSiasatan(idx) {
+      const ks = senaraiKertasSiasatan[idx];
+      if (!ks) return;
+      indeksSalinKSAktif = idx;
+
+      document.getElementById("labelSalinNoKsAsal").textContent = ks.noKS || "-";
+      document.getElementById("labelSalinNamaOksAsal").textContent = ks.namaOks || "-";
+
+      const inpNoBaru = document.getElementById("inputSalinNoKsBaharu");
+      if (inpNoBaru) {
+        inpNoBaru.value = "";
+      }
+
+      document.getElementById("modalSalinKertasSiasatan").style.display = "flex";
+      setTimeout(() => {
+        if (inpNoBaru) inpNoBaru.focus();
+      }, 40);
+    }
+
+    function tutupModalSalinKertasSiasatan() {
+      document.getElementById("modalSalinKertasSiasatan").style.display = "none";
+      indeksSalinKSAktif = null;
+    }
+
+    function sahkanSalinKertasSiasatan() {
+      if (indeksSalinKSAktif === null || !senaraiKertasSiasatan[indeksSalinKSAktif]) return;
+
+      const inpNoBaru = document.getElementById("inputSalinNoKsBaharu");
+      const noKsBaharu = inpNoBaru ? inpNoBaru.value.trim().toUpperCase() : "";
+
+      if (!noKsBaharu) {
+        alert("Sila masukkan No. Kertas Siasatan yang baharu.");
+        if (inpNoBaru) inpNoBaru.focus();
+        return;
+      }
+
+      const sudahWujud = senaraiKertasSiasatan.some(
+        (item) => (item.noKS || "").trim().toUpperCase() === noKsBaharu
+      );
+      if (sudahWujud) {
+        alert(`No. Kertas Siasatan "${noKsBaharu}" telah pun wujud dalam senarai. Sila masukkan nombor yang berbeza supaya rekod asal tidak terpadam atau bertindih.`);
+        if (inpNoBaru) inpNoBaru.focus();
+        return;
+      }
+
+      const rekodSalinan = JSON.parse(JSON.stringify(senaraiKertasSiasatan[indeksSalinKSAktif]));
+      const kini = new Date();
+      rekodSalinan.noKS = noKsBaharu;
+      rekodSalinan.tarikhDaftar = kini.toISOString().slice(0, 10);
+      rekodSalinan.masaDaftar = kini.toTimeString().slice(0, 5);
+
+      senaraiKertasSiasatan.unshift(rekodSalinan);
+      localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+      renderSenaraiKertasSiasatan();
+      tutupModalSalinKertasSiasatan();
+
+      // Terus buka rekod salinan baharu supaya pengguna boleh ubah kesalahan / butiran berkaitan
+      bukaKertasSiasatan(0);
+      paparToastAutoSyncKS(`✔ Rekod disalin ke ${noKsBaharu}`);
     }
 
     function bukaKertasSiasatan(idx) {
@@ -15541,6 +15665,41 @@ Portal rasmi : jtksm.mohr.gov.my
           <button type="button" class="btn btn-outline" onclick="tutupModalUrusTprFE()">Batal</button>
           <button type="button" class="btn btn-primary" onclick="simpanSenaraiTprDariModal()">✔ Simpan Senarai TPR</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SALIN REKOD KERTAS SIASATAN -->
+  <div id="modalSalinKertasSiasatan" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 1146; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; width: 100%; max-width: 500px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
+      <div style="font-size: 16px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;">
+        Salin Rekod Kertas Siasatan
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #1e293b; line-height: 1.5; margin-bottom: 14px;">
+        <div><strong>Rekod Asal:</strong> <span id="labelSalinNoKsAsal" style="color: #2563eb; font-weight: 700;">-</span></div>
+        <div><strong>Nama OKS:</strong> <span id="labelSalinNamaOksAsal">-</span></div>
+      </div>
+
+      <p style="font-size: 12.5px; color: #475569; line-height: 1.45; margin-bottom: 14px;">
+        Sila masukkan <strong>No. Kertas Siasatan baharu</strong> yang berbeza daripada rekod asal. Semua maklumat OKS, pengadu, saksi dan dokumen akan disalin dan dibuka terus untuk suntingan kesalahan baharu.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 18px;">
+        <label for="inputSalinNoKsBaharu">No. Kertas Siasatan Baharu</label>
+        <input
+          type="text"
+          id="inputSalinNoKsBaharu"
+          placeholder="Contoh: KKS/10103/2027/0003"
+          style="text-transform: uppercase;"
+          oninput="this.value = this.value.toUpperCase()"
+          onkeydown="if(event.key === 'Enter'){ event.preventDefault(); sahkanSalinKertasSiasatan(); }"
+        />
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-outline" onclick="tutupModalSalinKertasSiasatan()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="sahkanSalinKertasSiasatan()">✔ Salin &amp; Buka Rekod</button>
       </div>
     </div>
   </div>
