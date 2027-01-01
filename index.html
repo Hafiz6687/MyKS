@@ -13296,12 +13296,13 @@ Portal rasmi : jtksm.mohr.gov.my
           <div class="am6-only-el" style="display: none; border-top: 2px solid #1e3a8a; border-bottom: 1px solid #1e3a8a; height: 4px; margin-bottom: 0;"></div>
 
           <!-- RUANG KANDUNGAN & GARISAN LATAR AM 6 -->
-          <div class="am6-grid-wrap" style="position: relative; min-height: 760px;">
-            <div class="am6-lines-bg" style="display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0;">
+          <div class="am6-grid-wrap" style="position: relative; min-height: 760px; flex: 1; display: flex; flex-direction: column;">
+            <div class="am6-lines-bg" style="display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0; display: flex; flex-direction: column;">
               <div style="position: absolute; top: 0; bottom: 0; left: 56px; width: 1px; background-color: #1e3a8a;"></div>
               ${Array.from({ length: 24 })
                 .map((_, i) => `<div style="height: 31px; border-bottom: 1px solid #93c5fd;"></div>`)
                 .join("")}
+              <div style="flex: 1; border-bottom: 1px solid #93c5fd;"></div>
             </div>
 
             <div class="am6-body-text" style="position: relative; z-index: 1; padding: 18px 34px 24px 72px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color: #000000;">
