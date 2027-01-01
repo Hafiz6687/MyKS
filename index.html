@@ -12851,7 +12851,7 @@ Portal rasmi : jtksm.mohr.gov.my
           <style>
             @page {
               size: A4 portrait;
-              margin: 16mm 18mm 16mm 18mm;
+              margin: 12mm 14mm 12mm 14mm;
             }
             * {
               box-sizing: border-box;
@@ -12867,8 +12867,13 @@ Portal rasmi : jtksm.mohr.gov.my
             }
             table.ba-table {
               width: 100%;
+              min-height: 270mm;
               border-collapse: collapse;
               font-size: 10pt !important;
+            }
+            table.ba-table > tbody > tr:last-child > td {
+              height: 100%;
+              vertical-align: top;
             }
             table.ba-table tr {
               page-break-inside: avoid;
@@ -14420,7 +14425,7 @@ Portal rasmi : jtksm.mohr.gov.my
             @page diariPage { size: A4 portrait; margin: 18mm 20mm; }
             @page bongkarPage { size: A4 portrait; margin: 15mm 18mm; }
             @page folioXPage { size: A4 portrait; margin: 22mm 25mm; }
-            @page baPage { size: A4 portrait; margin: 16mm 18mm; }
+            @page baPage { size: A4 portrait; margin: 12mm 14mm; }
 
             * {
               box-sizing: border-box;
@@ -14611,7 +14616,8 @@ Portal rasmi : jtksm.mohr.gov.my
               font-size: 10pt;
               line-height: 1.4;
             }
-            .sec-ba table.ba-table { width: 100%; border-collapse: collapse; font-size: 10pt !important; }
+            .sec-ba table.ba-table { width: 100%; min-height: 270mm; border-collapse: collapse; font-size: 10pt !important; }
+            .sec-ba table.ba-table > tbody > tr:last-child > td { height: 100%; vertical-align: top; }
             .sec-ba table.ba-table tr { page-break-inside: avoid; break-inside: avoid; }
           </style>
         </head>
