@@ -14203,15 +14203,32 @@ Portal rasmi : jtksm.mohr.gov.my
         })
         .join("");
 
+      const namaPegawai = formatHurufTitleCaseKR(
+        document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR"
+      );
+      const jawatanPegawai =
+        document.getElementById("jawatanPenerimaBongkarFD")?.value.trim() || "Penolong Pengarah Tenaga Kerja";
+      const pejabatTitle = formatHurufTitleCaseKR(pejabat);
+
       return `
         <div style="padding: 18mm 20mm;">
           <div style="text-align: center; margin-bottom: 14px;">
-            <div style="font-size: 12pt; font-weight: 700; text-decoration: underline; margin-bottom: 4px;">BUTIR-BUTIR SIASATAN (FOLIO C)</div>
-            <div>${escapeHtmlRp(pejabat)}</div>
+            <div style="font-size: 12pt; font-weight: 700; text-decoration: underline; margin-bottom: 4px;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
           </div>
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9.5pt; font-weight: 700;">
-            <tr><td style="width: 185px; padding: 2px 0; border: none;">NO. KERTAS SIASATAN</td><td style="padding: 2px 0; border: none;">: ${escapeHtmlRp(noKs)}</td></tr>
-            <tr><td style="padding: 2px 0; border: none;">ORANG KENA SAMAN (OKS)</td><td style="padding: 2px 0; border: none;">: ${escapeHtmlRp(namaOks)}</td></tr>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10pt;">
+            <tr>
+              <td style="padding: 2px 0; border: none;">${escapeHtmlRp(pejabatTitle)}</td>
+              <td style="padding: 2px 0; border: none; text-align: right;">DIARI SIASATAN (M/S 1)</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding: 4px 0 2px 0; border: none;">Kertas Butiran-butir Penyiasatan (Nama / Jawatan):</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding: 2px 0; border: none;">${escapeHtmlRp(namaPegawai)} / ${escapeHtmlRp(jawatanPegawai)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding: 4px 0 2px 0; border: none;">Kertas Siasatan Bil.: ${escapeHtmlRp(noKs)}</td>
+            </tr>
           </table>
           <table class="diari-print-table">
             <thead><tr><th style="width: 15%;">Tarikh</th><th style="width: 16%;">Masa</th><th style="width: 69%;">Butir-butir Siasatan</th></tr></thead>
@@ -14645,6 +14662,13 @@ Portal rasmi : jtksm.mohr.gov.my
         return;
       }
 
+      const namaPegawai = formatHurufTitleCaseKR(
+        document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR"
+      );
+      const jawatanPegawai =
+        document.getElementById("jawatanPenerimaBongkarFD")?.value.trim() || "Penolong Pengarah Tenaga Kerja";
+      const pejabatTitle = formatHurufTitleCaseKR(pejabat);
+
       tetingkapCetak.document.write(`
         <!DOCTYPE html>
         <html lang="ms">
@@ -14677,8 +14701,7 @@ Portal rasmi : jtksm.mohr.gov.my
               width: 100%;
               border-collapse: collapse;
               margin-bottom: 12px;
-              font-size: 9.5pt;
-              font-weight: 700;
+              font-size: 10pt;
             }
             .meta td {
               padding: 2px 0;
@@ -14718,18 +14741,22 @@ Portal rasmi : jtksm.mohr.gov.my
         </head>
         <body>
           <div class="header">
-            <div class="title">BUTIR-BUTIR SIASATAN (FOLIO C)</div>
-            <div>${escapeHtmlRp(pejabat)}</div>
+            <div class="title">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
           </div>
 
           <table class="meta">
             <tr>
-              <td style="width: 185px;">NO. KERTAS SIASATAN</td>
-              <td>: ${escapeHtmlRp(noKs)}</td>
+              <td>${escapeHtmlRp(pejabatTitle)}</td>
+              <td style="text-align: right;">DIARI SIASATAN (M/S 1)</td>
             </tr>
             <tr>
-              <td>ORANG KENA SAMAN (OKS)</td>
-              <td>: ${escapeHtmlRp(namaOks)}</td>
+              <td colspan="2" style="padding-top: 4px;">Kertas Butiran-butir Penyiasatan (Nama / Jawatan):</td>
+            </tr>
+            <tr>
+              <td colspan="2">${escapeHtmlRp(namaPegawai)} / ${escapeHtmlRp(jawatanPegawai)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding-top: 4px;">Kertas Siasatan Bil.: ${escapeHtmlRp(noKs)}</td>
             </tr>
           </table>
 
