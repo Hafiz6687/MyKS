@@ -6855,18 +6855,6 @@ Portal rasmi : jtksm.mohr.gov.my
         Object.assign(rekodWarisSaksi, JSON.parse(JSON.stringify(rm.waris || {})));
         Object.assign(rekodPekerjaanSaksi, JSON.parse(JSON.stringify(rm.pekerjaan || {})));
 
-        const resetBtnModal = (id, label, aktif, count = 0) => {
-          const btn = document.getElementById(id);
-          if (!btn) return;
-          if (id.startsWith("btnQa")) {
-            btn.textContent = count > 0 ? `${label} (${count})` : label;
-            return;
-          }
-          btn.textContent = aktif ? `${label} ✔` : label;
-          btn.classList.toggle("btn-primary", aktif);
-          btn.classList.toggle("btn-outline", !aktif);
-        };
-
         const totalSaksi = 1 + (Array.isArray(ks.saksiTambahan) ? ks.saksiTambahan.length : 0);
         const totalWakil = 1 + (Array.isArray(ks.wakilOksTambahan) ? ks.wakilOksTambahan.length : 0);
         if (ks.wakilOksUtama) tulisKadWakilOksUtamaFB(ks.wakilOksUtama);
@@ -15733,18 +15721,6 @@ Portal rasmi : jtksm.mohr.gov.my
       Object.assign(rekodJurubahasaSaksi, JSON.parse(JSON.stringify(rm.jurubahasa || {})));
       Object.assign(rekodWarisSaksi, JSON.parse(JSON.stringify(rm.waris || {})));
       Object.assign(rekodPekerjaanSaksi, JSON.parse(JSON.stringify(rm.pekerjaan || {})));
-
-      const resetBtnModal = (id, label, aktif, count = 0) => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        if (id.startsWith("btnQa")) {
-          btn.textContent = count > 0 ? `${label} (${count})` : label;
-          return;
-        }
-        btn.textContent = aktif ? `${label} ✔` : label;
-        btn.classList.toggle("btn-primary", aktif);
-        btn.classList.toggle("btn-outline", !aktif);
-      };
 
       if (ks.saksiUtama) tulisKadSaksiUtamaFA(ks.saksiUtama);
       if (ks.wakilOksUtama) tulisKadWakilOksUtamaFB(ks.wakilOksUtama);
