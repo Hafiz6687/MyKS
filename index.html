@@ -12435,7 +12435,9 @@ Portal rasmi : jtksm.mohr.gov.my
           </tr>
         </table>
 
-        <div class="sig-wrap" style="margin-top: 72px; display: flex; justify-content: flex-end;">
+        <div class="kr-footer-spacer" style="height: 22mm;"></div>
+
+        <div class="sig-wrap kr-page-footer" style="position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: flex-end; background: #ffffff; padding-top: 6px;">
           <div class="sig-box" style="width: 230px; text-align: center; font-size: 13px;">
             <div style="border-top: 1px dotted #000000; margin-bottom: 4px; height: 1px;"></div>
             <div>Tandatangan Pegawai Penyiasat</div>
@@ -12541,7 +12543,15 @@ Portal rasmi : jtksm.mohr.gov.my
             .fakta-para:last-child {
               margin-bottom: 0;
             }
-            .sig-wrap {
+            .kr-footer-spacer {
+              height: 24mm;
+            }
+            .sig-wrap.kr-page-footer {
+              position: fixed;
+              bottom: 0;
+              left: 0;
+              right: 0;
+              background: #ffffff;
               page-break-inside: avoid;
               break-inside: avoid;
             }
@@ -14425,7 +14435,16 @@ Portal rasmi : jtksm.mohr.gov.my
             .sec-kr table.kr-table td { border: none; vertical-align: top; }
             .sec-kr .fakta-para { text-align: justify; margin-bottom: 10px; }
             .sec-kr .fakta-para:last-child { margin-bottom: 0; }
-            .sec-kr .sig-wrap { page-break-inside: avoid; break-inside: avoid; }
+            .sec-kr .kr-footer-spacer { height: 24mm; }
+            .sec-kr .sig-wrap.kr-page-footer {
+              position: fixed;
+              bottom: 0;
+              left: 0;
+              right: 0;
+              background: #ffffff;
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
 
             /* 3. KERTAS MINIT AM 6 — OC & TPR (TIADA PAGE FOOTER) */
             .sec-am6 {
