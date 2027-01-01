@@ -15749,44 +15749,12 @@ Portal rasmi : jtksm.mohr.gov.my
       const totalSaksi = 1 + (Array.isArray(ks.saksiTambahan) ? ks.saksiTambahan.length : 0);
       const totalWakil = 1 + (Array.isArray(ks.wakilOksTambahan) ? ks.wakilOksTambahan.length : 0);
 
-      resetBtnModal("btnQaPengaduFA", "Rakaman Percakapan (RP)", false, (rekodQaSaksi["pengadu"] || []).length);
+      if (ks.saksiUtama) tulisKadSaksiUtamaFA(ks.saksiUtama);
+      if (ks.wakilOksUtama) tulisKadWakilOksUtamaFB(ks.wakilOksUtama);
 
-      for (let i = 1; i <= totalSaksi; i++) {
-        resetBtnModal(`btnQaSaksiFA_${i}`, "Rakaman Percakapan (RP)", false, (rekodQaSaksi[i] || []).length);
-        resetBtnModal(`btnWarisSaksiFA_${i}`, "Maklumat Waris", !!rekodWarisSaksi[i]);
-        resetBtnModal(`btnPekerjaanSaksiFA_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[i]);
-
-        const jb = rekodJurubahasaSaksi[i];
-        resetBtnModal(`btnJurubahasaSaksiFA_${i}`, "Jurubahasa", !!jb);
-        const inpBahasa = document.getElementById(`bahasaSaksiFA_${i}`);
-        if (inpBahasa) {
-          if (jb) {
-            inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
-            inpBahasa.disabled = true;
-          } else {
-            inpBahasa.disabled = false;
-          }
-        }
-      }
-
-      for (let i = 1; i <= totalWakil; i++) {
-        const kunci = `wakil_${i}`;
-        resetBtnModal(`btnQaWakilOksFB_${i}`, "Rakaman Percakapan (RP)", false, (rekodQaSaksi[kunci] || []).length);
-        resetBtnModal(`btnWarisWakilOksFB_${i}`, "Maklumat Waris", !!rekodWarisSaksi[kunci]);
-        resetBtnModal(`btnPekerjaanWakilOksFB_${i}`, "Maklumat Pekerjaan", !!rekodPekerjaanSaksi[kunci]);
-
-        const jb = rekodJurubahasaSaksi[kunci];
-        resetBtnModal(`btnJurubahasaWakilOksFB_${i}`, "Jurubahasa", !!jb);
-        const inpBahasa = document.getElementById(`bahasaWakilOksFB_${i}`);
-        if (inpBahasa) {
-          if (jb) {
-            inpBahasa.value = jb.dariBahasa || "Bahasa Asing";
-            inpBahasa.disabled = true;
-          } else {
-            inpBahasa.disabled = false;
-          }
-        }
-      }
+      const totalSaksi = 1 + (Array.isArray(ks.saksiTambahan) ? ks.saksiTambahan.length : 0);
+      const totalWakil = 1 + (Array.isArray(ks.wakilOksTambahan) ? ks.wakilOksTambahan.length : 0);
+      segerakLabelButangModalDariRekod(totalSaksi, totalWakil);
 
       sedangBukaDariSenaraiKS = true;
       const menuBtnDaftar = document.querySelector('.menu-btn[onclick*="pendaftaran-ks"]');
