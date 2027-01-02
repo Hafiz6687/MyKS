@@ -2447,21 +2447,6 @@ Portal rasmi : jtksm.mohr.gov.my
           </div>
         </section>
 
-        <!-- BAHAGIAN 3: CETAK KS (LENGKAP) -->
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">3. Cetak KS (Lengkap)</h2>
-              <span class="helper-text">Jana dan cetak keseluruhan dokumen Kertas Siasatan dalam satu fail mengikut susunan rasmi fail</span>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="cetakKsLengkapCKS()">
-              Cetak KS (Lengkap)
-            </button>
-          </div>
-
-          <div id="ringkasanSusunanKsLengkap_CKS" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; font-size: 12.5px; color: #334155; line-height: 1.65;"></div>
-        </section>
-
         <div class="form-actions" style="margin-top: 4px;">
           <button type="button" class="btn btn-outline" onclick="tukarTabKS('folio-e')">← Kembali ke Folio X</button>
         </div>
@@ -14314,135 +14299,6 @@ Portal rasmi : jtksm.mohr.gov.my
       `;
     }
 
-    async function cetakKsLengkapCKS() {
-  const noKs = document.getElementById("noKsHeader")?.textContent.trim() || "KKS/10103/2027/0001";
-  const { senaraiSaksi, senaraiWakil } = kumpulSenaraiSaksiDanWakilCKS();
-
-  if (!window.html2canvas || !window.jspdf?.jsPDF) {
-    alert("Pustaka PDF gagal dimuatkan. Sila semak sambungan internet atau cuba muat semula halaman.");
-    return;
-  }
-
-  const ambilPenandaanHtml = (kod) => {
-    if (!htmlPenandaanFolioTersimpan[kod]) {
-      const savedLocal = localStorage.getItem(`myKS_penandaanFolio_${kod}`);
-      if (savedLocal) htmlPenandaanFolioTersimpan[kod] = savedLocal;
-    }
-    return htmlPenandaanFolioTersimpan[kod] || janaHtmlPenandaanFolioDariSistem(kod);
-  };
-
-  const bersihkanFixed = (htmlStr) => {
-    const wrap = document.createElement("div");
-    wrap.innerHTML = htmlStr || "";
-    wrap.querySelectorAll(".kr-page-footer, .kr-footer-spacer, .page-footer-fixed, .footer-spacer").forEach((el) => el.remove());
-    wrap.querySelectorAll("[style*='position: fixed'], [style*='position:fixed']").forEach((el) => {
-      el.style.position = "static";
-    });
-    return wrap.innerHTML;
-  };
-
-  const ambilFolioX = (idEl) => {
-    const el = document.getElementById(idEl);
-    if (!el) return "";
-    const txt = (el.innerText || "").trim();
-    if (txt.includes("Klik butang") || txt.includes("Masukkan Nama Timbalan Pendakwa Raya")) return "";
-    return el.innerHTML;
-  };
-
-  paparGarisanAm6Minit = localStorage.getItem("myKS_paparGarisanAm6Minit") === "true";
-  const tempOc = document.createElement("div");
-  tempOc.innerHTML = htmlMinitKertasTersimpan.OC || janaHtmlMinitKertasDariSistem("OC");
-  kemaskiniPaparanGarisanAm6DalamEditor(tempOc, paparGarisanAm6Minit);
-
-  const tempTpr = document.createElement("div");
-  tempTpr.innerHTML = htmlMinitKertasTersimpan.TPR || janaHtmlMinitKertasDariSistem("TPR");
-  kemaskiniPaparanGarisanAm6DalamEditor(tempTpr, paparGarisanAm6Minit);
-
-  const senaraiHalaman = [
-    bersihkanFixed(htmlMukaDepanTersimpan || janaHtmlMukaDepanKsDariSistem()),
-    bersihkanFixed(htmlKeteranganRingkasTersimpan || janaHtmlKeteranganRingkasDariSistem()),
-    tempOc.innerHTML,
-    tempTpr.innerHTML,
-    ambilPenandaanHtml("A"),
-    bersihkanFixed(binaHtmlBorangAduanUntukGabungan()),
-    binaHtmlRpUntukGabungan("pengadu"),
-    ...senaraiSaksi.map((s) => binaHtmlRpUntukGabungan(s.idTarget)),
-    ambilPenandaanHtml("B"),
-    ...senaraiWakil.map((w) => binaHtmlRpUntukGabungan(w.idTarget)),
-    ambilPenandaanHtml("C"),
-    binaHtmlDiariSiasatanUntukGabungan(),
-    ambilPenandaanHtml("D"),
-    binaHtmlBorangBongkarUntukGabungan(),
-    ambilPenandaanHtml("X"),
-    ambilFolioX("dokumenFaktaKesFE"),
-    ambilFolioX("dokumenPertuduhanFE"),
-    ambilFolioX("dokumenIzinFE"),
-    bersihkanFixed(htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem())
-  ].filter(Boolean);
-
-  const btnCetak = document.querySelector('#tabPanel-folio-x button[onclick="cetakKsLengkapCKS()"]');
-  const teksAsal = btnCetak?.textContent;
-  if (btnCetak) {
-    btnCetak.disabled = true;
-    btnCetak.textContent = "Menjana PDF...";
-  }
-
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-99999px;top:0;width:794px;background:#fff;z-index:-1;";
-  document.body.appendChild(host);
-
-  try {
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const pageW = pdf.internal.pageSize.getWidth();
-    const pageH = pdf.internal.pageSize.getHeight();
-    const margin = 10;
-    const usableW = pageW - margin * 2;
-    const usableH = pageH - margin * 2;
-
-    let halamanPertama = true;
-
-    for (const htmlSeksyen of senaraiHalaman) {
-      host.innerHTML = `<div style="width:794px;padding:12px;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;">${htmlSeksyen}</div>`;
-      const canvas = await window.html2canvas(host.firstElementChild, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff"
-      });
-
-      const imgW = usableW;
-      const imgH = (canvas.height * imgW) / canvas.width;
-      const totalSlice = Math.ceil(imgH / usableH);
-
-      for (let s = 0; s < totalSlice; s++) {
-        if (!halamanPertama) pdf.addPage();
-        halamanPertama = false;
-
-        const srcY = (s * usableH * canvas.width) / imgW;
-        const srcH = Math.min(canvas.height - srcY, (usableH * canvas.width) / imgW);
-        const sliceCanvas = document.createElement("canvas");
-        sliceCanvas.width = canvas.width;
-        sliceCanvas.height = Math.max(1, Math.round(srcH));
-        const ctx = sliceCanvas.getContext("2d");
-        ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
-
-        const sliceImgH = (sliceCanvas.height * imgW) / sliceCanvas.width;
-        pdf.addImage(sliceCanvas.toDataURL("image/jpeg", 0.92), "JPEG", margin, margin, imgW, sliceImgH);
-      }
-    }
-
-    pdf.save(`Kertas-Siasatan-Lengkap-${noKs.replace(/[\\/:*?"<>|]/g, "-")}.pdf`);
-  } catch (err) {
-    alert("Gagal menjana PDF gabungan: " + (err?.message || err));
-  } finally {
-    host.remove();
-    if (btnCetak) {
-      btnCetak.disabled = false;
-      btnCetak.textContent = teksAsal || "Cetak KS (Lengkap)";
-    }
-  }
-}
-
     function cetakDiariSiasatanFC() {
       if (!Array.isArray(senaraiButiranFolioC) || senaraiButiranFolioC.length === 0) {
         alert("Tiada rekod butir-butir siasatan di Folio C untuk dicetak.");
@@ -16523,7 +16379,5 @@ Portal rasmi : jtksm.mohr.gov.my
     id="toastAutoSyncKS"
     style="position: fixed; right: 24px; bottom: 24px; z-index: 1200; background-color: #065f46; color: #ffffff; border: 1px solid #10b981; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(6, 95, 70, 0.28); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;"
   ></div>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </body>
 </html>
