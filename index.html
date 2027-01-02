@@ -5979,6 +5979,7 @@ Portal rasmi : jtksm.mohr.gov.my
         simpanDataKesalahanKS();
         renderJadualKesalahanKS();
         segerakHukumanKeFolioE();
+        segerakSelepasPadamKS();
       }
     }
 
@@ -7259,6 +7260,7 @@ Portal rasmi : jtksm.mohr.gov.my
       document.querySelectorAll("#senaraiSaksiTambahanFA .tajuk-saksi-item").forEach((el, i) => {
         el.textContent = `Maklumat Saksi ${i + 2}`;
       });
+      segerakSelepasPadamKS();
     }
 
     function kawalJenisDaftarSaksiDinamik(idx) {
@@ -9429,6 +9431,7 @@ Portal rasmi : jtksm.mohr.gov.my
       document.querySelectorAll("#senaraiWakilOksTambahanFB .tajuk-wakil-oks-item").forEach((el, i) => {
         el.textContent = `Maklumat OKS/Wakil OKS ${i + 2}`;
       });
+      segerakSelepasPadamKS();
     }
 
     // 16. Kawalan Tab Folio C (Butir-butir Siasatan / Diari Siasatan + Auto-Save)
@@ -9676,11 +9679,20 @@ Portal rasmi : jtksm.mohr.gov.my
       paparJadualFolioC();
     }
 
+    function segerakSelepasPadamKS() {
+      simpanDrafMenyeluruhKS();
+      tandakanStatusSimpanKS(true);
+      if (indeksEditKS !== null && senaraiKertasSiasatan[indeksEditKS]) {
+        autoKemasKiniRekodSediaAdaSenyap(false);
+      }
+    }
+
     function padamBarisFolioC(idx) {
       senaraiButiranFolioC.splice(idx, 1);
       if (indeksEditFolioC === idx) resetBorangFolioC();
       simpanRekodFolioC();
       paparJadualFolioC();
+      segerakSelepasPadamKS();
     }
 
     function padamSubPeneranganFolioC(idx, pIdx) {
@@ -9692,6 +9704,7 @@ Portal rasmi : jtksm.mohr.gov.my
       }
       simpanRekodFolioC();
       paparJadualFolioC();
+      segerakSelepasPadamKS();
     }
 
     function paparJadualFolioC() {
@@ -10515,6 +10528,7 @@ Portal rasmi : jtksm.mohr.gov.my
       senaraiDokumenFolioD.splice(idx, 1);
       simpanDataFolioD();
       renderJadualDokumenFD();
+      segerakSelepasPadamKS();
     }
 
     function renderJadualDokumenFD() {
@@ -15425,9 +15439,24 @@ Portal rasmi : jtksm.mohr.gov.my
 
     function padamKertasSiasatan(idx) {
       if (!confirm("Padam rekod Kertas Siasatan ini daripada senarai?")) return;
+      const rekodDipadam = senaraiKertasSiasatan[idx];
       senaraiKertasSiasatan.splice(idx, 1);
-      if (indeksEditKS === idx) indeksEditKS = null;
+      if (indeksEditKS === idx) {
+        indeksEditKS = null;
+        localStorage.removeItem(KEY_INDEKS_EDIT_AKTIF);
+      } else if (indeksEditKS !== null && idx < indeksEditKS) {
+        indeksEditKS -= 1;
+        localStorage.setItem(KEY_INDEKS_EDIT_AKTIF, String(indeksEditKS));
+      }
       localStorage.setItem("myKS_senaraiKertasSiasatan", JSON.stringify(senaraiKertasSiasatan));
+
+      try {
+        const draf = JSON.parse(localStorage.getItem(KEY_DRAF_MENYELURUH_KS) || "null");
+        if (draf && rekodDipadam && (draf.noKS || "").trim().toUpperCase() === (rekodDipadam.noKS || "").trim().toUpperCase()) {
+          localStorage.removeItem(KEY_DRAF_MENYELURUH_KS);
+        }
+      } catch (e) {}
+
       renderSenaraiKertasSiasatan();
     }
 
