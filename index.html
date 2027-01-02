@@ -14326,32 +14326,23 @@ Portal rasmi : jtksm.mohr.gov.my
         return htmlPenandaanFolioTersimpan[kod] || janaHtmlPenandaanFolioDariSistem(kod);
       };
 
-      const bersihkanMinitUntukGabungan = (htmlStr) => {
+      const bersihkanFixedUntukGabungan = (htmlStr) => {
         const wrap = document.createElement("div");
         wrap.innerHTML = htmlStr || "";
-        wrap.querySelectorAll(".kr-page-footer, .kr-footer-spacer").forEach((el) => el.remove());
+        wrap.querySelectorAll(".kr-page-footer, .kr-footer-spacer, .page-footer-fixed, .footer-spacer").forEach((el) => el.remove());
         return wrap.innerHTML;
       };
 
-      const bersihkanFolioXUntukGabungan = (idEl) => {
+      const ambilFolioXJikaDijana = (idEl) => {
         const el = document.getElementById(idEl);
         if (!el) return "";
         const txt = (el.innerText || "").trim();
-        if (
-          txt.includes("Klik butang") ||
-          txt.includes("Masukkan Nama Timbalan Pendakwa Raya")
-        ) {
-          return "";
-        }
+        if (txt.includes("Klik butang") || txt.includes("Masukkan Nama Timbalan Pendakwa Raya")) return "";
         return el.innerHTML;
       };
 
-      const mukaDepanHtml = bersihkanMinitUntukGabungan(
-        htmlMukaDepanTersimpan || janaHtmlMukaDepanKsDariSistem()
-      );
-      const ketRingkasHtml = bersihkanMinitUntukGabungan(
-        htmlKeteranganRingkasTersimpan || janaHtmlKeteranganRingkasDariSistem()
-      );
+      const mukaDepanHtml = bersihkanFixedUntukGabungan(htmlMukaDepanTersimpan || janaHtmlMukaDepanKsDariSistem());
+      const ketRingkasHtml = bersihkanFixedUntukGabungan(htmlKeteranganRingkasTersimpan || janaHtmlKeteranganRingkasDariSistem());
 
       paparGarisanAm6Minit = localStorage.getItem("myKS_paparGarisanAm6Minit") === "true";
       const tempOc = document.createElement("div");
@@ -14362,33 +14353,31 @@ Portal rasmi : jtksm.mohr.gov.my
       tempTpr.innerHTML = htmlMinitKertasTersimpan.TPR || janaHtmlMinitKertasDariSistem("TPR");
       kemaskiniPaparanGarisanAm6DalamEditor(tempTpr, paparGarisanAm6Minit);
 
-      const faktaKesHtml = bersihkanFolioXUntukGabungan("dokumenFaktaKesFE");
-      const pertuduhanHtml = bersihkanFolioXUntukGabungan("dokumenPertuduhanFE");
-      const izinHtml = bersihkanFolioXUntukGabungan("dokumenIzinFE");
-      const butiranAkhirHtml = bersihkanMinitUntukGabungan(
-        htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem()
-      );
+      const faktaKesHtml = ambilFolioXJikaDijana("dokumenFaktaKesFE");
+      const pertuduhanHtml = ambilFolioXJikaDijana("dokumenPertuduhanFE");
+      const izinHtml = ambilFolioXJikaDijana("dokumenIzinFE");
+      const butiranAkhirHtml = bersihkanFixedUntukGabungan(htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem());
 
       const seksyenGabungan = [
-        `<section class="ks-doc-section sec-md">${mukaDepanHtml}</section>`,
-        `<section class="ks-doc-section sec-kr">${ketRingkasHtml}</section>`,
-        `<section class="ks-doc-section sec-am6">${tempOc.innerHTML}</section>`,
-        `<section class="ks-doc-section sec-am6">${tempTpr.innerHTML}</section>`,
-        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("A")}</section>`,
-        `<section class="ks-doc-section sec-aduan">${binaHtmlBorangAduanUntukGabungan()}</section>`,
-        `<section class="ks-doc-section sec-rp">${binaHtmlRpUntukGabungan("pengadu")}</section>`,
-        ...senaraiSaksi.map((s) => `<section class="ks-doc-section sec-rp">${binaHtmlRpUntukGabungan(s.idTarget)}</section>`),
-        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("B")}</section>`,
-        ...senaraiWakil.map((w) => `<section class="ks-doc-section sec-rp">${binaHtmlRpUntukGabungan(w.idTarget)}</section>`),
-        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("C")}</section>`,
-        `<section class="ks-doc-section sec-diari">${binaHtmlDiariSiasatanUntukGabungan()}</section>`,
-        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("D")}</section>`,
-        `<section class="ks-doc-section sec-bongkar">${binaHtmlBorangBongkarUntukGabungan()}</section>`,
-        `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("X")}</section>`,
-        faktaKesHtml ? `<section class="ks-doc-section sec-folio-x">${faktaKesHtml}</section>` : "",
-        pertuduhanHtml ? `<section class="ks-doc-section sec-folio-x">${pertuduhanHtml}</section>` : "",
-        izinHtml ? `<section class="ks-doc-section sec-folio-x">${izinHtml}</section>` : "",
-        `<section class="ks-doc-section sec-ba is-last">${butiranAkhirHtml}</section>`
+        `<section class="ks-page">${mukaDepanHtml}</section>`,
+        `<section class="ks-page">${ketRingkasHtml}</section>`,
+        `<section class="ks-page">${tempOc.innerHTML}</section>`,
+        `<section class="ks-page">${tempTpr.innerHTML}</section>`,
+        `<section class="ks-page">${ambilPenandaanHtml("A")}</section>`,
+        `<section class="ks-page">${bersihkanFixedUntukGabungan(binaHtmlBorangAduanUntukGabungan())}</section>`,
+        `<section class="ks-page">${binaHtmlRpUntukGabungan("pengadu")}</section>`,
+        ...senaraiSaksi.map((s) => `<section class="ks-page">${binaHtmlRpUntukGabungan(s.idTarget)}</section>`),
+        `<section class="ks-page">${ambilPenandaanHtml("B")}</section>`,
+        ...senaraiWakil.map((w) => `<section class="ks-page">${binaHtmlRpUntukGabungan(w.idTarget)}</section>`),
+        `<section class="ks-page">${ambilPenandaanHtml("C")}</section>`,
+        `<section class="ks-page">${binaHtmlDiariSiasatanUntukGabungan()}</section>`,
+        `<section class="ks-page">${ambilPenandaanHtml("D")}</section>`,
+        `<section class="ks-page">${binaHtmlBorangBongkarUntukGabungan()}</section>`,
+        `<section class="ks-page">${ambilPenandaanHtml("X")}</section>`,
+        faktaKesHtml ? `<section class="ks-page">${faktaKesHtml}</section>` : "",
+        pertuduhanHtml ? `<section class="ks-page">${pertuduhanHtml}</section>` : "",
+        izinHtml ? `<section class="ks-page">${izinHtml}</section>` : "",
+        `<section class="ks-page is-last">${butiranAkhirHtml}</section>`
       ].filter(Boolean);
 
       const tetingkapCetak = window.open("", "_blank", "width=920,height=1050");
@@ -14405,84 +14394,21 @@ Portal rasmi : jtksm.mohr.gov.my
           <title>Kertas Siasatan Lengkap — ${escapeHtmlRp(noKs)}</title>
           <style>
             @page { size: A4 portrait; margin: 14mm 16mm; }
-            * {
-              box-sizing: border-box;
-              margin: 0;
-              padding: 0;
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
-            }
-            body {
-              font-family: Arial, Helvetica, sans-serif;
-              color: #000000;
-              background: #ffffff;
-            }
-            .ks-doc-section {
-              width: 100%;
-              page-break-before: always;
-              break-before: page;
-              page-break-after: always;
-              break-after: page;
-            }
-            .ks-doc-section:first-child {
-              page-break-before: auto;
-              break-before: auto;
-            }
-            .ks-doc-section.is-last {
-              page-break-after: auto;
-              break-after: auto;
-            }
-            .ks-doc-section .kr-page-footer,
-            .ks-doc-section .page-footer-fixed,
-            .ks-doc-section .footer-area {
-              position: static !important;
-            }
-            .ks-doc-section table,
-            .ks-doc-section tr,
-            .ks-doc-section .qa-block-table,
-            .ks-doc-section .rp-page-footer,
-            .ks-doc-section .aduan-sig-wrap,
-            .ks-doc-section .bongkar-closing-block {
-              page-break-inside: avoid;
-              break-inside: avoid;
-            }
-            .sec-md { font-family: "Times New Roman", Times, serif; font-size: 13.5pt; line-height: 1.38; }
-            .sec-kr { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.45; }
-            .sec-am6 { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.5; }
-            .sec-penandaan { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; }
-            .sec-aduan { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.38; }
-            .sec-aduan table.aduan-table { width: 100%; border-collapse: collapse; border: 1px solid #000000; font-size: 9.5pt; }
-            .sec-aduan table.aduan-table td { border: 1px solid #000000; padding: 4.5px 7px; vertical-align: middle; overflow-wrap: anywhere; word-break: break-word; }
-            .sec-aduan .lbl-italic { font-style: italic; }
-            .sec-aduan .sec-header { font-weight: 700; text-transform: uppercase; padding: 5px 7px !important; }
-            .sec-aduan .aduan-body-cell { padding: 9px 9px 14px 9px !important; vertical-align: top !important; }
-            .sec-aduan .aduan-para { text-align: justify; line-height: 1.75; margin-bottom: 6px; }
-            .sec-aduan .aduan-sig-wrap { margin-top: 24px; }
-            .sec-rp { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.35; }
-            .sec-rp table.info-box { width: 100%; border-collapse: collapse; border: 1px solid #000000; margin-bottom: 10px; font-size: 9pt; }
-            .sec-rp table.info-box td { border-top: 1px solid #000000; border-bottom: 1px solid #000000; padding: 3.5px 6px; vertical-align: top; overflow-wrap: anywhere; }
-            .sec-rp .v-left { border-left: 1px solid #000000; }
-            .sec-rp .qa-block-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5pt; }
-            .sec-rp .qa-block-table td { padding: 1.5px 2px; vertical-align: top; border: none; }
-            .sec-rp .qa-prefix { width: 24px; }
-            .sec-rp .qa-colon { width: 14px; }
-            .sec-rp .qa-text { text-align: justify; overflow-wrap: anywhere; }
-            .sec-rp .rp-page-footer { margin-top: 20px; }
-            .sec-rp table.sig-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; color: #374151; }
-            .sec-rp table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
-            .sec-rp .sig-line { border-top: 1px dotted #374151; margin-top: 18px; margin-bottom: 4px; height: 1px; }
-            .sec-diari, .sec-bongkar, .sec-ba { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
-            .sec-diari table.diari-print-table, .sec-bongkar table.bongkar-print-table, .sec-ba table.ba-table { width: 100%; border-collapse: collapse; }
-            .sec-diari th, .sec-diari td, .sec-bongkar th, .sec-bongkar td { border: 1px solid #000000; padding: 7px 9px; vertical-align: top; }
-            .sec-folio-x { font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.75; }
-            .sec-folio-x p { text-align: justify; orphans: 3; widows: 3; }
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; margin: 0; }
+            .ks-page { page-break-after: always; break-after: page; }
+            .ks-page.is-last { page-break-after: auto; break-after: auto; }
+            .ks-page [style*="position: fixed"],
+            .ks-page .kr-page-footer,
+            .ks-page .page-footer-fixed,
+            .ks-page .footer-area { position: static !important; margin-top: 20px; }
+            .ks-page table, .ks-page tr { page-break-inside: avoid; break-inside: avoid; }
+            .ks-page td, .ks-page th { overflow-wrap: anywhere; word-break: break-word; }
           </style>
         </head>
         <body>
           ${seksyenGabungan.join("\n")}
-          <script>
-            window.onload = function() { window.print(); };
-          <\/script>
+          <script>window.onload = function() { window.print(); };<\/script>
         </body>
         </html>
       `);
