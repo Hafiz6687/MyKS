@@ -14393,97 +14393,58 @@ Portal rasmi : jtksm.mohr.gov.my
             }
             .ks-doc-section {
               width: 100%;
+              page-break-before: always;
+              break-before: page;
               page-break-after: always;
               break-after: page;
+            }
+            .ks-doc-section:first-child {
+              page-break-before: auto;
+              break-before: auto;
             }
             .ks-doc-section.is-last {
               page-break-after: auto;
               break-after: auto;
             }
-
-            /* 1. MUKA DEPAN KS */
+            .ks-doc-section table,
+            .ks-doc-section tr,
+            .ks-doc-section .qa-block-table,
+            .ks-doc-section .rp-page-footer,
+            .ks-doc-section .aduan-sig-wrap,
+            .ks-doc-section .bongkar-closing-block {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
             .sec-md { font-family: "Times New Roman", Times, serif; font-size: 13.5pt; line-height: 1.38; }
-            .sec-md .md-sheet { width: 100%; }
-            .sec-md table.md-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .sec-md table.md-table tr { page-break-inside: avoid; break-inside: avoid; }
-
-            /* 2. KETERANGAN RINGKAS */
             .sec-kr { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.45; }
-            .sec-kr .sec-title { font-size: 11pt !important; font-weight: 700; text-transform: uppercase; text-decoration: underline; margin-bottom: 18px; }
-            .sec-kr table.kr-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .sec-kr table.kr-table td { border: none; vertical-align: top; }
-            .sec-kr .fakta-para { text-align: justify; margin-bottom: 10px; }
-            .sec-kr .fakta-para:last-child { margin-bottom: 0; }
-            .sec-kr .kr-footer-spacer { height: 18mm; }
-            .sec-kr .sig-wrap.kr-page-footer { position: static !important; margin-top: 16px; page-break-inside: avoid; break-inside: avoid; }
-
-            /* 3. KERTAS MINIT AM 6 */
             .sec-am6 { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.5; }
-            .sec-am6 .am6-sheet { width: 100%; }
-
-            /* 4. DOKUMEN PENANDAAN FOLIO */
             .sec-penandaan { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; }
-            .sec-penandaan table.penandaan-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .sec-penandaan table.penandaan-table th,
-            .sec-penandaan table.penandaan-table td { border: 1px solid #000000; }
-            .sec-penandaan table.penandaan-table tr { page-break-inside: avoid; break-inside: avoid; }
-
-            /* 5. BORANG PENGADUAN */
             .sec-aduan { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.38; }
             .sec-aduan table.aduan-table { width: 100%; border-collapse: collapse; border: 1px solid #000000; font-size: 9.5pt; }
-            .sec-aduan table.aduan-table td { border: 1px solid #000000; padding: 4.5px 7px; vertical-align: middle; }
+            .sec-aduan table.aduan-table td { border: 1px solid #000000; padding: 4.5px 7px; vertical-align: middle; overflow-wrap: anywhere; word-break: break-word; }
             .sec-aduan .lbl-italic { font-style: italic; }
             .sec-aduan .sec-header { font-weight: 700; text-transform: uppercase; padding: 5px 7px !important; }
             .sec-aduan .aduan-body-cell { padding: 9px 9px 14px 9px !important; vertical-align: top !important; }
             .sec-aduan .aduan-para { text-align: justify; line-height: 1.75; margin-bottom: 6px; }
-            .sec-aduan .aduan-para:last-child { margin-bottom: 0; }
-
-            /* 6. RAKAMAN PERCAKAPAN (RP) */
+            .sec-aduan .aduan-sig-wrap { margin-top: 24px; }
             .sec-rp { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.35; }
-            .sec-rp .rp-page-footer { margin-top: 16px; page-break-inside: avoid; break-inside: avoid; }
-            .sec-rp table.sig-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; color: #374151; }
-            .sec-rp table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
-            .sec-rp .sig-line { border-top: 1px dotted #374151; margin-top: 18px; margin-bottom: 4px; height: 1px; }
-            .sec-rp .sig-label { white-space: nowrap; }
-            .sec-rp .sig-name { margin-top: 2px; line-height: 1.25; }
-            .sec-rp .page1-cover { position: static !important; margin-top: 0 !important; }
-            .sec-rp table.info-box { width: 100%; border-collapse: collapse; border: 1px solid #000000; margin-bottom: 10px; font-size: 9pt; page-break-inside: avoid; break-inside: avoid; }
-            .sec-rp table.info-box td { border-top: 1px solid #000000; border-bottom: 1px solid #000000; padding: 3.5px 6px; vertical-align: top; }
+            .sec-rp table.info-box { width: 100%; border-collapse: collapse; border: 1px solid #000000; margin-bottom: 10px; font-size: 9pt; }
+            .sec-rp table.info-box td { border-top: 1px solid #000000; border-bottom: 1px solid #000000; padding: 3.5px 6px; vertical-align: top; overflow-wrap: anywhere; }
             .sec-rp .v-left { border-left: 1px solid #000000; }
-            .sec-rp .qa-block-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5pt; page-break-inside: avoid; break-inside: avoid; }
+            .sec-rp .qa-block-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5pt; }
             .sec-rp .qa-block-table td { padding: 1.5px 2px; vertical-align: top; border: none; }
             .sec-rp .qa-prefix { width: 24px; }
             .sec-rp .qa-colon { width: 14px; }
-            .sec-rp .qa-text { text-align: justify; }
-
-            /* 7. DIARI SIASATAN */
-            .sec-diari { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
-            .sec-diari table.diari-print-table { width: 100%; border-collapse: collapse; }
-            .sec-diari table.diari-print-table th,
-            .sec-diari table.diari-print-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: top; }
-            .sec-diari table.diari-print-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
-            .sec-diari table.diari-print-table tr { page-break-inside: avoid; break-inside: avoid; }
-
-            /* 8. BORANG BONGKAR */
-            .sec-bongkar { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.38; }
-            .sec-bongkar .bongkar-closing-block { margin-top: 28px; page-break-inside: avoid; break-inside: avoid; }
-            .sig-grid-bongkar { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; font-size: 9pt; color: #334155; }
-            .sig-grid-bongkar .sig-heading { font-weight: 700; margin-bottom: 38px; color: #1e293b; text-align: center; }
-            .sig-grid-bongkar .sig-details { border-top: 1px dotted #334155; padding-top: 5px; text-align: center; line-height: 1.4; }
-            .sec-bongkar table.bongkar-print-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
-            .sec-bongkar table.bongkar-print-table thead { display: table-header-group; }
-            .sec-bongkar table.bongkar-print-table tr { page-break-inside: avoid; break-inside: avoid; }
-            .sec-bongkar table.bongkar-print-table th { border: 1px solid #000000; padding: 7px 8px; font-weight: 700; text-align: center; background: #ffffff; color: #000000; }
-            .sec-bongkar table.bongkar-print-table td { border: 1px solid #000000; padding: 7px 9px; vertical-align: middle; color: #000000; }
-
-            /* 9. FOLIO X */
+            .sec-rp .qa-text { text-align: justify; overflow-wrap: anywhere; }
+            .sec-rp .rp-page-footer { margin-top: 20px; }
+            .sec-rp table.sig-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; color: #374151; }
+            .sec-rp table.sig-table td { border: none; padding: 0 7px; text-align: center; vertical-align: top; }
+            .sec-rp .sig-line { border-top: 1px dotted #374151; margin-top: 18px; margin-bottom: 4px; height: 1px; }
+            .sec-diari, .sec-bongkar, .sec-ba { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
+            .sec-diari table.diari-print-table, .sec-bongkar table.bongkar-print-table, .sec-ba table.ba-table { width: 100%; border-collapse: collapse; }
+            .sec-diari th, .sec-diari td, .sec-bongkar th, .sec-bongkar td { border: 1px solid #000000; padding: 7px 9px; vertical-align: top; }
             .sec-folio-x { font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.75; }
             .sec-folio-x p { text-align: justify; orphans: 3; widows: 3; }
-
-            /* 10. BUTIRAN AKHIR KS */
-            .sec-ba { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.4; }
-            .sec-ba table.ba-table { width: 100%; border-collapse: collapse; font-size: 10pt !important; }
-            .sec-ba table.ba-table tr { page-break-inside: avoid; break-inside: avoid; }
           </style>
         </head>
         <body>
