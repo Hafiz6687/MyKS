@@ -14326,8 +14326,32 @@ Portal rasmi : jtksm.mohr.gov.my
         return htmlPenandaanFolioTersimpan[kod] || janaHtmlPenandaanFolioDariSistem(kod);
       };
 
-      const mukaDepanHtml = htmlMukaDepanTersimpan || janaHtmlMukaDepanKsDariSistem();
-      const ketRingkasHtml = htmlKeteranganRingkasTersimpan || janaHtmlKeteranganRingkasDariSistem();
+      const bersihkanMinitUntukGabungan = (htmlStr) => {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = htmlStr || "";
+        wrap.querySelectorAll(".kr-page-footer, .kr-footer-spacer").forEach((el) => el.remove());
+        return wrap.innerHTML;
+      };
+
+      const bersihkanFolioXUntukGabungan = (idEl) => {
+        const el = document.getElementById(idEl);
+        if (!el) return "";
+        const txt = (el.innerText || "").trim();
+        if (
+          txt.includes("Klik butang") ||
+          txt.includes("Masukkan Nama Timbalan Pendakwa Raya")
+        ) {
+          return "";
+        }
+        return el.innerHTML;
+      };
+
+      const mukaDepanHtml = bersihkanMinitUntukGabungan(
+        htmlMukaDepanTersimpan || janaHtmlMukaDepanKsDariSistem()
+      );
+      const ketRingkasHtml = bersihkanMinitUntukGabungan(
+        htmlKeteranganRingkasTersimpan || janaHtmlKeteranganRingkasDariSistem()
+      );
 
       paparGarisanAm6Minit = localStorage.getItem("myKS_paparGarisanAm6Minit") === "true";
       const tempOc = document.createElement("div");
@@ -14338,10 +14362,12 @@ Portal rasmi : jtksm.mohr.gov.my
       tempTpr.innerHTML = htmlMinitKertasTersimpan.TPR || janaHtmlMinitKertasDariSistem("TPR");
       kemaskiniPaparanGarisanAm6DalamEditor(tempTpr, paparGarisanAm6Minit);
 
-      const faktaKesHtml = document.getElementById("dokumenFaktaKesFE")?.innerHTML || "";
-      const pertuduhanHtml = document.getElementById("dokumenPertuduhanFE")?.innerHTML || "";
-      const izinHtml = document.getElementById("dokumenIzinFE")?.innerHTML || "";
-      const butiranAkhirHtml = htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem();
+      const faktaKesHtml = bersihkanFolioXUntukGabungan("dokumenFaktaKesFE");
+      const pertuduhanHtml = bersihkanFolioXUntukGabungan("dokumenPertuduhanFE");
+      const izinHtml = bersihkanFolioXUntukGabungan("dokumenIzinFE");
+      const butiranAkhirHtml = bersihkanMinitUntukGabungan(
+        htmlButiranAkhirTersimpan || janaHtmlButiranAkhirDariSistem()
+      );
 
       const seksyenGabungan = [
         `<section class="ks-doc-section sec-md">${mukaDepanHtml}</section>`,
@@ -14359,11 +14385,11 @@ Portal rasmi : jtksm.mohr.gov.my
         `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("D")}</section>`,
         `<section class="ks-doc-section sec-bongkar">${binaHtmlBorangBongkarUntukGabungan()}</section>`,
         `<section class="ks-doc-section sec-penandaan">${ambilPenandaanHtml("X")}</section>`,
-        `<section class="ks-doc-section sec-folio-x">${faktaKesHtml}</section>`,
-        `<section class="ks-doc-section sec-folio-x">${pertuduhanHtml}</section>`,
-        `<section class="ks-doc-section sec-folio-x">${izinHtml}</section>`,
+        faktaKesHtml ? `<section class="ks-doc-section sec-folio-x">${faktaKesHtml}</section>` : "",
+        pertuduhanHtml ? `<section class="ks-doc-section sec-folio-x">${pertuduhanHtml}</section>` : "",
+        izinHtml ? `<section class="ks-doc-section sec-folio-x">${izinHtml}</section>` : "",
         `<section class="ks-doc-section sec-ba is-last">${butiranAkhirHtml}</section>`
-      ];
+      ].filter(Boolean);
 
       const tetingkapCetak = window.open("", "_blank", "width=920,height=1050");
       if (!tetingkapCetak) {
@@ -14405,6 +14431,11 @@ Portal rasmi : jtksm.mohr.gov.my
             .ks-doc-section.is-last {
               page-break-after: auto;
               break-after: auto;
+            }
+            .ks-doc-section .kr-page-footer,
+            .ks-doc-section .page-footer-fixed,
+            .ks-doc-section .footer-area {
+              position: static !important;
             }
             .ks-doc-section table,
             .ks-doc-section tr,
